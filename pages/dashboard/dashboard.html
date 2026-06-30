@@ -15,7 +15,7 @@
 
     <style>
         /* ================================================================
-        التصميم الأساسي - نفس التصميم السابق
+        التصميم الأساسي
         ================================================================ */
         :root {
             --navy-950: #0c1230;
@@ -535,6 +535,9 @@
             <a class="navlink" href="#" onclick="window.openGroups(); return false;">
                 <i class="ic fa-solid fa-users"></i> المجموعات والمناقشات
             </a>
+            <a class="navlink" href="#" onclick="window.goToLastLesson(); return false;">
+                <i class="ic fa-solid fa-clock-rotate-left"></i> العودة لآخر درس
+            </a>
 
             <div style="border-top:1px solid rgba(255,255,255,0.06); margin:4px 0;"></div>
 
@@ -756,24 +759,25 @@
             <!-- ===== الشريط الجانبي الأيمن ===== -->
             <div class="flex flex-col gap-6">
 
-                <div class="card p-6" style="background:linear-gradient(135deg, #DBEAFE, #EFF6FF); border:2px solid #3B82F6;">
-                    <h3 class="font-extrabold mb-5" style="color:#1D4ED8;">📊 ملخص التقدم</h3>
+                <!-- ✅ تلوين بطاقة ملخص التقدم بلون مختلف (أخضر) -->
+                <div class="card p-6" style="background:linear-gradient(135deg, #D1FAE5, #ECFDF5); border:2px solid #10B981;">
+                    <h3 class="font-extrabold mb-5" style="color:#065F46;">📊 ملخص التقدم</h3>
                     <div class="flex justify-center mb-5">
                         <div class="donut" id="progressDonut" style="--p:0;">
                             <div class="donut-label">
-                                <div class="text-3xl font-extrabold" id="progressText" style="color:#1D4ED8;">0%</div>
-                                <div class="text-[11px] font-semibold" style="color:#3B82F6;">معدل التقدم العام</div>
+                                <div class="text-3xl font-extrabold" id="progressText" style="color:#065F46;">0%</div>
+                                <div class="text-[11px] font-semibold" style="color:#10B981;">معدل التقدم العام</div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="semester-card cursor-pointer p-3 rounded-lg mb-2" id="semesterCard1" style="border:2px solid #3B82F6; background:#EBF5FF;" onclick="window.switchToSemester(1)">
+                    <div class="semester-card cursor-pointer p-3 rounded-lg mb-2" id="semesterCard1" style="border:2px solid #10B981; background:#ECFDF5;" onclick="window.switchToSemester(1)">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <span style="font-weight:800; font-size:14px; color:#1D4ED8;">📘 الفصل الأول <span style="font-size:9px; background:#3B82F6; color:white; padding:1px 8px; border-radius:10px;">نشط</span></span>
-                            <span style="font-size:12px; color:#1D4ED8;" id="semester1Progress">0%</span>
+                            <span style="font-weight:800; font-size:14px; color:#065F46;">📘 الفصل الأول <span style="font-size:9px; background:#10B981; color:white; padding:1px 8px; border-radius:10px;">نشط</span></span>
+                            <span style="font-size:12px; color:#065F46;" id="semester1Progress">0%</span>
                         </div>
-                        <div style="font-size:11px; color:#1D4ED8;">✅ <span id="s1Completed">0</span>/<span id="s1Total">0</span> دروس</div>
-                        <div style="font-size:11px; color:#1D4ED8;">📚 <span id="s1Units">0</span> وحدات</div>
+                        <div style="font-size:11px; color:#065F46;">✅ <span id="s1Completed">0</span>/<span id="s1Total">0</span> دروس</div>
+                        <div style="font-size:11px; color:#065F46;">📚 <span id="s1Units">0</span> وحدات</div>
                     </div>
 
                     <div class="semester-card cursor-pointer p-3 rounded-lg" id="semesterCard2" style="border:2px solid #E2E8F0; background:transparent;" onclick="window.switchToSemester(2)">
@@ -788,16 +792,16 @@
                     <div class="flex flex-col gap-3 mt-2">
                         <div class="flex items-center justify-between text-sm">
                             <span class="flex items-center gap-2 font-semibold"><i class="fa-solid fa-circle text-blue-500 text-[8px]"></i> الدروس المكتملة</span>
-                            <span class="font-bold" style="color:#1D4ED8;"><span id="doneLessons">0</span>/<span id="totalLessons">0</span></span>
+                            <span class="font-bold" style="color:#065F46;"><span id="doneLessons">0</span>/<span id="totalLessons">0</span></span>
                         </div>
                         <div class="flex items-center justify-between text-sm">
                             <span class="flex items-center gap-2 font-semibold"><i class="fa-solid fa-circle text-green-500 text-[8px]"></i> تمت مشاهدتها</span>
-                            <span class="font-bold" style="color:#1D4ED8;"><span id="viewedLessonsCount">0</span>/<span id="totalLessons2">0</span></span>
+                            <span class="font-bold" style="color:#065F46;"><span id="viewedLessonsCount">0</span>/<span id="totalLessons2">0</span></span>
                         </div>
                     </div>
 
-                    <div class="progress-track mt-3" style="background:#BFDBFE;">
-                        <div class="progress-fill bg-blue-500" id="progressFill" style="width:0%"></div>
+                    <div class="progress-track mt-3" style="background:#A7F3D0;">
+                        <div class="progress-fill bg-green-500" id="progressFill" style="width:0%"></div>
                     </div>
                 </div>
 
@@ -886,8 +890,10 @@
 </div>
 
 <!-- ================================================================
-نافذة تعديل البروفايل
+نوافذ منبثقة (مختصرة)
 =============================================================== -->
+
+<!-- نافذة تعديل البروفايل -->
 <div class="profile-modal" id="profileModal">
     <div class="modal-content">
         <button class="modal-close" onclick="window.closeProfileModal()">✕</button>
@@ -932,9 +938,7 @@
     </div>
 </div>
 
-<!-- ================================================================
-نافذة رفع مراجعة تفاعلية
-=============================================================== -->
+<!-- نافذة رفع مراجعة -->
 <div class="review-modal" id="reviewModal">
     <div class="modal-content">
         <button class="modal-close" onclick="window.closeReviewModal()">✕</button>
@@ -962,9 +966,7 @@
     </div>
 </div>
 
-<!-- ================================================================
-نافذة توجيه الطلاب
-=============================================================== -->
+<!-- نافذة توجيه الطلاب -->
 <div class="direct-modal" id="directModal">
     <div class="modal-content">
         <button class="modal-close" onclick="window.closeDirectModal()">✕</button>
@@ -1000,9 +1002,7 @@
     </div>
 </div>
 
-<!-- ================================================================
-نافذة إنشاء واجب
-=============================================================== -->
+<!-- نافذة إنشاء واجب -->
 <div class="assignment-modal" id="assignmentModal">
     <div class="modal-content">
         <button class="modal-close" onclick="window.closeAssignmentModal()">✕</button>
@@ -1059,9 +1059,7 @@
     </div>
 </div>
 
-<!-- ================================================================
-نافذة إرسال إشعار
-=============================================================== -->
+<!-- نافذة إرسال إشعار -->
 <div class="notification-modal" id="notificationModal">
     <div class="modal-content">
         <button class="modal-close" onclick="window.closeNotificationModal()">✕</button>
@@ -1096,9 +1094,7 @@
     </div>
 </div>
 
-<!-- ================================================================
-نافذة متابعة الطلاب
-=============================================================== -->
+<!-- نافذة متابعة الطلاب -->
 <div class="students-modal" id="studentsModal">
     <div class="modal-content">
         <button class="modal-close" onclick="window.closeStudentsModal()">✕</button>
@@ -1119,9 +1115,7 @@
     </div>
 </div>
 
-<!-- ================================================================
-نافذة تصدير التقرير
-=============================================================== -->
+<!-- نافذة تصدير التقرير -->
 <div class="export-modal" id="exportModal">
     <div class="modal-content">
         <button class="modal-close" onclick="window.closeExportModal()">✕</button>
@@ -1148,9 +1142,7 @@
     </div>
 </div>
 
-<!-- ================================================================
-نافذة إرسال رسالة (البريد)
-=============================================================== -->
+<!-- نافذة إرسال رسالة (البريد) -->
 <div class="message-modal" id="messageModal">
     <div class="modal-content">
         <button class="modal-close" onclick="window.closeMessageModal()">✕</button>
@@ -1191,25 +1183,104 @@
             </div>
         </div>
         <div class="chat-main">
-            <div class="chat-main-header" id="chatMainHeader" style="display:none;"></div>
-            <div class="chat-messages-area" id="chatMessagesArea"></div>
-            <div class="chat-empty-state" id="chatEmptyState">اختر محادثة من القائمة، أو ابدأ محادثة جديدة 👈</div>
-            <div class="chat-input-row" id="chatInputRow" style="display:none;">
-                <input type="text" id="chatInputBox" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter'){window.sendChatMessage();}">
-                <button onclick="window.sendChatMessage()">إرسال</button>
-            </div>
+    <!-- رأس المحادثة -->
+    <div class="chat-main-header" id="chatMainHeader" style="display:none;">
+        <span id="chatMainHeaderText">👤 المحادثة</span>
+        <button onclick="window.closeCurrentChat()" style="background:transparent; border:none; color:var(--ink-soft); font-size:18px; cursor:pointer;">✕</button>
+    </div>
+    
+    <!-- منطقة المحادثات -->
+    <div class="chat-messages-area" id="chatMessagesArea"></div>
+    
+    <!-- حالة عدم وجود محادثة -->
+    <div class="chat-empty-state" id="chatEmptyState">
+        <div style="text-align:center;">
+            <div style="font-size:48px; margin-bottom:8px;">💬</div>
+            <div style="font-weight:700; font-size:16px; margin-bottom:4px;">مرحباً بك في الدردشة</div>
+            <div style="font-size:13px; color:var(--ink-soft);">اختر محادثة من القائمة أو ابدأ محادثة جديدة</div>
+            <button onclick="window.openNewChatPickerInline()" style="margin-top:12px; padding:8px 20px; border:none; border-radius:30px; background:linear-gradient(135deg, #3B82F6, #2563EB); color:#fff; font-weight:700; font-size:13px; cursor:pointer; font-family:'Cairo',sans-serif;">
+                + محادثة جديدة
+            </button>
         </div>
+    </div>
+    
+    <!-- 🔥 نافذة اختيار محادثة جديدة (داخل الدردشة) -->
+    <div id="newChatInline" style="display:none; flex-direction:column; height:100%; padding:16px; overflow-y:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+            <span style="font-weight:800; font-size:16px;">💬 محادثة جديدة</span>
+            <button onclick="window.closeNewChatInline()" style="background:transparent; border:none; font-size:20px; cursor:pointer; color:var(--ink-soft);">✕</button>
+        </div>
+        
+        <!-- خيارات اختيار نوع المحادثة -->
+        <div style="display:flex; gap:10px; margin-bottom:12px;">
+            <button id="chatTypeTeacherInline" class="chat-type-btn active" onclick="window.selectChatTypeInline('teacher')" style="flex:1; padding:8px; border:2px solid var(--blue-500); border-radius:10px; background:var(--blue-500); color:#fff; font-weight:700; cursor:pointer; font-family:'Cairo',sans-serif; transition:0.3s; font-size:13px;">
+                👨‍🏫 معلم
+            </button>
+            <button id="chatTypeStudentInline" class="chat-type-btn" onclick="window.selectChatTypeInline('student')" style="flex:1; padding:8px; border:2px solid var(--ring); border-radius:10px; background:transparent; color:var(--ink-soft); font-weight:700; cursor:pointer; font-family:'Cairo',sans-serif; transition:0.3s; font-size:13px;">
+                👨‍🎓 طالب
+            </button>
+        </div>
+        
+        <!-- حقل البحث -->
+        <div style="margin-bottom:10px;">
+            <input type="text" id="chatSearchInline" placeholder="🔍 ابحث بالاسم..." style="width:100%; padding:8px 12px; border:2px solid var(--ring); border-radius:10px; font-size:13px; font-family:'Cairo',sans-serif; background:#fff; color:var(--ink);" oninput="window.filterChatListInline(this.value)">
+        </div>
+        
+        <!-- قائمة المستخدمين -->
+        <div class="chat-picker-list" id="chatPickerInline" style="flex:1; overflow-y:auto;">
+            <div class="chat-conv-empty">جاري التحميل...</div>
+        </div>
+        
+        <!-- حالة الاتصال -->
+        <div style="margin-top:10px; padding:6px 10px; background:#f8f9ff; border-radius:8px; font-size:11px; color:var(--ink-soft); display:flex; justify-content:space-between; align-items:center;">
+            <span>🟢 متاح: <span id="onlineCountInline">0</span> مستخدم</span>
+            <span>👥 <span id="totalCountInline">0</span> مستخدم</span>
+        </div>
+    </div>
+    
+    <!-- حقل إدخال الرسالة -->
+    <div class="chat-input-row" id="chatInputRow" style="display:none;">
+        <input type="text" id="chatInputBox" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter'){window.sendChatMessage();}">
+        <button onclick="window.sendChatMessage()">إرسال</button>
     </div>
 </div>
 
 <!-- ================================================================
-نافذة اختيار محادثة جديدة
+نافذة اختيار محادثة جديدة (مع خيارات معلم/طالب)
+=============================================================== -->
+<!-- ================================================================
+نافذة اختيار محادثة جديدة (واجهة موحدة)
 =============================================================== -->
 <div class="message-modal" id="newChatPickerModal">
-    <div class="modal-content" style="max-width:380px;">
+    <div class="modal-content" style="max-width:420px;">
         <button class="modal-close" onclick="window.closeNewChatPicker()">✕</button>
-        <div class="modal-title">👤 اختر شخصاً للمحادثة</div>
-        <div class="chat-picker-list" id="chatPickerList"></div>
+        <div class="modal-title">💬 محادثة جديدة</div>
+        
+        <!-- خيارات اختيار نوع المحادثة -->
+        <div style="display:flex; gap:10px; margin-bottom:16px;">
+            <button id="chatTypeTeacher" class="chat-type-btn active" onclick="window.selectChatType('teacher')" style="flex:1; padding:10px; border:2px solid var(--blue-500); border-radius:12px; background:var(--blue-500); color:#fff; font-weight:800; cursor:pointer; font-family:'Cairo',sans-serif; transition:0.3s;">
+                👨‍🏫 معلم
+            </button>
+            <button id="chatTypeStudent" class="chat-type-btn" onclick="window.selectChatType('student')" style="flex:1; padding:10px; border:2px solid var(--ring); border-radius:12px; background:transparent; color:var(--ink-soft); font-weight:800; cursor:pointer; font-family:'Cairo',sans-serif; transition:0.3s;">
+                👨‍🎓 طالب
+            </button>
+        </div>
+        
+        <!-- حقل البحث -->
+        <div style="margin-bottom:12px;">
+            <input type="text" id="chatSearchInput" placeholder="🔍 ابحث بالاسم..." style="width:100%; padding:10px 14px; border:2px solid var(--ring); border-radius:12px; font-size:14px; font-family:'Cairo',sans-serif; background:#fff; color:var(--ink);" oninput="window.filterChatList(this.value)">
+        </div>
+        
+        <!-- قائمة المستخدمين -->
+        <div class="chat-picker-list" id="chatPickerList">
+            <div class="chat-conv-empty">جاري التحميل...</div>
+        </div>
+        
+        <!-- حالة الاتصال -->
+        <div style="margin-top:10px; padding:8px 12px; background:#f8f9ff; border-radius:10px; font-size:12px; color:var(--ink-soft); display:flex; justify-content:space-between; align-items:center;">
+            <span id="chatStatusText">🟢 متاح: <span id="onlineCount">0</span> مستخدم</span>
+            <span id="chatCountText">👥 <span id="totalCount">0</span> مستخدم</span>
+        </div>
     </div>
 </div>
 
@@ -1289,6 +1360,131 @@
         alertDiv.className = 'alert alert-' + type + ' show';
         setTimeout(function() { alertDiv.classList.remove('show'); }, 5000);
     };
+
+    // ================================================================
+    // 💾 حفظ واستعادة آخر موضع (فصل / وحدة / درس)
+    // ================================================================
+
+    function lastLessonStorageKey() {
+        return 'mathplus_last_position_' + (currentUser ? currentUser.id : 'guest');
+    }
+
+    // يدمج المعلومات الجديدة مع المحفوظة سابقاً بدل استبدالها بالكامل،
+    // حتى لا يفقد الدرس المحفوظ عند مجرد فتح نفس الوحدة مرة أخرى داخلياً.
+    window.updateLastPosition = function(partial) {
+        try {
+            var key = lastLessonStorageKey();
+            var existing = null;
+            try { existing = JSON.parse(localStorage.getItem(key)); } catch (e) { existing = null; }
+            if (!existing) existing = {};
+
+            var sameUnit = existing.semester === partial.semester && existing.unitTitle === partial.unitTitle;
+
+            var merged = {
+                semester: partial.semester,
+                unitId: partial.unitId,
+                unitTitle: partial.unitTitle,
+                lessonIndex: partial.lessonIndex !== undefined ? partial.lessonIndex : (sameUnit ? existing.lessonIndex : null),
+                fileName: partial.fileName !== undefined ? partial.fileName : (sameUnit ? existing.fileName : null),
+                lessonTitle: partial.lessonTitle !== undefined ? partial.lessonTitle : (sameUnit ? existing.lessonTitle : null),
+                timestamp: Date.now()
+            };
+            localStorage.setItem(key, JSON.stringify(merged));
+        } catch (e) {
+            console.warn('تعذر حفظ آخر موضع:', e);
+        }
+    };
+
+    // إبقاء الاسم القديم متاحاً (يُستخدم داخل checkLoginAndOpenLesson)
+    window.saveLastLesson = function(lessonIndex, unitTitle, fileName, semester, unitId, lessonTitle) {
+        window.updateLastPosition({
+            semester: semester,
+            unitId: unitId,
+            unitTitle: unitTitle,
+            lessonIndex: lessonIndex,
+            fileName: fileName,
+            lessonTitle: lessonTitle
+        });
+    };
+
+    // تنبيه بارز وثابت أعلى الشاشة، لا يعتمد على مكان نظر الطالب داخل الصفحة
+    window.showResumeToast = function(message) {
+        var existing = document.getElementById('resumeToast');
+        if (existing) existing.remove();
+
+        var toast = document.createElement('div');
+        toast.id = 'resumeToast';
+        toast.style.cssText = 'position:fixed; top:18px; left:50%; transform:translateX(-50%) translateY(-30px); z-index:9999; background:linear-gradient(135deg,#27ae60,#1e8e4f); color:#fff; padding:14px 22px; border-radius:14px; font-weight:800; font-size:13.5px; box-shadow:0 12px 30px -8px rgba(0,0,0,.35); display:flex; align-items:center; gap:10px; max-width:90vw; opacity:0; transition:opacity .35s ease, transform .35s ease;';
+        toast.innerHTML = '<span style="font-size:18px;">🔄</span><span>' + message + '</span>';
+        document.body.appendChild(toast);
+
+        requestAnimationFrame(function() {
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+        });
+
+        setTimeout(function() {
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateX(-50%) translateY(-30px)';
+            setTimeout(function() { toast.remove(); }, 400);
+        }, 7000);
+    };
+
+    // التنقل الفعلي إلى الموضع المحفوظ (متزامن بالكامل، بدون setTimeout)
+    function navigateToSavedLesson(data, onDone) {
+    if (!data || !data.unitTitle) return;
+
+    var unitData = window.LESSONS_DATA ? window.LESSONS_DATA[data.unitTitle] : null;
+    var unit = {
+        id: data.unitId,
+        title: data.unitTitle,
+        description: getUnitDescription(data.unitTitle),
+        lessons: unitData && unitData.lessons ? unitData.lessons.length : 1,
+        isReview: unitData ? (unitData.isReview || false) : false
+    };
+
+    if (currentSemester !== data.semester) {
+        window.switchSemester(data.semester);
+    }
+
+    // 🔥 فتح الوحدة فقط (بدون فتح درس معين)
+    openUnit(unit);
+
+    if (onDone) onDone();
+}
+
+window.autoResumeLastLesson = function() {
+    if (!currentUser || window._autoResumeDone) return;
+    window._autoResumeDone = true;
+
+    var raw = localStorage.getItem(lastLessonStorageKey());
+    if (!raw) return;
+    var data;
+    try { data = JSON.parse(raw); } catch (e) { return; }
+    if (!data || !data.unitTitle) return;
+
+    var label = data.unitTitle;
+    navigateToSavedLesson(data, function() {
+        window.showResumeToast('📚 تم نقلك تلقائياً إلى آخر وحدة كنت تدرسها: ' + label);
+        window.showAlert('✅ تم توجيهك تلقائياً إلى: ' + label, 'success');
+    });
+};
+
+    function getLastPosition() {
+        try {
+            var key = 'mathplus_last_position_' + (currentUser ? currentUser.id : 'guest');
+            var raw = localStorage.getItem(key);
+            if (!raw) return null;
+            var data = JSON.parse(raw);
+            if (data && data.unitTitle) {
+                return data;
+            }
+            return null;
+        } catch (e) {
+            console.warn('خطأ في استرجاع آخر موضع:', e);
+            return null;
+        }
+    }
 
     // ================================================================
     // تحميل بيانات المستخدم
@@ -1687,6 +1883,7 @@
         if (isLoggedIn) {
             showFloatingChatButton();
             setTimeout(function() { updateFloatingChatBadge(); }, 1000);
+            subscribeChatRealtime(); // تفعيل الاستماع الفوري للرسائل الجديدة فور الدخول (وليس فقط عند فتح المحادثة)
         } else {
             var btn = document.getElementById('floatingChatBtn');
             if (btn) btn.style.display = 'none';
@@ -1940,8 +2137,22 @@
         document.getElementById('lessonsUnitTitle').textContent = unit.title;
         document.getElementById('lessonsUnitDesc').textContent = unit.description || '';
 
-        currentUnitId = unit.id;
+        // 🔥 استخدام رقم المجلد الفعلي (من 1 إلى 5 في كل فصل)
+        var actualUnitId = unit.id;
+        // إذا كانت الوحدة من الفصل الثاني (id > 5)، نطرح 5 للحصول على رقم المجلد الفعلي
+        if (actualUnitId > 5) {
+            actualUnitId = actualUnitId - 5;
+        }
+        currentUnitId = actualUnitId;
         currentUnitTitle = unit.title;
+
+        if (currentUser) {
+            window.updateLastPosition({
+                semester: currentSemester,
+                unitId: currentUnitId,
+                unitTitle: unit.title
+            });
+        }
 
         var list = document.getElementById('lessonsList');
         list.innerHTML = '';
@@ -1954,7 +2165,7 @@
         if (unitData && unitData.lessons) {
             for (var i = 0; i < unitData.lessons.length; i++) {
                 lessonTitles.push(unitData.lessons[i].title);
-                lessonFiles.push('lesson' + (i + 1) + '.html');
+                lessonFiles.push(unitData.lessons[i].file);
             }
             isReview = unitData.isReview || false;
         } else {
@@ -2011,14 +2222,8 @@
         document.getElementById('dynamicHint').style.display = 'none';
     }
 
-    window.closeLessons = function() {
-        document.getElementById('unitsGrid').style.display = 'grid';
-        document.getElementById('lessonsPage').classList.remove('active');
-        document.getElementById('dynamicHint').style.display = 'flex';
-    };
-
     // ================================================================
-    // 🔗 فتح الدرس داخل النافذة
+    // 🔗 فتح الدرس داخل النافذة (مع المسار الصحيح)
     // ================================================================
 
     window.checkLoginAndOpenLesson = function(lessonIndex, unitTitle, fileName) {
@@ -2030,15 +2235,23 @@
         var semester = currentSemester;
         var unitId = currentUnitId;
 
+        // 🔥 استخدام رقم المجلد الفعلي (من 1 إلى 5 في كل فصل)
+        // unitId يجب أن يكون بالفعل الرقم الفعلي (من 1 إلى 5)
+        // إذا كان أكبر من 5، نطرح 5
+        if (unitId > 5) {
+            unitId = unitId - 5;
+        }
+
         if (!fileName) {
             var unitData = window.LESSONS_DATA ? window.LESSONS_DATA[unitTitle] : null;
             if (unitData && unitData.lessons && unitData.lessons[lessonIndex - 1]) {
-                fileName = unitData.lessons[lessonIndex - 1].file || 'lesson' + lessonIndex + '.html';
+                fileName = unitData.lessons[lessonIndex - 1].file;
             } else {
                 fileName = 'lesson' + lessonIndex + '.html';
             }
         }
 
+        // 🔥 المسار الصحيح للدروس (نسبة إلى موقع dashboard.html)
         var lessonPath = `semester${semester}/unit${unitId}/lessons/${fileName}`;
 
         console.log('📖 فتح الدرس:', lessonPath);
@@ -2067,6 +2280,9 @@
         
         viewedLessons[window._currentLessonKey] = true;
         updateAchievements();
+
+        // 💾 حفظ التقدم تلقائياً (آخر درس تم فتحه)
+        window.saveLastLesson(lessonIndex, unitTitle, fileName, semester, unitId, lessonTitle);
         
         var unitData3 = window.LESSONS_DATA ? window.LESSONS_DATA[unitTitle] : null;
         if (unitData3 && unitData3.lessons) {
@@ -2257,10 +2473,7 @@
 
     window.closeChatModal = function() {
         document.getElementById('chatModal').classList.remove('active');
-        if (chatRealtimeChannel) {
-            supabaseClient.removeChannel(chatRealtimeChannel);
-            chatRealtimeChannel = null;
-        }
+        chatCurrentPartnerId = null; // نخرج من المحادثة الحالية لكن نبقي الاستماع للرسائل الجديدة فعالاً
     };
 
     async function loadChatConversations() {
@@ -2427,7 +2640,7 @@
 
     function subscribeChatRealtime() {
         if (chatRealtimeChannel) {
-            supabaseClient.removeChannel(chatRealtimeChannel);
+            return; // القناة مفعّلة بالفعل، لا داعي لإعادة الاشتراك
         }
         chatRealtimeChannel = supabaseClient
             .channel('messages-' + userProfile.id)
@@ -2436,6 +2649,8 @@
                 var isForMe = msg.receiver_id === userProfile.id || msg.sender_id === userProfile.id;
                 if (!isForMe) return;
 
+                var chatModalOpen = document.getElementById('chatModal').classList.contains('active');
+
                 if (chatCurrentPartnerId && (msg.sender_id === chatCurrentPartnerId || msg.receiver_id === chatCurrentPartnerId) && msg.sender_id !== userProfile.id) {
                     appendChatBubble(msg);
                     supabaseClient.from('messages').update({ is_read: true }).eq('id', msg.id);
@@ -2443,26 +2658,85 @@
 
                 if (msg.receiver_id === userProfile.id) {
                     updateFloatingChatBadge();
+                    // تنبيه فوري إذا كانت الرسالة من شخص آخر غير المحادثة المفتوحة حاليًا (أو نافذة الدردشة مغلقة أصلاً)
+                    if (!chatModalOpen || msg.sender_id !== chatCurrentPartnerId) {
+                        showNewMessagePopup(msg);
+                    }
                 }
                 loadChatConversations();
             })
             .subscribe();
     }
 
+    function showNewMessagePopup(msg) {
+        var existing = document.getElementById('newMessagePopup');
+        if (existing) existing.remove();
+
+        var senderName = 'شخص جديد';
+        var senderObj = (studentsList || []).find(function(s) { return s.id === msg.sender_id; }) ||
+                         (allTeachers || []).find(function(t) { return t.id === msg.sender_id; });
+        if (senderObj) senderName = senderObj.name || senderObj.full_name || senderName;
+
+        var popup = document.createElement('div');
+        popup.id = 'newMessagePopup';
+        popup.style.cssText = 'position:fixed; bottom:90px; left:20px; right:20px; max-width:380px; margin:0 auto; background:#fff; border-radius:16px; padding:14px 16px; box-shadow:0 10px 30px rgba(0,0,0,0.25); z-index:3000; display:flex; align-items:center; gap:10px; cursor:pointer; font-family:"Cairo",sans-serif; border-right:4px solid #3B82F6;';
+        if (document.documentElement.classList.contains('dark')) {
+            popup.style.background = '#10153a';
+            popup.style.color = '#e7eaf6';
+        }
+        popup.innerHTML =
+            '<div style="font-size:24px;">💬</div>' +
+            '<div style="flex:1;">' +
+                '<div style="font-weight:800; font-size:13px;">رسالة جديدة من ' + senderName + '</div>' +
+                '<div style="font-size:12px; opacity:0.8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:260px;">' + (msg.message || '') + '</div>' +
+            '</div>' +
+            '<button style="background:transparent; border:none; font-size:16px; cursor:pointer; opacity:0.6;">✕</button>';
+
+        popup.addEventListener('click', function(e) {
+            if (e.target.tagName === 'BUTTON') {
+                popup.remove();
+                return;
+            }
+            popup.remove();
+            window.openChatList().then(function() {
+                window.openChatThread(msg.sender_id, senderName);
+            });
+        });
+
+        document.body.appendChild(popup);
+        setTimeout(function() { var el = document.getElementById('newMessagePopup'); if (el) el.remove(); }, 8000);
+    }
+
+    // ================================================================
+    // 🆕 نافذة اختيار محادثة جديدة (مع خيارات معلم/طالب)
+    // ================================================================
+
     window.openNewChatPicker = function() {
         var listEl = document.getElementById('chatPickerList');
-        var normalized = userProfile.role === 'teacher'
-            ? studentsList.map(function(s) { return { id: s.id, name: s.name }; })
-            : allTeachers.map(function(t) { return { id: t.id, name: t.full_name }; });
+        
+        // تحديد الخيارات حسب دور المستخدم
+        var options = [];
+        if (userProfile.role === 'teacher') {
+            // المعلم يرى الطلاب
+            options = studentsList.map(function(s) { 
+                return { id: s.id, name: s.name, type: 'طالب' }; 
+            });
+        } else {
+            // الطالب يرى المعلمين
+            options = allTeachers.map(function(t) { 
+                return { id: t.id, name: t.full_name, type: 'معلم' }; 
+            });
+        }
 
-        if (!normalized || normalized.length === 0) {
+        if (!options || options.length === 0) {
             listEl.innerHTML = '<div class="chat-conv-empty">لا يوجد أشخاص متاحون للمحادثة</div>';
         } else {
             listEl.innerHTML = '';
-            normalized.forEach(function(p) {
+            options.forEach(function(p) {
                 var item = document.createElement('div');
                 item.className = 'chat-picker-item';
-                item.textContent = '👤 ' + p.name;
+                var emoji = p.type === 'معلم' ? '👨‍🏫' : '👨‍🎓';
+                item.textContent = emoji + ' ' + p.name + ' (' + p.type + ')';
                 item.addEventListener('click', function() {
                     window.closeNewChatPicker();
                     window.openChatThread(p.id, p.name);
@@ -2561,6 +2835,16 @@
         var unit = parseInt(document.getElementById('directUnit').value);
         var lessonVal = document.getElementById('directLesson').value;
 
+        // 🔥 حساب رقم الوحدة الحقيقي (لتخزينه في قاعدة البيانات)
+        // الفصل الأول: unit = 1-5
+        // الفصل الثاني: unit = 6-10 (لأن unit1 في الفصل الثاني = 6)
+        var actualUnitId = semester === 1 ? unit : unit + 5;
+
+        // 🔥 حساب رقم المجلد الفعلي (لتوجيه الطالب)
+        // الفصل الأول: unit = 1-5
+        // الفصل الثاني: unit = 1-5 (نطرح 5 من actualUnitId)
+        var folderUnitId = actualUnitId > 5 ? actualUnitId - 5 : actualUnitId;
+
         try {
             const { error } = await supabaseClient
                 .from('teacher_directives')
@@ -2568,7 +2852,8 @@
                     teacher_id: userProfile.id,
                     teacher_name: userProfile.full_name,
                     semester: semester,
-                    unit: unit,
+                    unit: actualUnitId,      // ✅ تخزين الرقم الحقيقي (6-10 للفصل الثاني)
+                    folder_unit: folderUnitId, // ✅ تخزين رقم المجلد الفعلي (1-5)
                     lesson: lessonVal || null
                 });
 
@@ -2596,26 +2881,37 @@
 
             if (data && data.length > 0) {
                 var d = data[0];
+                // 🔥 استخدام folder_unit لتحديد المجلد الصحيح
+                var folderUnit = d.folder_unit || (d.unit > 5 ? d.unit - 5 : d.unit);
                 teacherDirect = {
                     semester: d.semester,
                     unit: d.unit,
+                    folderUnit: folderUnit,
                     lesson: d.lesson || '',
                     teacherName: d.teacher_name || 'المعلم'
                 };
             } else {
-                teacherDirect = { semester: null, unit: null, lesson: '', teacherName: '' };
+                teacherDirect = { semester: null, unit: null, folderUnit: null, lesson: '', teacherName: '' };
             }
         } catch (error) {
             console.error('خطأ في جلب توجيه المعلم:', error);
-            teacherDirect = { semester: null, unit: null, lesson: '', teacherName: '' };
+            teacherDirect = { semester: null, unit: null, folderUnit: null, lesson: '', teacherName: '' };
         }
 
         updateContinueCard();
     }
 
+    // ================================================================
+    // 🚀 بطاقة "استكمل دروسك" (مع زر "تابع آخر وحدة")
+    // ================================================================
+
     function updateContinueCard() {
         var card = document.getElementById('continueCard');
         var isTeacher = userProfile?.role === 'teacher';
+        
+        // التحقق من وجود آخر وحدة محفوظة
+        var lastPos = getLastPosition();
+        var hasLastUnit = lastPos && lastPos.unitTitle;
         
         if (isTeacher) {
             card.innerHTML = `
@@ -2625,9 +2921,13 @@
                     <div>
                         <div class="font-bold text-sm leading-snug">تابع آخر وحدة وصلت إليها</div>
                         <div class="text-[12px] text-[#9094b8] mt-1" id="nextLessonSemester">في الفصل ${currentSemester === 1 ? 'الأول' : 'الثاني'}</div>
+                        ${hasLastUnit ? `<div class="text-[11px] text-emerald-600 mt-1">📌 آخر وحدة: ${lastPos.unitTitle}</div>` : ''}
                     </div>
                 </div>
                 <button class="w-full py-2.5 rounded-xl font-bold text-sm text-white" style="background:linear-gradient(135deg,#F59E0B,#D97706);" onclick="window.loadData()">عرض الوحدات الآن</button>
+                <button class="w-full mt-2 py-2.5 rounded-xl font-bold text-sm text-white" style="background:linear-gradient(135deg,#10B981,#059669);" onclick="window.goToLastLesson()">
+                    <i class="fa-solid fa-rotate-left"></i> تابع آخر وحدة
+                </button>
                 <button class="w-full mt-2 py-2 rounded-xl font-bold text-sm text-white" style="background:linear-gradient(135deg,#8B5CF6,#7C3AED);" onclick="window.openDirectModal()"><i class="fa-solid fa-arrow-right"></i> توجيه المعلم</button>
             `;
         } else {
@@ -2648,6 +2948,7 @@
                         </div>
                     </div>
                     <button class="w-full py-2.5 rounded-xl font-bold text-sm text-white" style="background:linear-gradient(135deg,#10B981,#059669);" onclick="window.goToDirective()"><i class="fa-solid fa-rocket"></i> الذهاب إلى الدرس</button>
+                    ${hasLastUnit ? `<button class="w-full mt-2 py-2.5 rounded-xl font-bold text-sm text-white" style="background:linear-gradient(135deg,#3B82F6,#2563EB);" onclick="window.goToLastLesson()"><i class="fa-solid fa-rotate-left"></i> تابع آخر وحدة (${lastPos.unitTitle})</button>` : ''}
                 `;
             } else {
                 card.innerHTML = `
@@ -2656,10 +2957,11 @@
                         <div class="icon-bubble shrink-0" style="background:linear-gradient(135deg,#60a5fa,#2563eb);"><span>📘</span></div>
                         <div>
                             <div class="font-bold text-sm leading-snug">تابع آخر وحدة وصلت إليها</div>
-                            <div class="text-[12px] text-[#9094b8] mt-1">لم يتم توجيهك بعد</div>
+                            <div class="text-[12px] text-[#9094b8] mt-1">${hasLastUnit ? `آخر وحدة: ${lastPos.unitTitle}` : 'لم يتم توجيهك بعد'}</div>
                         </div>
                     </div>
                     <button class="w-full py-2.5 rounded-xl font-bold text-sm text-white" style="background:linear-gradient(135deg,#F59E0B,#D97706);" onclick="window.loadData()">عرض الوحدات الآن</button>
+                    ${hasLastUnit ? `<button class="w-full mt-2 py-2.5 rounded-xl font-bold text-sm text-white" style="background:linear-gradient(135deg,#10B981,#059669);" onclick="window.goToLastLesson()"><i class="fa-solid fa-rotate-left"></i> تابع آخر وحدة (${lastPos.unitTitle})</button>` : ''}
                 `;
             }
         }
@@ -2669,6 +2971,8 @@
         if (teacherDirect.semester) {
             window.switchSemester(teacherDirect.semester);
             setTimeout(function() {
+                // 🔥 استخدام folderUnit بدلاً من unit
+                var folderUnit = teacherDirect.folderUnit || teacherDirect.unit;
                 var units = currentSemester === 1 ? [
                     { id: 1, title: 'الأعداد الصحيحة' },
                     { id: 2, title: 'الهندسة والقياس' },
@@ -2682,7 +2986,12 @@
                     { id: 9, title: 'الاحتمالات' },
                     { id: 10, title: '🔄 المراجعات التفاعلية' }
                 ];
-                var unit = units.find(function(u) { return u.id === teacherDirect.unit; });
+                // 🔥 البحث عن الوحدة باستخدام folderUnit
+                var unit = units.find(function(u) { 
+                    var actualId = u.id;
+                    var folderId = actualId > 5 ? actualId - 5 : actualId;
+                    return folderId === folderUnit; 
+                });
                 if (unit) {
                     openUnit(unit);
                 }
@@ -3062,9 +3371,9 @@
         var s2Card = document.getElementById('semesterCard2');
 
         if (currentSemester === 1) {
-            s1Card.style.border = '2px solid #3B82F6';
-            s1Card.style.background = '#EBF5FF';
-            s1Card.querySelector('span:first-child').style.color = '#1D4ED8';
+            s1Card.style.border = '2px solid #10B981';
+            s1Card.style.background = '#ECFDF5';
+            s1Card.querySelector('span:first-child').style.color = '#065F46';
             s2Card.style.border = '2px solid #E2E8F0';
             s2Card.style.background = 'transparent';
             s2Card.querySelector('span:first-child').style.color = '#64748B';
@@ -3168,6 +3477,7 @@
                 loadUserProfile().then(function() {
                     updateUIForUser();
                     window.loadData();
+                    setTimeout(window.autoResumeLastLesson, 150);
                 });
             } else {
                 updateUIForUser();
