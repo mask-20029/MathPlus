@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MathPlus | طرق كتابة المجموعة</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../../../../css/style.css" />
+    <link rel="stylesheet" href="../../../../../css/platform.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+</head>
+<body>
+
+    <div class="number-grid-bg">
+        <span class="num">٧</span>
+        <span class="num">٨</span>
+        <span class="num">٩</span>
+        <span class="num">٤</span>
+        <span class="num">٥</span>
+        <span class="num">٦</span>
+        <span class="num">١</span>
+        <span class="num">٢</span>
+        <span class="num">٣</span>
+        <span class="num">٠</span>
+    </div>
+
+    <div class="container">
+
+        <div class="logo">
+            <div class="mark">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 23C9 23 9 9 13 9C17 9 17 23 21 23C24 23 24.5 17 27 17" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="9" r="1.6" fill="white"/>
+                    <circle cx="21" cy="23" r="1.6" fill="white"/>
+                </svg>
+            </div>
+            <h1>Math<span class="highlight">Plus</span></h1>
+            <p class="subtitle">منصة الرياضيات التفاعلية</p>
+        </div>
+
+        <div id="alertMessage" class="alert"></div>
+
+        <div class="platform-header">
+            <div class="user-info">
+                <span class="user-name" id="userName">👤 مرحباً، طالب</span>
+                <span class="user-progress" id="userProgress">📊 0%</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="goToUnit()" title="الوحدة">📚</button>
+                <button class="icon-btn" onclick="goToDashboard()" title="الرئيسية">🏠</button>
+                <button class="icon-btn danger" onclick="goToLogout()" title="تسجيل الخروج">🚪</button>
+            </div>
+        </div>
+
+        <div class="breadcrumb">
+            <a onclick="goToDashboard()">الرئيسية</a>
+            <span class="separator">›</span>
+            <a onclick="goToSemester()">📘 الفصل الأول</a>
+            <span class="separator">›</span>
+            <a onclick="goToUnit()">📚 المجموعات والعمليات عليها</a>
+            <span class="separator">›</span>
+            <span class="current">📖 طرق كتابة المجموعة</span>
+        </div>
+
+        <div class="page-content">
+
+            <div class="lesson-content">
+                
+                <div class="desc">
+                    <span class="hl">🎯</span> درس "<strong>طرق كتابة المجموعة</strong>" من الوحدة الأولى - المجموعات والعمليات عليها.
+                    <br />
+                    <span class="hl">📖</span> في هذا الدرس سوف نتعرف على الطرق المختلفة لكتابة المجموعات: طريقة السرد، طريقة الصفة المميزة، وطريقة الرسم البياني.
+                    <br />
+                    <span class="hl">💡</span> هذا درس <strong>تفاعلي</strong>، استخدم المحاكاة أدناه لاستكشاف المفاهيم بنفسك!
+                </div>
+
+                <div class="iframe-container">
+                    <div class="phone-frame">
+                        <div id="iframeContainer" style="width:100%; min-height:250px; display:flex; align-items:center; justify-content:center;">
+                            <div class="loading" id="loadingPlaceholder">
+                                <div class="spinner"></div>
+                                <span>⏳ جاري تحميل الدرس...</span>
+                                <span style="font-size:11px; color:var(--text-light);">طرق كتابة المجموعة</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lesson-footer">
+                    <div class="progress-text">الدرس <span class="hl">٢</span> من ٧</div>
+                    <div class="nav-btns">
+                        <button class="prev" onclick="prevLesson()">◀ السابق</button>
+                        <button class="next" onclick="nextLesson()">التالي ▶</button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="../../../../../js/config/supabase.js"></script>
+    <script src="../../../../../js/utils/helpers.js"></script>
+    <script src="../../../../../js/utils/notifications.js"></script>
+    
+    <script>
+        const lessonData = {
+            id: 2,
+            title: 'طرق كتابة المجموعة',
+            unitId: 1,
+            unitTitle: 'المجموعات والعمليات عليها',
+            totalLessons: 7,
+            currentIndex: 1,
+            interactiveUrl: ''
+        };
+
+        function goToDashboard() {
+            window.location.href = '../../../../dashboard.html';
+        }
+
+        function goToSemester() {
+            window.location.href = '../../../semester.html';
+        }
+
+        function goToUnit() {
+            window.location.href = '../../unit.html';
+        }
+
+        function goToLogout() {
+            window.location.href = '../../../../../user/logout.html';
+        }
+
+        function nextLesson() {
+            const nextId = lessonData.id + 1;
+            if (nextId <= lessonData.totalLessons) {
+                window.location.href = `lesson${nextId}.html`;
+            } else {
+                showInfo('🎉 لقد أنهيت جميع دروس هذه الوحدة!');
+            }
+        }
+
+        function prevLesson() {
+            const prevId = lessonData.id - 1;
+            if (prevId >= 1) {
+                window.location.href = `lesson${prevId}.html`;
+            }
+        }
+
+        function loadInteractiveContent() {
+            const container = document.getElementById('iframeContainer');
+            
+            container.innerHTML = `
+                <div style="text-align:center; padding:40px 20px; color:var(--text-muted);">
+                    <span style="font-size:48px; display:block; margin-bottom:12px;">📝</span>
+                    <h3 style="font-size:18px; color:var(--text-secondary);">طرق كتابة المجموعة</h3>
+                    <p style="font-size:14px; margin-top:4px;">في هذا الدرس سوف نتعلم:</p>
+                    <ul style="text-align:right; list-style:none; padding:10px 0; font-size:13px; color:var(--text-secondary);">
+                        <li>📌 طريقة السرد (القائمة)</li>
+                        <li>📌 طريقة الصفة المميزة</li>
+                        <li>📌 طريقة الرسم البياني</li>
+                    </ul>
+                    <p style="font-size:12px; margin-top:8px; color:var(--text-light);">✨ المحتوى التفاعلي قيد التطوير</p>
+                </div>
+            `;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 MathPlus - الدرس: طرق كتابة المجموعة');
+            
+            const name = getUserDisplayName();
+            document.getElementById('userName').textContent = `👤 مرحباً، ${name}`;
+            
+            loadInteractiveContent();
+        });
+    </script>
+
+</body>
+</html>

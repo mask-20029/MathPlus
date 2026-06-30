@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MathPlus | الإعدادات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        /* ... جميع التنسيقات كما هي مع إضافة تنسيقات الصورة ... */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(165deg, #EAF3FF 0%, #D6E6FB 55%, #C7DBF6 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            max-width: 480px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 28px 22px;
+            box-shadow: 0 18px 44px rgba(20, 50, 130, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            margin-top: 10px;
+        }
+
+        .number-grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.04;
+            display: grid;
+            grid-template-columns: repeat(3, 80px);
+            grid-template-rows: repeat(4, 80px);
+            gap: 20px;
+            justify-content: center;
+            align-content: center;
+            font-size: 44px;
+            font-weight: 700;
+            color: #2F5FE0;
+            font-family: 'Space Grotesk', 'Cairo', sans-serif;
+        }
+        .number-grid-bg .num {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            border: 1px solid rgba(47, 95, 224, 0.06);
+            animation: floatGrid 6s ease-in-out infinite;
+        }
+        .number-grid-bg .num:nth-child(odd) {
+            animation-delay: 1s;
+        }
+        @keyframes floatGrid {
+            0%,
+            100% {
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                transform: translateY(-8px) scale(1.02);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .logo .mark {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0, #6FB1E8);
+            box-shadow: 0 10px 24px rgba(47, 95, 224, 0.32);
+        }
+        .logo .mark svg {
+            width: 26px;
+            height: 26px;
+            display: block;
+        }
+        .logo h1 {
+            font-family: 'Space Grotesk', 'Cairo', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1E3A66;
+        }
+        .logo h1 .highlight {
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0, #6FB1E8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .logo .subtitle {
+            color: #5D7796;
+            font-size: 12px;
+            margin-top: 2px;
+            font-weight: 600;
+        }
+
+        .alert {
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+            display: none;
+        }
+        .alert.show {
+            display: block;
+        }
+        .alert-error {
+            background: #fde8e8;
+            color: #e74c3c;
+            border: 1px solid #f5c6c6;
+        }
+        .alert-success {
+            background: #e8f8ef;
+            color: #27ae60;
+            border: 1px solid #c3e6d0;
+        }
+        .alert-warning {
+            background: #fef9e7;
+            color: #f39c12;
+            border: 1px solid #fce8b2;
+        }
+        .alert-info {
+            background: #e3f0fd;
+            color: #1A73E8;
+            border: 1px solid #b8d4f8;
+        }
+
+        .platform-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .platform-header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .platform-header .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #f0f4ff;
+            border: 2px solid rgba(47, 95, 224, 0.15);
+            flex-shrink: 0;
+        }
+        .platform-header .user-avatar img {
+            width: 32px;
+            height: 32px;
+            object-fit: cover;
+            display: none;
+        }
+        .platform-header .user-avatar .placeholder {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .platform-header .user-name {
+            font-weight: 700;
+            font-size: 13px;
+            color: #1E3A66;
+        }
+        .platform-header .icon-btn {
+            background: transparent;
+            border: 2px solid rgba(15, 50, 130, 0.08);
+            color: #5D7796;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.25s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Cairo', sans-serif;
+        }
+        .platform-header .icon-btn:hover {
+            background: rgba(47, 95, 224, 0.05);
+            border-color: rgba(47, 95, 224, 0.18);
+            color: #2F5FE0;
+        }
+        .platform-header .header-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #5D7796;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .breadcrumb a {
+            color: #2F5FE0;
+            text-decoration: none;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+        .breadcrumb .separator {
+            color: #93AAC6;
+        }
+        .breadcrumb .current {
+            color: #0B1C3D;
+            font-weight: 700;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0B1C3D;
+            margin-bottom: 2px;
+        }
+        .section-desc {
+            font-size: 13px;
+            color: #5D7796;
+            margin-bottom: 14px;
+        }
+
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.04);
+        }
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+        .settings-item .label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1E3A66;
+        }
+        .settings-item .desc {
+            font-size: 11px;
+            color: #5D7796;
+            display: block;
+        }
+        .settings-item .toggle {
+            width: 44px;
+            height: 24px;
+            border-radius: 12px;
+            background: #e0e7f5;
+            cursor: pointer;
+            transition: 0.25s;
+            position: relative;
+            flex-shrink: 0;
+        }
+        .settings-item .toggle.active {
+            background: #2F5FE0;
+        }
+        .settings-item .toggle .knob {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #fff;
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            transition: 0.25s;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+        }
+        .settings-item .toggle.active .knob {
+            right: 22px;
+        }
+        .settings-item .btn-small {
+            margin: 0;
+            width: auto;
+            padding: 4px 16px;
+            font-size: 12px;
+            border-radius: 30px;
+            border: 2px solid rgba(47, 95, 224, 0.15);
+            background: transparent;
+            color: #2F5FE0;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.25s;
+        }
+        .settings-item .btn-small:hover {
+            background: rgba(47, 95, 224, 0.05);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            color: #5D7796;
+            border: 2px solid rgba(15, 50, 130, 0.08);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.25s;
+            margin-top: 6px;
+        }
+        .btn-secondary:hover {
+            background: rgba(47, 95, 224, 0.05);
+            border-color: rgba(47, 95, 224, 0.18);
+            color: #2F5FE0;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.25s;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            font-size: 12px;
+            color: #5D7796;
+            margin-bottom: 4px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 2px solid rgba(15, 50, 130, 0.08);
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            transition: 0.25s;
+            background: rgba(255, 255, 255, 0.92);
+            color: #0F1B2E;
+            outline: none;
+        }
+        .form-group input:focus {
+            border-color: #2F5FE0;
+            box-shadow: 0 0 0 4px rgba(47, 95, 224, 0.08);
+        }
+        .form-group input[dir="ltr"] {
+            direction: ltr;
+            text-align: left;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-box {
+            background: #fff;
+            max-width: 400px;
+            width: 100%;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        .modal-box h3 {
+            font-size: 18px;
+            color: #0B1C3D;
+            margin-bottom: 12px;
+        }
+
+        .mt-12 {
+            margin-top: 12px;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 420px) {
+            .container {
+                padding: 16px 12px;
+            }
+            .platform-header .user-avatar {
+                width: 28px;
+                height: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="number-grid-bg">
+        <span class="num">٧</span><span class="num">٨</span><span class="num">٩</span>
+        <span class="num">٤</span><span class="num">٥</span><span class="num">٦</span>
+        <span class="num">١</span><span class="num">٢</span><span class="num">٣</span>
+        <span class="num">٠</span>
+    </div>
+
+    <div class="container">
+
+        <div class="logo">
+            <div class="mark">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 23C9 23 9 9 13 9C17 9 17 23 21 23C24 23 24.5 17 27 17" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="9" r="1.6" fill="white"/>
+                    <circle cx="21" cy="23" r="1.6" fill="white"/>
+                </svg>
+            </div>
+            <h1>Math<span class="highlight">Plus</span></h1>
+            <p class="subtitle">منصة الرياضيات التفاعلية</p>
+        </div>
+
+        <div id="alertMessage" class="alert"></div>
+
+        <div class="platform-header">
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">
+                    <img id="settingsAvatarImg" />
+                    <div class="placeholder" id="settingsAvatarPlaceholder">ط</div>
+                </div>
+                <span class="user-name" id="userName">👤 مرحباً، طالب</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="window.goToDashboard()" title="الرئيسية">🏠</button>
+                <button class="icon-btn" onclick="window.goToProfile()" title="الملف الشخصي">👤</button>
+                <button class="icon-btn" onclick="window.goToLogout()" title="تسجيل الخروج">🚪</button>
+            </div>
+        </div>
+
+        <div class="breadcrumb">
+            <a onclick="window.goToDashboard()">الرئيسية</a>
+            <span class="separator">›</span>
+            <span class="current">⚙️ الإعدادات</span>
+        </div>
+
+        <div class="page-content">
+
+            <h2 class="section-title">⚙️ الإعدادات</h2>
+            <p class="section-desc">خصّص تجربتك على المنصة</p>
+
+            <div class="settings-item">
+                <div>
+                    <span class="label">🌙 الوضع الليلي</span>
+                    <span class="desc">تغيير ألوان المنصة للاستخدام في الإضاءة المنخفضة</span>
+                </div>
+                <div class="toggle" onclick="window.toggleDarkMode()" id="darkModeToggle">
+                    <div class="knob"></div>
+                </div>
+            </div>
+
+            <div class="settings-item">
+                <div>
+                    <span class="label">🔔 الإشعارات</span>
+                    <span class="desc">تلقي إشعارات حول الدروس والتدريبات الجديدة</span>
+                </div>
+                <div class="toggle active" onclick="window.toggleNotifications()" id="notificationsToggle">
+                    <div class="knob"></div>
+                </div>
+            </div>
+
+            <div class="settings-item">
+                <div>
+                    <span class="label">📊 عرض التقدم</span>
+                    <span class="desc">إظهار شريط التقدم في المنصة</span>
+                </div>
+                <div class="toggle active" onclick="window.toggleProgress()" id="progressToggle">
+                    <div class="knob"></div>
+                </div>
+            </div>
+
+            <div class="settings-item">
+                <div>
+                    <span class="label">🔐 تغيير كلمة المرور</span>
+                    <span class="desc">تحديث كلمة مرور حسابك</span>
+                </div>
+                <button class="btn-small" onclick="window.showChangePassword()">تغيير</button>
+            </div>
+
+            <button class="btn-secondary mt-12" onclick="window.goToDashboard()">🔙 العودة للمنصة</button>
+
+        </div>
+
+    </div>
+
+    <!-- ===== نافذة تغيير كلمة المرور ===== -->
+    <div class="modal-overlay" id="passwordModal" onclick="if(event.target===this) window.closePasswordModal()">
+        <div class="modal-box">
+            <h3>🔐 تغيير كلمة المرور</h3>
+
+            <div class="form-group">
+                <label>🔐 كلمة المرور الحالية</label>
+                <input type="password" id="currentPassword" placeholder="••••••" />
+            </div>
+            <div class="form-group">
+                <label>🔐 كلمة المرور الجديدة</label>
+                <input type="password" id="newPassword" placeholder="•••••• (6 أحرف على الأقل)" />
+            </div>
+            <div class="form-group">
+                <label>🔐 تأكيد كلمة المرور الجديدة</label>
+                <input type="password" id="confirmNewPassword" placeholder="••••••" />
+            </div>
+
+            <button class="btn-primary" onclick="window.changePassword()">🔄 تحديث كلمة المرور</button>
+            <button class="btn-secondary" onclick="window.closePasswordModal()">🔙 إلغاء</button>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        // 🔌 إعداد Supabase
+        // ================================================================
+
+        const SUPABASE_URL = 'https://snwtrarkjlcrllvveelt.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_DVR-47wWKu2zIObbaaW0AQ_kV5LGo6D';
+
+        let supabaseClient = null;
+        let currentUser = null;
+        let userProfile = null;
+
+        try {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            console.log('✅ تم الاتصال بـ Supabase');
+        } catch (e) {
+            console.warn('⚠️ فشل الاتصال بـ Supabase:', e.message);
+        }
+
+        // ================================================================
+        // قائمة الصور الرمزية
+        // ================================================================
+
+        var AVATAR_LIST = [
+            { id: '1', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/1.png' },
+            { id: '2', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/2.png' },
+            { id: '3', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/3.png' },
+            { id: '4', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/4.png' },
+            { id: '5', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/5.png' },
+            { id: '6', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/6.png' },
+            { id: '7', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/7.png' },
+            { id: 'f', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/f.png' }
+        ];
+
+        // ================================================================
+        // دوال التنبيهات
+        // ================================================================
+
+        function showAlert(message, type) {
+            type = type || 'error';
+            var alertDiv = document.getElementById('alertMessage');
+            if (!alertDiv) return;
+            alertDiv.textContent = message;
+            alertDiv.className = 'alert alert-' + type + ' show';
+            setTimeout(function() {
+                alertDiv.classList.remove('show');
+            }, 5000);
+        }
+
+        // ================================================================
+        // دوال التنقل (مع window.)
+        // ================================================================
+
+        window.goToDashboard = function() {
+            window.location.href = '../dashboard/dashboard.html';
+        };
+
+        window.goToProfile = function() {
+            window.location.href = 'profile.html';
+        };
+
+        window.goToLogout = function() {
+            window.location.href = 'logout.html';
+        };
+
+        // ================================================================
+        // تحديث الصورة الرمزية
+        // ================================================================
+
+        function updateAvatar(avatarId) {
+            var img = document.getElementById('settingsAvatarImg');
+            var placeholder = document.getElementById('settingsAvatarPlaceholder');
+
+            if (avatarId) {
+                var avatar = AVATAR_LIST.find(function(a) { return a.id === avatarId; });
+                if (avatar) {
+                    img.src = avatar.url;
+                    img.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    return;
+                }
+            }
+
+            // إذا لم توجد صورة
+            img.style.display = 'none';
+            placeholder.style.display = 'flex';
+            var name = userProfile?.full_name || 'طالب';
+            placeholder.textContent = name.charAt(0);
+        }
+
+        // ================================================================
+        // تحميل بيانات المستخدم
+        // ================================================================
+
+        async function loadUserData() {
+            if (!supabaseClient) return;
+
+            try {
+                var { data: { session } } = await supabaseClient.auth.getSession();
+
+                if (!session?.user) {
+                    window.location.href = '../dashboard/dashboard.html';
+                    return;
+                }
+
+                currentUser = session.user;
+
+                var { data: userData, error: userError } = await supabaseClient.auth.getUser();
+                if (userError) throw userError;
+
+                if (userData?.user) {
+                    var metaData = userData.user.user_metadata || {};
+                    userProfile = {
+                        id: userData.user.id,
+                        full_name: metaData.full_name || userData.user.email || 'طالب',
+                        username: metaData.username || '',
+                        phone: metaData.phone || 'غير متاح',
+                        email: userData.user.email,
+                        avatar_id: metaData.avatar_id || null
+                    };
+
+                    console.log('📝 ملف المستخدم:', userProfile);
+                    document.getElementById('userName').textContent = ' مرحباً، ' + userProfile.full_name;
+                    updateAvatar(userProfile.avatar_id);
+                }
+
+            } catch (error) {
+                console.error('❌ خطأ:', error);
+                showAlert('❌ حدث خطأ في تحميل البيانات', 'error');
+            }
+
+            var name = userProfile?.full_name || currentUser?.email || 'طالب';
+            document.getElementById('userName').textContent = ' مرحباً، ' + name;
+        }
+
+        // ================================================================
+        // الإعدادات
+        // ================================================================
+
+        var darkMode = localStorage.getItem('darkMode') === 'true';
+        var notifications = localStorage.getItem('notifications') !== 'false';
+        var showProgress = localStorage.getItem('showProgress') !== 'false';
+
+        window.toggleDarkMode = function() {
+            darkMode = !darkMode;
+            var toggle = document.getElementById('darkModeToggle');
+            toggle.classList.toggle('active', darkMode);
+            localStorage.setItem('darkMode', darkMode);
+
+            if (darkMode) {
+                document.body.style.background = '#1a1a2e';
+                document.body.style.color = '#eee';
+                document.querySelector('.container').style.background = 'rgba(30,30,60,0.95)';
+            } else {
+                document.body.style.background = '';
+                document.body.style.color = '';
+                document.querySelector('.container').style.background = '';
+            }
+        };
+
+        window.toggleNotifications = function() {
+            notifications = !notifications;
+            var toggle = document.getElementById('notificationsToggle');
+            toggle.classList.toggle('active', notifications);
+            localStorage.setItem('notifications', notifications);
+            showAlert(notifications ? '🔔 تم تفعيل الإشعارات' : '🔕 تم إيقاف الإشعارات', 'info');
+        };
+
+        window.toggleProgress = function() {
+            showProgress = !showProgress;
+            var toggle = document.getElementById('progressToggle');
+            toggle.classList.toggle('active', showProgress);
+            localStorage.setItem('showProgress', showProgress);
+            showAlert(showProgress ? '📊 تم تفعيل عرض التقدم' : '📊 تم إيقاف عرض التقدم', 'info');
+        };
+
+        // ================================================================
+        // تغيير كلمة المرور
+        // ================================================================
+
+        window.showChangePassword = function() {
+            document.getElementById('passwordModal').classList.add('active');
+            document.getElementById('currentPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmNewPassword').value = '';
+        };
+
+        window.closePasswordModal = function() {
+            document.getElementById('passwordModal').classList.remove('active');
+        };
+
+        window.changePassword = async function() {
+            var current = document.getElementById('currentPassword').value;
+            var newPass = document.getElementById('newPassword').value;
+            var confirm = document.getElementById('confirmNewPassword').value;
+
+            if (!current || !newPass || !confirm) {
+                showAlert('⚠️ جميع الحقول مطلوبة', 'warning');
+                return;
+            }
+
+            if (newPass.length < 6) {
+                showAlert('⚠️ كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'warning');
+                return;
+            }
+
+            if (newPass !== confirm) {
+                showAlert('⚠️ كلمتا المرور غير متطابقتين', 'warning');
+                return;
+            }
+
+            if (!supabaseClient || !currentUser) {
+                showAlert('⚠️ يرجى تسجيل الدخول أولاً', 'warning');
+                return;
+            }
+
+            try {
+                // التحقق من كلمة المرور الحالية
+                var { error: signInError } = await supabaseClient.auth.signInWithPassword({
+                    email: currentUser.email,
+                    password: current
+                });
+
+                if (signInError) {
+                    showAlert('❌ كلمة المرور الحالية غير صحيحة', 'error');
+                    return;
+                }
+
+                var { error } = await supabaseClient.auth.updateUser({
+                    password: newPass
+                });
+
+                if (error) throw error;
+
+                showAlert('✅ تم تغيير كلمة المرور بنجاح!', 'success');
+                window.closePasswordModal();
+
+            } catch (error) {
+                console.error('❌ خطأ:', error);
+                showAlert('❌ ' + error.message);
+            }
+        };
+
+        // ================================================================
+        // تشغيل الصفحة
+        // ================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 MathPlus - الإعدادات');
+
+            // تطبيق الإعدادات المحفوظة
+            document.getElementById('darkModeToggle').classList.toggle('active', darkMode);
+            document.getElementById('notificationsToggle').classList.toggle('active', notifications);
+            document.getElementById('progressToggle').classList.toggle('active', showProgress);
+
+            if (darkMode) {
+                document.body.style.background = '#1a1a2e';
+                document.body.style.color = '#eee';
+                document.querySelector('.container').style.background = 'rgba(30,30,60,0.95)';
+            }
+
+            loadUserData();
+
+            // إغلاق المودال عند النقر خارجها
+            document.getElementById('passwordModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    window.closePasswordModal();
+                }
+            });
+
+            console.log('✅ جاهز!');
+            console.log('📋 الدوال المتاحة:', Object.keys(window).filter(function(k) {
+                return typeof window[k] === 'function' && (k.includes('toggle') || k.includes('goTo') || k.includes(
+                    'show') || k.includes('close') || k.includes('change'));
+            }));
+        });
+    </script>
+
+</body>
+</html>

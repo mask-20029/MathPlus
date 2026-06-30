@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>مختبر التكرار النسبي الاستكشافي المطور</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+:root {
+  --bg:        #f5f0e8;
+  --card:      #fffdf8;
+  --gold:      #c8952a;
+  --gold-lt:   #f0c96a;
+  --gold-dk:   #8a6218;
+  --sand:      #ede3d0;
+  --sand2:     #f7f0e3;
+  --green:     #4a7c40;
+  --green-lt:  #ddf0d5;
+  --blue:      #2e6fa5;
+  --blue-dark: #1a4570;
+  --blue-bg:   #eef5fc;
+  --red:       #b83030;
+  --text:      #2a1e0a;
+  --muted:     #7a6040;
+  --shadow:    rgba(60,30,0,.18);
+}
+
+body {
+  background: linear-gradient(145deg, #a08050 0%, #7a5c30 100%);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 10px 8px 20px;
+  font-family: 'Segoe UI', 'Cairo', 'Tahoma', sans-serif;
+}
+
+.card {
+  width: 100%;
+  max-width: 450px;
+  background: var(--card);
+  border-radius: 36px;
+  padding: 14px 12px 20px;
+  box-shadow: 0 18px 40px var(--shadow);
+  border: 1.5px solid #d4ad6a;
+}
+
+.app-header { text-align: center; margin-bottom: 14px; }
+.app-title {
+  background: linear-gradient(135deg, #d4a44a, #b87e22);
+  border-radius: 50px;
+  padding: 10px 16px;
+  color: #fff;
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.app-sub { margin-top: 6px; font-size: .75rem; color: var(--muted); font-weight: 600; }
+
+.tabs {
+  display: flex;
+  gap: 5px;
+  background: var(--sand);
+  padding: 5px;
+  border-radius: 50px;
+  margin-bottom: 13px;
+}
+.tab-btn {
+  flex: 1;
+  border: none;
+  padding: 8px 0;
+  border-radius: 40px;
+  background: transparent;
+  font-weight: 700;
+  font-size: .8rem;
+  cursor: pointer;
+  color: var(--gold-dk);
+  transition: .18s;
+}
+.tab-btn.active { background: var(--gold); color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+
+.tab-content { display:none; flex-direction:column; gap:11px; }
+.tab-content.active { display:flex; }
+
+.exp-badge {
+  background: var(--sand2);
+  border-radius: 18px;
+  padding: 6px 12px;
+  font-size: .74rem;
+  font-weight: 700;
+  color: var(--gold-dk);
+  text-align: center;
+  border-right: 4px solid var(--gold);
+}
+
+.limit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--sand);
+  border-radius: 50px;
+  padding: 6px 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.limit-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff7e8;
+  padding: 3px 12px;
+  border-radius: 40px;
+}
+.limit-controls label { font-size: .75rem; font-weight: 700; color: var(--text); }
+.limit-input {
+  width: 52px; padding: 4px 3px; text-align: center;
+  border-radius: 10px; border: 2px solid var(--gold-lt);
+  background: #fff; font-weight: 700; font-size: .8rem;
+}
+.small-btn {
+  background: var(--green); border: none; padding: 5px 12px;
+  border-radius: 30px; color: #fff; font-weight: 700; cursor: pointer; font-size: .72rem;
+}
+.limit-stats {
+  font-size: .7rem;
+  font-weight: 700;
+  color: var(--blue);
+  background: white;
+  padding: 4px 12px;
+  border-radius: 30px;
+}
+
+.interactive-area {
+  background: var(--sand2);
+  border-radius: 30px;
+  padding: 16px 12px 12px;
+  text-align: center;
+  position: relative;
+}
+.object-display { display: flex; justify-content: center; margin-bottom: 8px; }
+.gold-coin, .dice-cube, .hat-icon {
+  cursor: pointer;
+  transition: transform .1s;
+  user-select: none;
+}
+.gold-coin:active, .dice-cube:active, .hat-icon:active { transform: scale(.93); }
+.gold-coin {
+  width: 90px; height: 90px;
+  background: radial-gradient(circle at 32% 28%, #fff0a0, #e8a820, #a06010);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; font-weight: 900; color: #5a3a08;
+  border: 4px solid var(--gold-lt);
+  box-shadow: 0 6px 14px rgba(0,0,0,.18), inset 0 -3px 8px rgba(0,0,0,.1);
+}
+.dice-cube {
+  width: 80px; height: 80px;
+  background: radial-gradient(circle at 30% 28%, #ffffff, #d8d8d8, #a0a0a0);
+  border-radius: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; color: var(--red);
+  border: 3px solid #bbb;
+  box-shadow: 0 6px 14px rgba(0,0,0,.2), 4px 4px 0 #888;
+}
+.hat-icon { font-size: 3.6rem; filter: drop-shadow(2px 4px 6px rgba(0,0,0,.22)); display: inline-block; }
+
+.ball-result-wrap { min-height: 48px; margin-top: 8px; }
+.ball-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: #fff; padding: 5px 12px; border-radius: 40px;
+  font-size: .78rem; font-weight: 700;
+}
+.ball-dot { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+/* شريط الإحصاءات السريع المنسق بالأقراص الدائرية البيضاء */
+.summary-bar {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  background: #ede3d0;
+  padding: 8px;
+  border-radius: 20px;
+  margin-top: 10px;
+  flex-wrap: wrap; /* للسماح للأوجه الستة بالترتيب المتناسق */
+}
+.summary-pill {
+  background: #fff;
+  border-radius: 14px;
+  padding: 4px 8px;
+  font-size: .65rem;
+  font-weight: 700;
+  color: var(--text);
+  text-align: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,.05);
+  display: flex;
+  flex-direction: column;
+  min-width: 50px;
+  flex: 1;
+}
+.summary-pill-val {
+  font-size: .8rem;
+  font-weight: 800;
+  color: var(--gold-dk);
+  margin-top: 1px;
+}
+/* تمييز قرص الإجمالي بلون خلفية مختلف قليلاً ليفصل عن البقية */
+.summary-pill.total-pill {
+  background: var(--blue-bg);
+  border: 1px solid #c2daf0;
+}
+.summary-pill.total-pill .summary-pill-val {
+  color: var(--blue-dark);
+}
+
+.progress-wrap { margin-top: 10px; }
+.progress-label { display: flex; justify-content: space-between; font-size: .68rem; font-weight: 700; color: var(--muted); }
+.progress-bar { height: 6px; background: #e0d4c0; border-radius: 10px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold-lt), var(--gold)); width: 0%; transition: width .2s; }
+
+.action-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.btn {
+  border: none; padding: 8px 16px; border-radius: 40px;
+  color: #fff; font-weight: 700; font-size: .78rem; cursor: pointer;
+  transition: transform .05s;
+}
+.btn:active { transform: translateY(2px); box-shadow: none !important; }
+.btn-go    { background: var(--green);  box-shadow: 0 3px 0 #2e5020; }
+.btn-reset { background: #b06020;       box-shadow: 0 3px 0 #7a3e10; }
+.btn-auto  { background: var(--blue);   box-shadow: 0 3px 0 #1a4570; width: 100%; margin-top: 5px; }
+
+.alert-box {
+  margin-top: 8px;
+  background-color: #fce8e6;
+  border: 1px solid #efb3ab;
+  color: var(--red);
+  font-size: .72rem;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 12px;
+  display: none;
+  animation: shakeAlert 0.3s ease-in-out;
+}
+@keyframes shakeAlert {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* جدول رصد النتائج اللحظية المباشرة المتميز باللون الأزرق */
+.result-table {
+  background: var(--blue-bg);
+  border-radius: 22px;
+  padding: 5px;
+  max-height: 140px;
+  overflow-y: auto;
+  border: 1.5px solid #d0e0f0;
+}
+.result-table table { width: 100%; border-collapse: collapse; font-size: .75rem; }
+.result-table th { background: var(--blue); padding: 6px; color: #fff; position: sticky; top: 0; z-index: 1; font-weight: 700; }
+.result-table td { padding: 6px; text-align: center; border-bottom: 1px solid #d0e0f0; background: #fff; color: var(--text); }
+
+.new-row-anim td {
+  animation: highlightRow 0.5s ease-out forwards;
+  font-weight: 700;
+  color: var(--blue-dark);
+}
+@keyframes highlightRow {
+  0% { background-color: #dbeaff; }
+  100% { background-color: #fff; }
+}
+
+/* جدول حساب التكرارات النسبية المتميز بالألوان الدافئة */
+.rel-table-container {
+  background: #fffbf4;
+  border-radius: 22px;
+  padding: 8px;
+  border: 1.5px solid #e8d4b0;
+}
+.rel-table-title { text-align: center; font-size: .75rem; font-weight: 800; color: var(--gold-dk); margin-bottom: 6px; }
+.grid-table {
+  width: 100%;
+  font-size: .7rem;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid #e8d4b0;
+}
+.grid-table th { background: #ede3d0; color: var(--text); padding: 5px; font-size: .7rem; border: 1px solid #e8d4b0; }
+.grid-table td { background: #fff; padding: 6px 4px; font-weight: 700; vertical-align: middle; border: 1px solid #ede3d0; text-align: center;}
+.grid-table .frac { display: inline-flex; flex-direction: column; align-items: center; font-size: .68rem; line-height: 1.1; }
+.grid-table .frac .top { border-bottom: 1.5px solid var(--gold-dk); padding: 0 3px; font-weight: 800; }
+.grid-table .dec-val { color: var(--blue-dark); font-size: .8rem; font-weight: 800; }
+.grid-table .total-row { background: var(--green-lt); color: #2a5020; font-weight: 800; }
+
+/* تلوين عمود الوجه باللون الأخضر الفاتح لتميزه وفصله بوضوح */
+.grid-table td.face-col-highlight {
+  background: var(--green-lt);
+  color: #2e5020;
+  font-weight: 800;
+}
+
+.discovery-section {
+  margin-top: 12px;
+  background: #fdfaf0;
+  border-radius: 24px;
+  padding: 12px;
+  border: 1px solid #ecdbaa;
+  text-align: right;
+  display: none;
+}
+.discovery-section.show { display: block; }
+.discovery-step { margin-bottom: 10px; font-size: .75rem; color: var(--text); line-height: 1.4; }
+.discovery-step strong { color: var(--gold-dk); }
+
+.auto-section {
+  margin-top: 8px; background: #eef3e8; border-radius: 20px; padding: 10px; border: 1px solid #c8dcb0; text-align: center;
+}
+.auto-title { font-size: .75rem; font-weight: 800; color: var(--green); margin-bottom: 4px; }
+.auto-result { margin-top: 10px; background: #fff; border-radius: 16px; padding: 10px; display: none; text-align: right;}
+.auto-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 10px; }
+.auto-card {
+  background: white; border-radius: 12px; padding: 6px; min-width: 65px; text-align: center;
+  box-shadow: 0 2px 5px rgba(0,0,0,.06); border: 1px solid #c8dcb0;
+}
+.auto-card .face { font-size: .75rem; font-weight: 800; color: var(--text); }
+.auto-card .ratio { font-size: .85rem; font-weight: 800; color: var(--green); }
+
+.discovery-conclusion {
+  background: #fff7e8; border-radius: 16px; padding: 10px; margin-top: 10px;
+  font-size: .75rem; border-right: 4px solid var(--green); display: none; line-height: 1.4;
+}
+.discovery-conclusion.show { display: block; }
+
+.law-box {
+  background: #fffdf8; border-radius: 22px; padding: 14px 10px;
+  text-align: center; font-size: .8rem; font-weight: 700; margin-top: 12px; border: 2px dashed #c8952a;
+}
+.law-title-badge { font-weight: 800; color: var(--text); font-size: .85rem; margin-bottom: 10px; display: block;}
+.law-flex-container {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  direction: rtl;
+}
+.law-fraction { display: inline-flex; flex-direction: column; align-items: center; font-size: .8rem; font-weight: 700; line-height: 1.2; }
+.law-fraction .top { border-bottom: 2px solid var(--text); padding: 0 6px 4px 6px; margin-bottom: 2px; }
+.law-fraction .bottom { padding: 2px 6px 0 6px; }
+
+footer { margin-top: 12px; text-align: center; font-size: .65rem; color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="card">
+
+  <div class="app-header">
+    <div class="app-title">🧪 مختبر التكرار النسبي الاستكشافي</div>
+    <div class="app-sub">جرّب بنفسك، سجّل نتاجك، واكتشف قانون الاحتمال الكامن!</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="coin">🪙 عملة نقدية</button>
+    <button class="tab-btn" data-tab="dice">🎲 حجر نرد</button>
+    <button class="tab-btn" data-tab="bag">🎩 كيس الكرات</button>
+  </div>
+
+  <div id="coinTab" class="tab-content active">
+    <div class="exp-badge">🪙 تجربة رمي قطعة نقود منتظمة</div>
+    <div class="limit-row"><div class="limit-controls"><label>حدد عدد الرميات:</label><input type="number" id="coinLimit" class="limit-input" min="1" max="25" value="10"><button class="small-btn" onclick="updateLimit('coin')">تعديل</button></div><div class="limit-stats" id="coinLimitStat">٠ / ١٠</div></div>
+    
+    <div class="interactive-area">
+      <div class="object-display"><div class="gold-coin" id="coinObj" onclick="flipCoin()">🪙</div></div>
+      
+      <div class="summary-bar">
+        <div class="summary-pill total-pill"><span>الرميات</span><span class="summary-pill-val" id="sbCoinTotal">٠</span></div>
+        <div class="summary-pill"><span>صورة (ص)</span><span class="summary-pill-val" id="sbCoinH">٠</span></div>
+        <div class="summary-pill"><span>كتابة (ك)</span><span class="summary-pill-val" id="sbCoinT">٠</span></div>
+      </div>
+
+      <div class="progress-wrap"><div class="progress-label"><span>الرميات المنفذة حتى الآن:</span><span id="coinProg">٠ / ١٠</span></div><div class="progress-bar"><div class="progress-fill" id="coinFill"></div></div></div>
+      <div class="action-buttons"><button class="btn btn-go" id="coinGoBtn" onclick="flipCoin()">اضغط للرمي</button><button class="btn btn-reset" onclick="resetExp('coin')">↺ تصفير</button></div>
+      <div class="alert-box" id="coinAlert">⚠️ عذراً، لقد وصلت للحد الأقصى من الرميات! اضغط على تصفير للبدء من جديد أو انتقل للاكتشاف بالأسفل.</div>
+    </div>
+    
+    <div class="result-table"><table><thead><tr><th>رقم الرمية</th><th>النتيجة المباشرة للرمية</th></tr></thead><tbody id="coinTbody"></tbody></table></div>
+    
+    <div class="rel-table-container">
+      <div class="rel-table-title">📊 جدول حساب التكرارات النسبية الحالية للعملة</div>
+      <table class="grid-table">
+        <thead>
+          <tr>
+            <th>الحدث الملاحظ</th><th>التكرار الفعلي</th><th>صيغة كسر التكرار النسبي</th><th>القيمة العشرية</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>صورة (ص)</td><td id="coinHeads">٠</td><td><div class="frac"><span class="top" id="fCN">٠</span><span id="fCD">٠</span></div></td><td class="dec-val" id="relHeadsVal">—</td>
+          </tr>
+          <tr>
+            <td>كتابة (ك)</td><td id="coinTails">٠</td><td><div class="frac"><span class="top" id="fTN">٠</span><span id="fTD">٠</span></div></td><td class="dec-val" id="relTailsVal">—</td>
+          </tr>
+          <tr class="total-row">
+            <td>إجمالي الرميات</td><td id="coinTotal">٠</td><td>المجموع الكامل للنسب</td><td class="dec-val" id="sumCoin">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="discovery-section" id="coinDiscovery">
+      <div class="discovery-step"><strong>الخطوة 1:</strong> قارن بين نسبتي (ص) و (ك) في جدول التكرار النسبي بالاعلى؛ هل هما متطابقتان تماماً في هذه الرميات القليلة؟</div>
+      <div class="discovery-step"><strong>الخطوة 2:</strong> دعنا نجرّب فوراً المحاكاة الموسعة لنرى كيف ستتصرف النسبة مع الأعداد الكبيرة:</div>
+      <div class="auto-section">
+        <button class="btn btn-auto" onclick="runAuto('coin')">🏃‍♂️ تشغيل محاكاة لـ ١٠٠ محاولة متتالية لعقد المقارنة</button>
+        <div id="autoCoinResult" class="auto-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="diceTab" class="tab-content">
+    <div class="exp-badge">🎲 تجربة رمي حجر نرد ذي ٦ أوجه</div>
+    <div class="limit-row"><div class="limit-controls"><label>حدد عدد الرميات:</label><input type="number" id="diceLimit" class="limit-input" min="1" max="25" value="10"><button class="small-btn" onclick="updateLimit('dice')">تعديل</button></div><div class="limit-stats" id="diceLimitStat">٠ / ١٠</div></div>
+    
+    <div class="interactive-area">
+      <div class="object-display"><div class="dice-cube" id="diceObj" onclick="rollDice()">🎲</div></div>
+      
+      <div class="summary-bar">
+        <div class="summary-pill total-pill"><span>الرميات</span><span class="summary-pill-val" id="sbDiceTotal">٠</span></div>
+        <div class="summary-pill"><span>⚀ (١)</span><span class="summary-pill-val" id="sbDice1">٠</span></div>
+        <div class="summary-pill"><span>⚁ (٢)</span><span class="summary-pill-val" id="sbDice2">٠</span></div>
+        <div class="summary-pill"><span>⚂ (٣)</span><span class="summary-pill-val" id="sbDice3">٠</span></div>
+        <div class="summary-pill"><span>⚃ (٤)</span><span class="summary-pill-val" id="sbDice4">٠</span></div>
+        <div class="summary-pill"><span>⚄ (٥)</span><span class="summary-pill-val" id="sbDice5">٠</span></div>
+        <div class="summary-pill"><span>⚅ (٦)</span><span class="summary-pill-val" id="sbDice6">٠</span></div>
+      </div>
+
+      <div class="progress-wrap"><div class="progress-label"><span>الرميات المنفذة حتى الآن:</span><span id="diceProg">٠ / ١٠</span></div><div class="progress-bar"><div class="progress-fill" id="diceFill"></div></div></div>
+      <div class="action-buttons"><button class="btn btn-go" id="diceGoBtn" onclick="rollDice()">اضغط للرمي</button><button class="btn btn-reset" onclick="resetExp('dice')">↺ تصفير</button></div>
+      <div class="alert-box" id="diceAlert">⚠️ عذراً، لقد وصلت للحد الأقصى من الرميات! اضغط على تصفير للبدء من جديد أو انتقل للاكتشاف بالأسفل.</div>
+    </div>
+    
+    <div class="result-table"><table><thead><tr><th>رقم الرمية</th><th>الوجه الظاهر فوراً</th></tr></thead><tbody id="diceTbody"></tbody></table></div>
+    
+    <div class="rel-table-container">
+      <div class="rel-table-title">📊 جدول حساب التكرارات النسبية للأوجه الستة</div>
+      <table class="grid-table">
+        <thead>
+          <tr>
+            <th>الوجه</th><th>التكرار</th><th>الكسر النسبي</th><th>العشري</th>
+            <th>الوجه</th><th>التكرار</th><th>الكسر النسبي</th><th>العشري</th>
+          </tr>
+        </thead>
+        <tbody id="diceGridTbody"></tbody>
+      </table>
+    </div>
+
+    <div class="discovery-section" id="diceDiscovery">
+      <div class="discovery-step"><strong>الخطوة 1:</strong> تتبّع جدول التكرار النسبي للأوجه؛ هل حصلت كافة الأوجه الستة على نسب متطابقة تماماً في الرميات اليدوية القليلة؟</div>
+      <div class="discovery-step"><strong>الخطوة 2:</strong> لنشاهد المحاكاة الفائقة فجأة لـ ١٠٠ رمية متتالية:</div>
+      <div class="auto-section">
+        <button class="btn btn-auto" onclick="runAuto('dice')">🏃‍♂️ تشغيل محاكاة لـ ١٠٠ محاولة متتالية لعقد المقارنة</button>
+        <div id="autoDiceResult" class="auto-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="bagTab" class="tab-content">
+    <div class="exp-badge">🎩 تجربة سحب كرات متطابقة (🔴 ، 🔵 ، 🟢)</div>
+    <div class="limit-row"><div class="limit-controls"><label>حدد عدد السحبات:</label><input type="number" id="bagLimit" class="limit-input" min="1" max="25" value="10"><button class="small-btn" onclick="updateLimit('bag')">تعديل</button></div><div class="limit-stats" id="bagLimitStat">٠ / ١٠</div></div>
+    
+    <div class="interactive-area">
+      <div class="object-display"><div class="hat-icon" id="bagObj" onclick="drawBall()">🎩</div></div><div id="bagPreview" class="ball-result-wrap"></div>
+      
+      <div class="summary-bar">
+        <div class="summary-pill total-pill"><span>إجمالي السحب</span><span class="summary-pill-val" id="sbBagTotal">٠</span></div>
+        <div class="summary-pill"><span>🔴 حمراء</span><span class="summary-pill-val" id="sbBagR">٠</span></div>
+        <div class="summary-pill"><span>🔵 زرقاء</span><span class="summary-pill-val" id="sbBagB">٠</span></div>
+        <div class="summary-pill"><span>🟢 خضراء</span><span class="summary-pill-val" id="sbBagG">٠</span></div>
+      </div>
+
+      <div class="progress-wrap"><div class="progress-label"><span>السحبات المنفذة حتى الآن:</span><span id="bagProg">٠ / ١٠</span></div><div class="progress-bar"><div class="progress-fill" id="bagFill"></div></div></div>
+      <div class="action-buttons"><button class="btn btn-go" id="bagGoBtn" onclick="drawBall()">اضغط للسحب</button><button class="btn btn-reset" onclick="resetExp('bag')">↺ تصفير</button></div>
+      <div class="alert-box" id="bagAlert">⚠️ عذراً، لقد وصلت للحد الأقصى من السحبات! اضغط على تصفير للبدء من جديد أو انتقل للاكتشاف بالأسفل.</div>
+    </div>
+    
+    <div class="result-table"><table><thead><tr><th>رقم السحبة</th><th>اللون المسحوب أمامك</th></tr></thead><tbody id="bagTbody"></tbody></table></div>
+    
+    <div class="rel-table-container">
+      <div class="rel-table-title">📊 جدول حساب التكرارات النسبية للألوان الثلاثة</div>
+      <table class="grid-table">
+        <thead>
+          <tr>
+            <th>اللون الملاحظ</th><th>التكرار الفعلي</th><th>صيغة كسر التكرار النسبي</th><th>القيمة العشرية</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>🔴 حمراء</td><td id="bagRed">٠</td><td><div class="frac"><span class="top" id="bRN">٠</span><span id="bRD">٠</span></div></td><td class="dec-val" id="relRed">—</td>
+          </tr>
+          <tr>
+            <td>🔵 زرقاء</td><td id="bagBlue">٠</td><td><div class="frac"><span class="top" id="bBN">٠</span><span id="bBD">٠</span></div></td><td class="dec-val" id="relBlue">—</td>
+          </tr>
+          <tr>
+            <td>🟢 خضراء</td><td id="bagGreen">٠</td><td><div class="frac"><span class="top" id="bGN">٠</span><span id="bGD">٠</span></div></td><td class="dec-val" id="relGreen">—</td>
+          </tr>
+          <tr class="total-row">
+            <td>إجمالي السحب</td><td id="bagTotal">٠</td><td>المجموع الكامل للنسب</td><td class="dec-val" id="sumBag">—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="discovery-section" id="bagDiscovery">
+      <div class="discovery-step"><strong>الخطوة 1:</strong> الكرات متماثلة في فرصها بالداخل، تتبّع كسر التكرار النسبي الحالي بالأعلى لترى الفروقات الفردية.</div>
+      <div class="discovery-step"><strong>الخطوة 2:</strong> لنقم الآن بالمحاكاة السريعة لـ ١٠٠ سحبة متتالية لملاحظة الاستقرار الكلي:</div>
+      <div class="auto-section">
+        <button class="btn btn-auto" onclick="runAuto('bag')">🏃‍♂️ تشغيل محاكاة لـ ١٠٠ محاولة متتالية لعقد المقارنة</button>
+        <div id="autoBagResult" class="auto-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="law-box">
+    <span class="law-title-badge">📖 قانون التكرار النسبي:</span>
+    <div class="law-flex-container">
+      <span>التكرار النسبي للحادث =</span>
+      <div class="law-fraction">
+        <span class="top">عدد مرات وقوع الحادث</span>
+        <span class="bottom">عدد مرات إجراء التجربة</span>
+      </div>
+    </div>
+  </div>
+  <footer>المختبر الرقمي للتكرار النسبي المطور • يربط التجربة العشوائية بالاحتمال النظري الكلاسيكي</footer>
+</div>
+
+<script>
+const AR = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function toAr(n) { if (n===undefined || n===null) return '٠'; return n.toString().split('').map(c => /\d/.test(c) ? AR[+c] : c).join(''); }
+function fmtDec(v) { if (isNaN(v)||!isFinite(v)) return '—'; let s = (Math.round(v*1000)/1000).toFixed(2); let [i,d]=s.split('.'); return toAr(i)+'.'+toAr(d); }
+
+const state = { coin: { history:[], max:10 }, dice: { history:[], max:10 }, bag: { history:[], max:10 } };
+
+window.updateLimit = function(t) {
+  let inp = document.getElementById(t+'Limit');
+  let v = parseInt(inp.value, 10);
+  if (isNaN(v)||v<1) v=1; if (v>25) v=25;
+  state[t].max = v;
+  inp.value = v;
+  resetExp(t);
+  document.getElementById(t+'LimitStat').innerText = `٠ / ${toAr(v)}`;
+};
+
+window.resetExp = function(t) {
+  state[t].history = [];
+  if(t==='coin') document.getElementById('coinObj').innerText='🪙';
+  if(t==='dice') document.getElementById('diceObj').innerHTML='🎲';
+  if(t==='bag') document.getElementById('bagPreview').innerHTML='';
+  
+  document.getElementById(t+'Alert').style.display = 'none';
+  renderUI(t);
+  document.getElementById(t+'Discovery').classList.remove('show');
+  let autoDiv = document.getElementById(`auto${t.charAt(0).toUpperCase()+t.slice(1)}Result`);
+  if(autoDiv) autoDiv.style.display = 'none';
+};
+
+function checkAndShowAlert(t) {
+  let d = state[t];
+  if (d.history.length >= d.max) {
+    document.getElementById(t+'Alert').style.display = 'block';
+    return true;
+  }
+  return false;
+}
+
+window.flipCoin = function() {
+  if (checkAndShowAlert('coin')) return;
+  let d = state.coin;
+  let res = Math.random() < 0.5 ? 'ص' : 'ك';
+  d.history.push(res);
+  
+  let el = document.getElementById('coinObj');
+  el.style.transform='scale(.85)';
+  setTimeout(()=>{ 
+    el.style.transform='scale(1)'; 
+    el.innerText=res; 
+    renderUI('coin'); 
+    document.getElementById('coinDiscovery').classList.add('show');
+    checkAndShowAlert('coin');
+  }, 80);
+};
+
+window.rollDice = function() {
+  if (checkAndShowAlert('dice')) return;
+  let d = state.dice;
+  let face = Math.floor(Math.random()*6)+1;
+  d.history.push(toAr(face));
+  
+  let el = document.getElementById('diceObj');
+  el.style.transform='scale(.85)';
+  setTimeout(()=>{ 
+    el.style.transform='scale(1)'; 
+    el.innerHTML=toAr(face); 
+    renderUI('dice'); 
+    document.getElementById('diceDiscovery').classList.add('show');
+    checkAndShowAlert('dice');
+  }, 80);
+};
+
+window.drawBall = function() {
+  if (checkAndShowAlert('bag')) return;
+  let d = state.bag;
+  let colors=['🔴','🔵','🟢']; 
+  let pick=colors[Math.floor(Math.random()*3)];
+  d.history.push(pick);
+  
+  let names={'🔴':'حمراء','🔵':'زرقاء','🟢':'خضراء'}, bgs={'🔴':'#d03020','🔵':'#2060b0','🟢':'#286820'};
+  let el = document.getElementById('bagObj');
+  el.style.transform='scale(.85)';
+  setTimeout(()=>{
+    el.style.transform='scale(1)';
+    document.getElementById('bagPreview').innerHTML=`<div class="ball-chip"><div class="ball-dot" style="background:${bgs[pick]}">${pick}</div>الكرة المسحوبة الآن: ${names[pick]}</div>`;
+    renderUI('bag');
+    document.getElementById('bagDiscovery').classList.add('show');
+    checkAndShowAlert('bag');
+  }, 80);
+};
+
+function renderUI(t) {
+  let hist = state[t].history;
+  let total = hist.length;
+  let maxV = state[t].max;
+  
+  document.getElementById(t+'Prog').innerText = `${toAr(total)} / ${toAr(maxV)}`;
+  document.getElementById(t+'Fill').style.width = (maxV > 0 ? (total/maxV*100) : 0) + '%';
+  document.getElementById(t+'LimitStat').innerText = `${toAr(total)} / ${toAr(maxV)}`;
+  
+  let tbody = document.getElementById(t+'Tbody');
+  
+  if (t==='coin') {
+    let h=hist.filter(v=>v==='ص').length, tk=total-h;
+    
+    document.getElementById('sbCoinTotal').innerText = toAr(total);
+    document.getElementById('sbCoinH').innerText = toAr(h);
+    document.getElementById('sbCoinT').innerText = toAr(tk);
+
+    document.getElementById('coinHeads').innerText=toAr(h);
+    document.getElementById('coinTails').innerText=toAr(tk);
+    document.getElementById('coinTotal').innerText=toAr(total);
+    
+    let tb='';
+    for(let i = total - 1; i >= 0; i--) {
+      let label = (hist[i]==='ص') ? 'صورة (ص)' : 'كتابة (ك)';
+      let isLatest = (i === total - 1) ? 'class="new-row-anim"' : '';
+      tb += `<tr ${isLatest}><td>الرمية رقم (${toAr(i+1)})</td><td>${label}</td></tr>`;
+    }
+    tbody.innerHTML = tb;
+    
+    if(total>0){
+      document.getElementById('fCN').innerText=toAr(h); document.getElementById('fCD').innerText=toAr(total);
+      document.getElementById('relHeadsVal').innerText=fmtDec(h/total);
+      document.getElementById('fTN').innerText=toAr(tk); document.getElementById('fTD').innerText=toAr(total);
+      document.getElementById('relTailsVal').innerText=fmtDec(tk/total);
+      document.getElementById('sumCoin').innerText=fmtDec(1);
+    } else {
+      ['fCN','fCD','relHeadsVal','fTN','fTD','relTailsVal','sumCoin'].forEach(id=>{document.getElementById(id).innerText='—';});
+    }
+  }
+  
+  if (t==='dice') {
+    let cnt={'١':0,'٢':0,'٣':0,'٤':0,'٥':0,'٦':0};
+    hist.forEach(v=>{if(cnt[v]!==undefined) cnt[v]++;});
+    
+    // التحديث الفوري للأقراص الستة المتوازية المستحدثة للنرد تلبية للتوجيه الذكي
+    document.getElementById('sbDiceTotal').innerText = toAr(total);
+    document.getElementById('sbDice1').innerText = toAr(cnt['١']);
+    document.getElementById('sbDice2').innerText = toAr(cnt['٢']);
+    document.getElementById('sbDice3').innerText = toAr(cnt['٣']);
+    document.getElementById('sbDice4').innerText = toAr(cnt['٤']);
+    document.getElementById('sbDice5').innerText = toAr(cnt['٥']);
+    document.getElementById('sbDice6').innerText = toAr(cnt['٦']);
+
+    let tb='';
+    for(let i = total - 1; i >= 0; i--) {
+      let isLatest = (i === total - 1) ? 'class="new-row-anim"' : '';
+      tb += `<tr ${isLatest}><td>الرمية رقم (${toAr(i+1)})</td><td>الوجه المميز [ ${hist[i]} ]</td></tr>`;
+    }
+    tbody.innerHTML = tb;
+    
+    let gridHtml = `
+      <tr>
+        <td class="face-col-highlight">وجه (١)</td><td>${toAr(cnt['١'])}</td><td><div class="frac"><span class="top">${toAr(cnt['١'])}</span><span>${toAr(total)}</span></div></td><td class="dec-val">${total>0?fmtDec(cnt['١']/total):'—'}</td>
+        <td class="face-col-highlight">وجه (٤)</td><td>${toAr(cnt['٤'])}</td><td><div class="frac"><span class="top">${toAr(cnt['٤'])}</span><span>${toAr(total)}</span></div></td><td class="dec-val">${total>0?fmtDec(cnt['٤']/total):'—'}</td>
+      </tr>
+      <tr>
+        <td class="face-col-highlight">وجه (٢)</td><td>${toAr(cnt['٢'])}</td><td><div class="frac"><span class="top">${toAr(cnt['٢'])}</span><span>${toAr(total)}</span></div></td><td class="dec-val">${total>0?fmtDec(cnt['٢']/total):'—'}</td>
+        <td class="face-col-highlight">وجه (٥)</td><td>${toAr(cnt['٥'])}</td><td><div class="frac"><span class="top">${toAr(cnt['٥'])}</span><span>${toAr(total)}</span></div></td><td class="dec-val">${total>0?fmtDec(cnt['٥']/total):'—'}</td>
+      </tr>
+      <tr>
+        <td class="face-col-highlight">وجه (٣)</td><td>${toAr(cnt['٣'])}</td><td><div class="frac"><span class="top">${toAr(cnt['٣'])}</span><span>${toAr(total)}</span></div></td><td class="dec-val">${total>0?fmtDec(cnt['٣']/total):'—'}</td>
+        <td class="face-col-highlight">وجه (٦)</td><td>${toAr(cnt['٦'])}</td><td><div class="frac"><span class="top">${toAr(cnt['٦'])}</span><span>${toAr(total)}</span></div></td><td class="dec-val">${total>0?fmtDec(cnt['٦']/total):'—'}</td>
+      </tr>
+      <tr class="total-row">
+        <td colspan="2">الإجمالي للرميات</td><td colspan="2">${toAr(total)}</td>
+        <td colspan="2">مجموع النسب بالكامل</td><td colspan="2" class="dec-val">${total>0?fmtDec(1):'—'}</td>
+      </tr>
+    `;
+    document.getElementById('diceGridTbody').innerHTML = gridHtml;
+  }
+  
+  if (t==='bag') {
+    let r=hist.filter(v=>v==='🔴').length, b=hist.filter(v=>v==='🔵').length, g=total-r-b;
+    
+    document.getElementById('sbBagTotal').innerText = toAr(total);
+    document.getElementById('sbBagR').innerText = toAr(r);
+    document.getElementById('sbBagB').innerText = toAr(b);
+    document.getElementById('sbBagG').innerText = toAr(g);
+
+    document.getElementById('bagRed').innerText=toAr(r);
+    document.getElementById('bagBlue').innerText=toAr(b);
+    document.getElementById('bagGreen').innerText=toAr(g);
+    document.getElementById('bagTotal').innerText=toAr(total);
+    
+    let tb='';
+    let names={'🔴':'🔴 كرة حمراء','🔵':'🔵 كرة زرقاء','🟢':'🟢 كرة خضراء'};
+    for(let i = total - 1; i >= 0; i--) {
+      let isLatest = (i === total - 1) ? 'class="new-row-anim"' : '';
+      tb += `<tr ${isLatest}><td>السحبة رقم (${toAr(i+1)})</td><td>${names[hist[i]]}</td></tr>`;
+    }
+    tbody.innerHTML = tb;
+    
+    if(total>0){
+      document.getElementById('bRN').innerText=toAr(r); document.getElementById('bRD').innerText=toAr(total); document.getElementById('relRed').innerText=fmtDec(r/total);
+      document.getElementById('bBN').innerText=toAr(b); document.getElementById('bBD').innerText=toAr(total); document.getElementById('relBlue').innerText=fmtDec(b/total);
+      document.getElementById('bGN').innerText=toAr(g); document.getElementById('bGD').innerText=toAr(total); document.getElementById('relGreen').innerText=fmtDec(g/total);
+      document.getElementById('sumBag').innerText=fmtDec(1);
+    } else {
+      ['bRN','bRD','relRed','bBN','bBD','relBlue','bGN','bGD','relGreen','sumBag'].forEach(id=>{document.getElementById(id).innerText='—';});
+    }
+  }
+}
+
+window.runAuto = function(t) {
+  let tempHist = [];
+  let htmlResult = '';
+  
+  if (t === 'coin') {
+    for (let i=0;i<100;i++) tempHist.push(Math.random()<0.5?'ص':'ك');
+    let h=tempHist.filter(v=>v==='ص').length, tk=100-h;
+    htmlResult = `
+      <div class="auto-grid">
+        <div class="auto-card"><div class="face">صورة (ص)</div><div class="ratio">${fmtDec(h/100)}</div><div class="face">${toAr(h)} مرة</div></div>
+        <div class="auto-card"><div class="face">كتابة (ك)</div><div class="ratio">${fmtDec(tk/100)}</div><div class="face">${toAr(tk)} مرة</div></div>
+      </div>
+      <div class="discovery-conclusion show">
+        <strong>✨ ما استنتجناه سوياً هو:</strong> عندما قمنا بالرمي لعدد قليل من المرات كانت النسب غير مستقرة ومتأرجحة، ولكن عند إجراء المحاكاة لـ <strong>١٠٠ رمية كاملة</strong>، لاحظت كيف استقرت واقتربت النسب بشدة من القيمة الثابتة المتوقعة وهي <strong>٠.٥</strong> (الاحتمال النظري)! ومجموع كل التكرارات النسبية في النهاية يساوي دائماً <strong>١</strong> صحيح.
+      </div>`;
+  } 
+  else if (t === 'dice') {
+    let cnt={'١':0,'٢':0,'٣':0,'٤':0,'٥':0,'٦':0};
+    for (let i=0;i<100;i++) { let face = Math.floor(Math.random()*6)+1; cnt[toAr(face)]++; }
+    let cards = '';
+    ['١','٢','٣','٤','٥','٦'].forEach(f => {
+      cards += `<div class="auto-card" style="border-color:#b8dbb0;"><div class="face" style="background:#e8f5e5; padding:2px; border-radius:6px; margin-bottom:3px;">الوجه (${f})</div><div class="ratio">${fmtDec(cnt[f]/100)}</div><div class="face">${toAr(cnt[f])} مرة</div></div>`;
+    });
+    htmlResult = `
+      <div class="auto-grid">${cards}</div>
+      <div class="discovery-conclusion show">
+        <strong>✨ ما استنتجناه سوياً هو:</strong> مع زيادة عدد التجارب الكلي إلى <strong>١٠٠ رمية</strong>، تبدأ الاختلافات الحادة والاختلالات البصرية بالاختفاء تدريجياً، ويتجه التكرار النسبي الفعلي لكل وجه بثبات وهدوء نحو القيمة الرياضية النظرية الثابتة <strong>١/٦</strong> والتي تعادل تقريباً <strong>٠.١٧</strong>.
+      </div>`;
+  }
+  else if (t === 'bag') {
+    let cols=['🔴','🔵','🟢'];
+    for (let i=0;i<100;i++) tempHist.push(cols[Math.floor(Math.random()*3)]);
+    let r=tempHist.filter(v=>v==='🔴').length, b=tempHist.filter(v=>v==='🔵').length, g=100-r-b;
+    htmlResult = `
+      <div class="auto-grid">
+        <div class="auto-card"><div class="face">🔴 حمراء</div><div class="ratio">${fmtDec(r/100)}</div><div class="face">${toAr(r)} مرة</div></div>
+        <div class="auto-card"><div class="face">🔵 زرقاء</div><div class="ratio">${fmtDec(b/100)}</div><div class="face">${toAr(b)} مرة</div></div>
+        <div class="auto-card"><div class="face">🟢 خضراء</div><div class="ratio">${fmtDec(g/100)}</div><div class="face">${toAr(g)} مرة</div></div>
+      </div>
+      <div class="discovery-conclusion show">
+        <strong>✨ ما استنتجناه سوياً هو:</strong> بما أن الكرات متماثلة ومتساوية الفرص تماماً بالداخل، فعند تكرار السحب لـ <strong>١٠٠ محاولة متتالية</strong>، تقترب نسب ظهور الألوان الثلاثة من التساوي الفعلي وتتجه جميعها لتقترب من الكسر الثابت الممثل للاحتمال النظري <strong>١/٣</strong> أي حوالي <strong>٠.٣٣</strong>.
+      </div>`;
+  }
+  
+  let resDiv = document.getElementById(`auto${t.charAt(0).toUpperCase()+t.slice(1)}Result`);
+  resDiv.innerHTML = htmlResult; 
+  resDiv.style.display = 'block';
+  resDiv.scrollIntoView({ behavior:'smooth', block:'nearest' });
+};
+
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+    btn.classList.add('active');
+    let activeTab = btn.dataset.tab;
+    document.getElementById(activeTab+'Tab').classList.add('active');
+    renderUI(activeTab);
+  });
+});
+
+renderUI('coin');
+</script>
+</body>
+</html>

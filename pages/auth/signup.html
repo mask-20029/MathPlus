@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MathPlus | إنشاء حساب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}body{font-family:'Cairo',sans-serif;background:linear-gradient(165deg,#EAF3FF 0%,#D6E6FB 55%,#C7DBF6 100%);min-height:100vh;padding:20px;direction:rtl;display:flex;justify-content:center;align-items:center}.container{max-width:480px;width:100%;background:rgba(255,255,255,0.94);backdrop-filter:blur(20px);border-radius:24px;padding:30px 28px;box-shadow:0 18px 44px rgba(20,50,130,0.14);border:1px solid rgba(255,255,255,0.5);margin-top:10px}.number-grid-bg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:0;pointer-events:none;opacity:.04;display:grid;grid-template-columns:repeat(3,80px);grid-template-rows:repeat(4,80px);gap:20px;justify-content:center;align-content:center;font-size:44px;font-weight:700;color:#2F5FE0;font-family:'Space Grotesk','Cairo',sans-serif}.number-grid-bg .num{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.2);border-radius:16px;border:1px solid rgba(47,95,224,0.06);animation:floatGrid 6s ease-in-out infinite}.number-grid-bg .num:nth-child(odd){animation-delay:1s}@keyframes floatGrid{0%,100%{transform:translateY(0px) scale(1)}50%{transform:translateY(-8px) scale(1.02)}}.logo{text-align:center;margin-bottom:16px}.logo .mark{width:48px;height:48px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:linear-gradient(135deg,#2F5FE0,#4A7DF0,#6FB1E8);box-shadow:0 10px 24px rgba(47,95,224,0.32)}.logo .mark svg{width:26px;height:26px;display:block}.logo h1{font-family:'Space Grotesk','Cairo',sans-serif;font-size:24px;font-weight:700;color:#1E3A66}.logo h1 .highlight{background:linear-gradient(135deg,#2F5FE0,#4A7DF0,#6FB1E8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.logo .subtitle{color:#5D7796;font-size:12px;margin-top:2px;font-weight:600}.alert{padding:10px 14px;border-radius:12px;font-weight:700;font-size:12px;margin-bottom:12px;text-align:center;display:none}.alert.show{display:block}.alert-error{background:#fde8e8;color:#e74c3c;border:1px solid #f5c6c6}.alert-success{background:#e8f8ef;color:#27ae60;border:1px solid #c3e6d0}.page-title{font-size:20px;font-weight:800;color:#0B1C3D;text-align:center;margin-bottom:4px}.page-subtitle{text-align:center;font-size:13px;color:#5D7796;margin-bottom:16px}.form-group{margin-bottom:12px}.form-group label{display:block;font-weight:700;font-size:12px;color:#5D7796;margin-bottom:4px}.form-group label .required{color:#e74c3c}.form-group input,.form-group select{width:100%;padding:10px 14px;border-radius:12px;border:2px solid rgba(15,50,130,0.08);font-family:'Cairo',sans-serif;font-size:14px;transition:.25s;background:rgba(255,255,255,0.92);color:#0F1B2E;outline:none}.form-group input:focus,.form-group select:focus{border-color:#2F5FE0;box-shadow:0 0 0 4px rgba(47,95,224,0.08)}.form-group input[dir=ltr]{direction:ltr;text-align:left}.btn-primary{width:100%;padding:12px;background:linear-gradient(135deg,#2F5FE0,#4A7DF0);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;transition:.25s;margin-top:4px}.btn-primary:hover{opacity:.9;transform:translateY(-1px)}.btn-secondary{width:100%;padding:10px;background:transparent;color:#5D7796;border:2px solid rgba(15,50,130,0.08);border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;transition:.25s;margin-top:6px}.btn-secondary:hover{background:rgba(47,95,224,0.05);border-color:rgba(47,95,224,0.18);color:#2F5FE0}.avatar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:8px;margin:6px 0}.avatar-option{width:50px;height:50px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:.25s;overflow:hidden;padding:2px;background:#f0f4ff}.avatar-option img{width:100%;height:100%;border-radius:50%;object-fit:cover}.avatar-option:hover{transform:scale(1.05)}.avatar-option.selected{border-color:#2F5FE0;box-shadow:0 0 0 3px rgba(47,95,224,0.2)}.avatar-section-title{font-size:12px;font-weight:700;color:#5D7796;margin:4px 0 2px}.hidden{display:none !important}.teacher-code-group{display:none}.teacher-code-group.show{display:block}.teacher-gender-group{display:none}.teacher-gender-group.show{display:block}.teacher-avatars-group{display:none}.teacher-avatars-group.show{display:block}@media(max-width:420px){.container{padding:16px 12px}}
+    </style>
+</head>
+<body>
+
+    <div class="number-grid-bg">
+        <span class="num">٧</span><span class="num">٨</span><span class="num">٩</span>
+        <span class="num">٤</span><span class="num">٥</span><span class="num">٦</span>
+        <span class="num">١</span><span class="num">٢</span><span class="num">٣</span>
+        <span class="num">٠</span>
+    </div>
+
+    <div class="container">
+
+        <div class="logo">
+            <div class="mark">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 23C9 23 9 9 13 9C17 9 17 23 21 23C24 23 24.5 17 27 17" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="9" r="1.6" fill="white"/>
+                    <circle cx="21" cy="23" r="1.6" fill="white"/>
+                </svg>
+            </div>
+            <h1>Math<span class="highlight">Plus</span></h1>
+            <p class="subtitle">منصة الرياضيات التفاعلية</p>
+        </div>
+
+        <div id="alertMessage" class="alert"></div>
+
+        <h2 class="page-title">📝 إنشاء حساب جديد</h2>
+        <p class="page-subtitle">سجل الآن وابدأ التعلم</p>
+
+        <form id="signupForm" onsubmit="return false;">
+
+            <!-- ===== الاسم الكامل ===== -->
+            <div class="form-group">
+                <label>الاسم الكامل <span class="required">*</span></label>
+                <input type="text" id="signupFullName" placeholder="أحمد رائد حجازي" />
+            </div>
+
+            <!-- ===== اسم المستخدم ===== -->
+            <div class="form-group">
+                <label>👤 اسم المستخدم <span class="required">*</span></label>
+                <input type="text" id="signupUsername" placeholder="ahmed_123" dir="ltr" />
+            </div>
+
+            <!-- ===== البريد الإلكتروني ===== -->
+            <div class="form-group">
+                <label>📧 البريد الإلكتروني <span class="required">*</span></label>
+                <input type="email" id="signupEmail" placeholder="ahmed@example.com" dir="ltr" />
+            </div>
+
+            <!-- ===== رقم واتساب ===== -->
+            <div class="form-group">
+                <label>📱 رقم واتساب <span class="required">*</span></label>
+                <input type="tel" id="signupPhone" placeholder="+966512345678" dir="ltr" />
+            </div>
+
+            <!-- ===== صور الطلاب (تظهر دائماً) ===== -->
+            <div class="form-group" id="studentAvatarsGroup">
+                <label>🖼️ اختر صورتك الرمزية</label>
+                <div class="avatar-grid" id="signupAvatarGrid"></div>
+                <input type="hidden" id="signupAvatarId" value="" />
+            </div>
+
+            <!-- ===== اختيار الدور ===== -->
+            <div class="form-group">
+                <label>👤 الدور <span class="required">*</span></label>
+                <select id="signupRole" onchange="toggleTeacherFields()">
+                    <option value="student">👨‍🎓 طالب</option>
+                    <option value="teacher">👨‍🏫 معلم</option>
+                </select>
+            </div>
+
+            <!-- ===== كود المعلم السري (يظهر فقط عند اختيار معلم) ===== -->
+            <div class="form-group teacher-code-group" id="teacherCodeGroup">
+                <label>🔑 كود المعلم السري <span class="required">*</span></label>
+                <input type="password" id="teacherCode" placeholder="أدخل الكود السري للمعلم" dir="ltr" oninput="checkTeacherCode()" />
+            </div>
+
+            <!-- ===== اختيار الجنس (يظهر بعد التحقق من الكود) ===== -->
+            <div class="form-group teacher-gender-group" id="teacherGenderGroup">
+                <label>👤 الجنس <span class="required">*</span></label>
+                <select id="teacherGender" onchange="renderTeacherAvatars()">
+                    <option value="male">👨‍🏫 معلم</option>
+                    <option value="female">👩‍🏫 معلمة</option>
+                </select>
+            </div>
+
+            <!-- ===== صور المعلمين (تظهر بعد اختيار الجنس) ===== -->
+            <div class="form-group teacher-avatars-group" id="teacherAvatarsGroup">
+                <label>🖼️ اختر صورتك الرمزية (معلم)</label>
+                <div class="avatar-grid" id="teacherAvatarGrid"></div>
+                <input type="hidden" id="teacherAvatarId" value="" />
+            </div>
+
+            <!-- ===== كلمة المرور ===== -->
+            <div class="form-group">
+                <label>🔐 كلمة المرور <span class="required">*</span></label>
+                <input type="password" id="signupPassword" placeholder="•••••• (6 أحرف على الأقل)" />
+            </div>
+
+            <!-- ===== تأكيد كلمة المرور ===== -->
+            <div class="form-group">
+                <label>🔐 تأكيد كلمة المرور <span class="required">*</span></label>
+                <input type="password" id="signupConfirmPassword" placeholder="••••••" />
+            </div>
+
+            <button type="button" class="btn-primary" onclick="handleSignup()">📝 إنشاء حساب</button>
+            <button type="button" class="btn-secondary" onclick="goToLogin()">🔙 العودة لتسجيل الدخول</button>
+
+        </form>
+
+    </div>
+
+    <script>
+        // ================================================================
+        // 🔌 إعداد Supabase
+        // ================================================================
+
+        const SUPABASE_URL = 'https://snwtrarkjlcrllvveelt.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_DVR-47wWKu2zIObbaaW0AQ_kV5LGo6D';
+
+        let supabaseClient = null;
+        let selectedStudentAvatarId = null;
+        let selectedTeacherAvatarId = null;
+        let isTeacherCodeValid = false;
+
+        // ================================================================
+        // قوائم الصور
+        // ================================================================
+
+        // صور الطلاب
+        var STUDENT_AVATARS = [
+            { id: '1', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/1.png' },
+            { id: '2', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/2.png' },
+            { id: '3', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/3.png' },
+            { id: '4', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/4.png' },
+            { id: '5', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/5.png' },
+            { id: '6', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/6.png' },
+            { id: '7', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/7.png' },
+            { id: 'f', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/f.png' }
+        ];
+
+        // صور المعلمين (ذكور)
+        var TEACHER_MALE_AVATARS = [
+            { id: 'tm1', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher1.png' },
+            { id: 'tm2', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher2.png' },
+            { id: 'tm3', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher3.png' },
+            { id: 'tm4', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher4.png' },
+            { id: 'tm5', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher5.png' },
+            { id: 'tm6', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher6.png' },
+            { id: 'tm7', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher7.png' }
+        ];
+
+        // صور المعلمات (إناث)
+        var TEACHER_FEMALE_AVATARS = [
+            { id: 'tf1', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f1.png' },
+            { id: 'tf2', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f2.png' },
+            { id: 'tf3', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f3.png' },
+            { id: 'tf4', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f4.png' },
+            { id: 'tf5', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f5.png' },
+            { id: 'tf6', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f6.png' },
+            { id: 'tf7', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f7.png' }
+        ];
+
+        try {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            console.log('✅ تم الاتصال بـ Supabase');
+        } catch (e) {
+            console.warn('⚠️ فشل الاتصال بـ Supabase:', e.message);
+        }
+
+        // ================================================================
+        // دوال التنقل
+        // ================================================================
+
+        function goToLogin() {
+            window.location.href = 'login.html';
+        }
+
+        // ================================================================
+        // عرض صور الطلاب
+        // ================================================================
+
+        function renderStudentAvatars() {
+            var grid = document.getElementById('signupAvatarGrid');
+            grid.innerHTML = '';
+
+            STUDENT_AVATARS.forEach(function(avatar) {
+                var div = document.createElement('div');
+                div.className = 'avatar-option';
+                div.dataset.id = avatar.id;
+                div.innerHTML = '<img src="' + avatar.url + '" alt="صورة" />';
+                div.addEventListener('click', function() {
+                    document.querySelectorAll('#signupAvatarGrid .avatar-option').forEach(function(el) {
+                        el.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    selectedStudentAvatarId = avatar.id;
+                    document.getElementById('signupAvatarId').value = avatar.id;
+                });
+                grid.appendChild(div);
+            });
+        }
+
+        // ================================================================
+        // عرض صور المعلمين (حسب الجنس)
+        // ================================================================
+
+        function renderTeacherAvatars() {
+            var gender = document.getElementById('teacherGender').value;
+            var grid = document.getElementById('teacherAvatarGrid');
+            grid.innerHTML = '';
+
+            var avatars = gender === 'male' ? TEACHER_MALE_AVATARS : TEACHER_FEMALE_AVATARS;
+
+            avatars.forEach(function(avatar) {
+                var div = document.createElement('div');
+                div.className = 'avatar-option';
+                div.dataset.id = avatar.id;
+                div.innerHTML = '<img src="' + avatar.url + '" alt="صورة معلم" />';
+                div.addEventListener('click', function() {
+                    document.querySelectorAll('#teacherAvatarGrid .avatar-option').forEach(function(el) {
+                        el.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    selectedTeacherAvatarId = avatar.id;
+                    document.getElementById('teacherAvatarId').value = avatar.id;
+                });
+                grid.appendChild(div);
+            });
+        }
+
+        // ================================================================
+        // التحقق من كود المعلم (يظهر الجنس والصور بعد التحقق)
+        // ================================================================
+
+        function checkTeacherCode() {
+            var code = document.getElementById('teacherCode').value.trim();
+            var TEACHER_SECRET_CODE = 'MATH2026';
+            var genderGroup = document.getElementById('teacherGenderGroup');
+            var avatarsGroup = document.getElementById('teacherAvatarsGroup');
+
+            if (code === TEACHER_SECRET_CODE) {
+                isTeacherCodeValid = true;
+                genderGroup.classList.add('show');
+                // عرض صور المعلمين مباشرة (افتراضي معلم)
+                renderTeacherAvatars();
+                avatarsGroup.classList.add('show');
+                document.getElementById('teacherCode').style.borderColor = '#27ae60';
+            } else {
+                isTeacherCodeValid = false;
+                genderGroup.classList.remove('show');
+                avatarsGroup.classList.remove('show');
+                document.getElementById('teacherCode').style.borderColor = '';
+                selectedTeacherAvatarId = null;
+                document.getElementById('teacherAvatarId').value = '';
+                document.querySelectorAll('#teacherAvatarGrid .avatar-option').forEach(function(el) {
+                    el.classList.remove('selected');
+                });
+            }
+        }
+
+        // ================================================================
+        // إظهار/إخفاء حقول المعلم
+        // ================================================================
+
+        function toggleTeacherFields() {
+            var role = document.getElementById('signupRole').value;
+            var codeGroup = document.getElementById('teacherCodeGroup');
+            var genderGroup = document.getElementById('teacherGenderGroup');
+            var avatarsGroup = document.getElementById('teacherAvatarsGroup');
+
+            if (role === 'teacher') {
+                codeGroup.classList.add('show');
+                // إخفاء باقي الحقول حتى يتم التحقق من الكود
+                genderGroup.classList.remove('show');
+                avatarsGroup.classList.remove('show');
+                selectedTeacherAvatarId = null;
+                document.getElementById('teacherAvatarId').value = '';
+                document.querySelectorAll('#teacherAvatarGrid .avatar-option').forEach(function(el) {
+                    el.classList.remove('selected');
+                });
+                document.getElementById('teacherCode').value = '';
+                document.getElementById('teacherCode').style.borderColor = '';
+                isTeacherCodeValid = false;
+            } else {
+                codeGroup.classList.remove('show');
+                genderGroup.classList.remove('show');
+                avatarsGroup.classList.remove('show');
+                document.getElementById('teacherCode').value = '';
+                document.getElementById('teacherCode').style.borderColor = '';
+                isTeacherCodeValid = false;
+                selectedTeacherAvatarId = null;
+                document.getElementById('teacherAvatarId').value = '';
+            }
+        }
+
+        // ================================================================
+        // دوال التنبيهات
+        // ================================================================
+
+        function showAlert(message, type) {
+            type = type || 'error';
+            var alertDiv = document.getElementById('alertMessage');
+            if (!alertDiv) return;
+            alertDiv.textContent = message;
+            alertDiv.className = 'alert alert-' + type + ' show';
+            setTimeout(function() { alertDiv.classList.remove('show'); }, 5000);
+        }
+
+        // ================================================================
+        // إنشاء حساب جديد
+        // ================================================================
+
+        function handleSignup() {
+            console.log('🔄 محاولة إنشاء حساب...');
+
+            var fullName = document.getElementById('signupFullName').value.trim();
+            var username = document.getElementById('signupUsername').value.trim();
+            var email = document.getElementById('signupEmail').value.trim();
+            var phone = document.getElementById('signupPhone').value.trim();
+            var password = document.getElementById('signupPassword').value;
+            var confirmPassword = document.getElementById('signupConfirmPassword').value;
+            var studentAvatarId = document.getElementById('signupAvatarId').value;
+            var teacherAvatarId = document.getElementById('teacherAvatarId').value;
+            var role = document.getElementById('signupRole').value;
+            var teacherCode = document.getElementById('teacherCode').value.trim();
+            var teacherGender = document.getElementById('teacherGender').value;
+
+            if (!fullName || !username || !email || !phone || !password) {
+                showAlert('⚠️ جميع الحقول مطلوبة', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert('⚠️ كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showAlert('⚠️ كلمتا المرور غير متطابقتين', 'error');
+                return;
+            }
+
+            // التحقق من كود المعلم
+            if (role === 'teacher') {
+                var TEACHER_SECRET_CODE = 'MATH2026';
+                if (teacherCode !== TEACHER_SECRET_CODE) {
+                    showAlert('❌ كود المعلم السري غير صحيح!', 'error');
+                    return;
+                }
+                if (!teacherAvatarId) {
+                    showAlert('⚠️ يرجى اختيار صورتك الرمزية كمعلم', 'error');
+                    return;
+                }
+            } else {
+                if (!studentAvatarId) {
+                    showAlert('⚠️ يرجى اختيار صورتك الرمزية', 'error');
+                    return;
+                }
+            }
+
+            if (!supabaseClient) {
+                showAlert('⚠️ قاعدة البيانات غير متصلة', 'error');
+                return;
+            }
+
+            var avatarId = role === 'teacher' ? teacherAvatarId : studentAvatarId;
+
+            supabaseClient.from('profiles').select('username').eq('username', username).maybeSingle()
+                .then(function(result) {
+                    if (result.error) throw result.error;
+                    if (result.data) {
+                        showAlert('⚠️ اسم المستخدم هذا مستخدم بالفعل', 'error');
+                        return Promise.reject('Username exists');
+                    }
+                    return supabaseClient.auth.signUp({
+                        email: email,
+                        password: password,
+                        options: {
+                            data: {
+                                full_name: fullName,
+                                username: username,
+                                phone: phone,
+                                role: role,
+                                avatar_id: avatarId,
+                                teacher_gender: role === 'teacher' ? teacherGender : null
+                            }
+                        }
+                    });
+                })
+                .then(function(result) {
+                    if (result.error) throw result.error;
+                    console.log('✅ تم إنشاء الحساب:', email);
+                    console.log('👤 الدور:', role);
+                    return supabaseClient.from('profiles').insert({
+                        id: result.data.user.id,
+                        username: username,
+                        full_name: fullName,
+                        phone: phone,
+                        email: email,
+                        role: role,
+                        avatar_id: avatarId,
+                        teacher_gender: role === 'teacher' ? teacherGender : null
+                    });
+                })
+                .then(function(profileResult) {
+                    if (profileResult.error) {
+                        console.warn('⚠️ فشل حفظ الملف الشخصي:', profileResult.error);
+                    } else {
+                        console.log('✅ تم حفظ الملف الشخصي');
+                    }
+                    var roleName = role === 'teacher' ? 'معلم 👨‍🏫' : 'طالب 👨‍🎓';
+                    showAlert('✅ تم إنشاء حسابك بنجاح كـ ' + roleName + '! يمكنك الآن تسجيل الدخول.', 'success');
+                    document.getElementById('signupFullName').value = '';
+                    document.getElementById('signupUsername').value = '';
+                    document.getElementById('signupEmail').value = '';
+                    document.getElementById('signupPhone').value = '';
+                    document.getElementById('signupPassword').value = '';
+                    document.getElementById('signupConfirmPassword').value = '';
+                    document.getElementById('signupAvatarId').value = '';
+                    document.getElementById('teacherAvatarId').value = '';
+                    document.getElementById('teacherCode').value = '';
+                    document.getElementById('signupRole').value = 'student';
+                    document.getElementById('teacherCodeGroup').classList.remove('show');
+                    document.getElementById('teacherGenderGroup').classList.remove('show');
+                    document.getElementById('teacherAvatarsGroup').classList.remove('show');
+                    selectedStudentAvatarId = null;
+                    selectedTeacherAvatarId = null;
+                    document.querySelectorAll('#signupAvatarGrid .avatar-option').forEach(function(el) {
+                        el.classList.remove('selected');
+                    });
+                    document.querySelectorAll('#teacherAvatarGrid .avatar-option').forEach(function(el) {
+                        el.classList.remove('selected');
+                    });
+                    setTimeout(function() { goToLogin(); }, 3000);
+                })
+                .catch(function(err) {
+                    if (err === 'Username exists') return;
+                    console.error('❌ خطأ في التسجيل:', err);
+                    showAlert('❌ ' + err.message, 'error');
+                });
+        }
+
+        // ================================================================
+        // 🚀 تشغيل الصفحة
+        // ================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 MathPlus - إنشاء حساب');
+            renderStudentAvatars();
+            renderTeacherAvatars();
+            console.log('✅ جاهز!');
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MathPlus | مراجعة الأعداد الصحيحة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../../../../css/style.css" />
+    <link rel="stylesheet" href="../../../../../css/platform.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        .question-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 13px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(26, 115, 232, 0.06);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        }
+        .question-card .q-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: #0B1C3D;
+            margin-bottom: 8px;
+        }
+        .question-card .options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .question-card .options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #0F1B2E;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: 0.25s;
+        }
+        .question-card .options label:hover {
+            background: rgba(47, 95, 224, 0.05);
+        }
+        .question-card .options input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #2F5FE0;
+        }
+        .question-card .options label.correct {
+            background: rgba(39, 174, 96, 0.1);
+            color: #27ae60;
+        }
+        .question-card .options label.wrong {
+            background: rgba(231, 76, 60, 0.1);
+            color: #e74c3c;
+        }
+        .question-card .feedback {
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            display: none;
+        }
+        .question-card .feedback.show {
+            display: block;
+        }
+        .question-card .feedback.correct {
+            background: rgba(39, 174, 96, 0.08);
+            color: #27ae60;
+        }
+        .question-card .feedback.wrong {
+            background: rgba(231, 76, 60, 0.08);
+            color: #e74c3c;
+        }
+        .review-result {
+            text-align: center;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 13px;
+            border: 1px solid rgba(26, 115, 232, 0.06);
+            margin-top: 12px;
+        }
+        .review-result .score {
+            font-size: 24px;
+            font-weight: 800;
+            color: #2F5FE0;
+        }
+        .review-result .pass {
+            color: #27ae60;
+        }
+        .review-result .fail {
+            color: #e74c3c;
+        }
+        .review-header {
+            background: rgba(255, 138, 101, 0.08);
+            border-radius: 13px;
+            padding: 12px 16px;
+            border-right: 4px solid #FF8A65;
+            margin-bottom: 16px;
+        }
+        .review-header .badge {
+            background: rgba(255, 138, 101, 0.15);
+            color: #FF6E40;
+            padding: 2px 12px;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 700;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="number-grid-bg">
+        <span class="num">٧</span><span class="num">٨</span><span class="num">٩</span>
+        <span class="num">٤</span><span class="num">٥</span><span class="num">٦</span>
+        <span class="num">١</span><span class="num">٢</span><span class="num">٣</span>
+        <span class="num">٠</span>
+    </div>
+
+    <div class="container">
+
+        <div class="logo">
+            <div class="mark">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 23C9 23 9 9 13 9C17 9 17 23 21 23C24 23 24.5 17 27 17" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="9" r="1.6" fill="white"/>
+                    <circle cx="21" cy="23" r="1.6" fill="white"/>
+                </svg>
+            </div>
+            <h1>Math<span class="highlight">Plus</span></h1>
+            <p class="subtitle">منصة الرياضيات التفاعلية</p>
+        </div>
+
+        <div id="alertMessage" class="alert"></div>
+
+        <div class="platform-header">
+            <div class="user-info">
+                <span class="user-name" id="userName">👤 مرحباً، طالب</span>
+                <span class="user-progress" id="userProgress">📊 0%</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="goToReviews()" title="المراجعات">📝</button>
+                <button class="icon-btn" onclick="goToDashboard()" title="الرئيسية">🏠</button>
+                <button class="icon-btn danger" onclick="goToLogout()" title="تسجيل الخروج">🚪</button>
+            </div>
+        </div>
+
+        <div class="breadcrumb">
+            <a onclick="goToDashboard()">الرئيسية</a>
+            <span class="separator">›</span>
+            <a onclick="goToSemester()">📘 الفصل الأول</a>
+            <span class="separator">›</span>
+            <a onclick="goToReviews()">🔄 المراجعات</a>
+            <span class="separator">›</span>
+            <span class="current">📝 مراجعة الأعداد الصحيحة</span>
+        </div>
+
+        <div class="page-content">
+
+            <div class="review-header">
+                <span class="badge">🔄 نموذج مراجعة تف

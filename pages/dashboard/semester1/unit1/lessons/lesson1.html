@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MathPlus | مفهوم المجموعة</title>
+    
+    <!-- الخطوط -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    
+    <!-- التنسيقات -->
+    <link rel="stylesheet" href="../../../../../css/style.css" />
+    <link rel="stylesheet" href="../../../../../css/platform.css" />
+    
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+</head>
+<body>
+
+    <!-- ===== خلفية شبكة الأرقام ===== -->
+    <div class="number-grid-bg">
+        <span class="num">٧</span>
+        <span class="num">٨</span>
+        <span class="num">٩</span>
+        <span class="num">٤</span>
+        <span class="num">٥</span>
+        <span class="num">٦</span>
+        <span class="num">١</span>
+        <span class="num">٢</span>
+        <span class="num">٣</span>
+        <span class="num">٠</span>
+    </div>
+
+    <!-- ================================================================
+    الحاوية الرئيسية
+    ================================================================ -->
+    <div class="container">
+
+        <!-- ===== الشعار ===== -->
+        <div class="logo">
+            <div class="mark">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 23C9 23 9 9 13 9C17 9 17 23 21 23C24 23 24.5 17 27 17" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="9" r="1.6" fill="white"/>
+                    <circle cx="21" cy="23" r="1.6" fill="white"/>
+                </svg>
+            </div>
+            <h1>Math<span class="highlight">Plus</span></h1>
+            <p class="subtitle">منصة الرياضيات التفاعلية</p>
+        </div>
+
+        <!-- ===== منطقة التنبيهات ===== -->
+        <div id="alertMessage" class="alert"></div>
+
+        <!-- ===== رأس المنصة ===== -->
+        <div class="platform-header">
+            <div class="user-info">
+                <span class="user-name" id="userName">👤 مرحباً، طالب</span>
+                <span class="user-progress" id="userProgress">📊 0%</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="goToUnit()" title="الوحدة">📚</button>
+                <button class="icon-btn" onclick="goToDashboard()" title="الرئيسية">🏠</button>
+                <button class="icon-btn danger" onclick="goToLogout()" title="تسجيل الخروج">🚪</button>
+            </div>
+        </div>
+
+        <!-- ===== شريط التنقل ===== -->
+        <div class="breadcrumb">
+            <a onclick="goToDashboard()">الرئيسية</a>
+            <span class="separator">›</span>
+            <a onclick="goToSemester()">📘 الفصل الأول</a>
+            <span class="separator">›</span>
+            <a onclick="goToUnit()">📚 المجموعات والعمليات عليها</a>
+            <span class="separator">›</span>
+            <span class="current">📖 مفهوم المجموعة</span>
+        </div>
+
+        <!-- ============================================================
+        محتوى الدرس
+        ============================================================ -->
+        <div class="page-content">
+
+            <div class="lesson-content">
+                
+                <!-- وصف الدرس -->
+                <div class="desc">
+                    <span class="hl">🎯</span> درس "<strong>مفهوم المجموعة</strong>" من الوحدة الأولى - المجموعات والعمليات عليها.
+                    <br />
+                    <span class="hl">📖</span> في هذا الدرس سوف نتعرف على مفهوم المجموعة، أنواعها، وطرق كتابتها.
+                    <br />
+                    <span class="hl">💡</span> هذا درس <strong>تفاعلي</strong>، استخدم المحاكاة أدناه لاستكشاف المفاهيم بنفسك!
+                </div>
+
+                <!-- محتوى الدرس التفاعلي -->
+                <div class="iframe-container">
+                    <div class="phone-frame">
+                        <div id="iframeContainer" style="width:100%; min-height:250px; display:flex; align-items:center; justify-content:center;">
+                            <div class="loading" id="loadingPlaceholder">
+                                <div class="spinner"></div>
+                                <span>⏳ جاري تحميل الدرس...</span>
+                                <span style="font-size:11px; color:var(--text-light);">مفهوم المجموعة</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- تذييل الدرس -->
+                <div class="lesson-footer">
+                    <div class="progress-text">الدرس <span class="hl">١</span> من ٧</div>
+                    <div class="nav-btns">
+                        <button class="prev" onclick="prevLesson()" disabled>◀ السابق</button>
+                        <button class="next" onclick="nextLesson()">التالي ▶</button>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ================================================================
+    جافا سكريبت
+    ================================================================ -->
+    <script src="../../../../../js/config/supabase.js"></script>
+    <script src="../../../../../js/utils/helpers.js"></script>
+    <script src="../../../../../js/utils/notifications.js"></script>
+    
+    <script>
+        // ================================================================
+        // بيانات الدرس
+        // ================================================================
+
+        const lessonData = {
+            id: 1,
+            title: 'مفهوم المجموعة',
+            unitId: 1,
+            unitTitle: 'المجموعات والعمليات عليها',
+            totalLessons: 7,
+            currentIndex: 0,
+            // يمكن إضافة محتوى تفاعلي هنا
+            interactiveUrl: 'https://example.com/lesson1.html' // رابط المحتوى التفاعلي
+        };
+
+        // ================================================================
+        // دوال التنقل
+        // ================================================================
+
+        function goToDashboard() {
+            window.location.href = '../../../../dashboard.html';
+        }
+
+        function goToSemester() {
+            window.location.href = '../../../semester.html';
+        }
+
+        function goToUnit() {
+            window.location.href = '../../unit.html';
+        }
+
+        function goToLogout() {
+            window.location.href = '../../../../../user/logout.html';
+        }
+
+        function nextLesson() {
+            // الانتقال إلى الدرس التالي
+            const nextId = lessonData.id + 1;
+            if (nextId <= lessonData.totalLessons) {
+                window.location.href = `lesson${nextId}.html`;
+            } else {
+                showInfo('🎉 لقد أنهيت جميع دروس هذه الوحدة!');
+            }
+        }
+
+        function prevLesson() {
+            const prevId = lessonData.id - 1;
+            if (prevId >= 1) {
+                window.location.href = `lesson${prevId}.html`;
+            }
+        }
+
+        // ================================================================
+        // تحميل المحتوى التفاعلي
+        // ================================================================
+
+        function loadInteractiveContent() {
+            const container = document.getElementById('iframeContainer');
+            
+            // إذا كان هناك رابط تفاعلي
+            if (lessonData.interactiveUrl && lessonData.interactiveUrl !== '') {
+                container.innerHTML = `
+                    <div class="loading" id="loadingPlaceholder">
+                        <div class="spinner"></div>
+                        <span>⏳ جاري تحميل المحتوى التفاعلي...</span>
+                    </div>
+                `;
+
+                setTimeout(() => {
+                    const iframe = document.createElement('iframe');
+                    iframe.src = lessonData.interactiveUrl;
+                    iframe.title = lessonData.title;
+                    iframe.loading = 'lazy';
+                    iframe.sandbox = 'allow-scripts allow-same-origin allow-modals allow-forms';
+                    iframe.allow = 'autoplay; fullscreen';
+                    iframe.style.cssText = 'width:100%; height:500px; border:none; border-radius:16px; background:#f5f9ff; display:block;';
+
+                    container.innerHTML = '';
+                    container.style.display = 'block';
+                    container.style.minHeight = '250px';
+                    container.appendChild(iframe);
+
+                    setTimeout(() => {
+                        const p = document.getElementById('loadingPlaceholder');
+                        if (p) p.style.display = 'none';
+                    }, 3000);
+                }, 500);
+            } else {
+                // عرض رسالة بديلة إذا لم يكن هناك محتوى تفاعلي
+                container.innerHTML = `
+                    <div style="text-align:center; padding:40px 20px; color:var(--text-muted);">
+                        <span style="font-size:48px; display:block; margin-bottom:12px;">📖</span>
+                        <h3 style="font-size:18px; color:var(--text-secondary);">محتوى الدرس</h3>
+                        <p style="font-size:14px; margin-top:4px;">هذا الدرس قيد التجهيز، سيتم إضافة المحتوى التفاعلي قريباً.</p>
+                        <p style="font-size:12px; margin-top:8px; color:var(--text-light);">✨ يمكنك مراجعة الشرح النظري من الكتاب المدرسي.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // ================================================================
+        // تشغيل الصفحة
+        // ================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 MathPlus - الدرس: مفهوم المجموعة');
+            
+            // عرض اسم المستخدم
+            const name = getUserDisplayName();
+            document.getElementById('userName').textContent = `👤 مرحباً، ${name}`;
+            
+            // تحميل المحتوى التفاعلي
+            loadInteractiveContent();
+            
+            // تحديث أزرار التنقل
+            if (lessonData.id === 1) {
+                document.querySelector('.prev').disabled = true;
+            }
+        });
+    </script>
+
+</body>
+</html>

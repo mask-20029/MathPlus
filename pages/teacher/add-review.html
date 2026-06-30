@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MathPlus | إضافة مراجعة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(165deg, #EAF3FF 0%, #D6E6FB 55%, #C7DBF6 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px 28px;
+            box-shadow: 0 18px 44px rgba(20, 50, 130, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            margin-top: 10px;
+        }
+
+        .number-grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.04;
+            display: grid;
+            grid-template-columns: repeat(3, 80px);
+            grid-template-rows: repeat(4, 80px);
+            gap: 20px;
+            justify-content: center;
+            align-content: center;
+            font-size: 44px;
+            font-weight: 700;
+            color: #2F5FE0;
+            font-family: 'Space Grotesk', 'Cairo', sans-serif;
+        }
+        .number-grid-bg .num {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            border: 1px solid rgba(47, 95, 224, 0.06);
+            animation: floatGrid 6s ease-in-out infinite;
+        }
+        .number-grid-bg .num:nth-child(odd) {
+            animation-delay: 1s;
+        }
+        @keyframes floatGrid {
+            0%,
+            100% {
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                transform: translateY(-8px) scale(1.02);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .logo .mark {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0, #6FB1E8);
+            box-shadow: 0 10px 24px rgba(47, 95, 224, 0.32);
+        }
+        .logo .mark svg {
+            width: 26px;
+            height: 26px;
+            display: block;
+        }
+        .logo h1 {
+            font-family: 'Space Grotesk', 'Cairo', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1E3A66;
+        }
+        .logo h1 .highlight {
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0, #6FB1E8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .logo .subtitle {
+            color: #5D7796;
+            font-size: 12px;
+            margin-top: 2px;
+            font-weight: 600;
+        }
+
+        .alert {
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+            display: none;
+        }
+        .alert.show {
+            display: block;
+        }
+        .alert-success {
+            background: #e8f8ef;
+            color: #27ae60;
+            border: 1px solid #c3e6d0;
+        }
+        .alert-error {
+            background: #fde8e8;
+            color: #e74c3c;
+            border: 1px solid #f5c6c6;
+        }
+
+        .page-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0B1C3D;
+            margin-bottom: 4px;
+        }
+        .page-subtitle {
+            color: #5D7796;
+            font-size: 13px;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            font-size: 12px;
+            color: #5D7796;
+            margin-bottom: 4px;
+        }
+        .form-group label .required {
+            color: #e74c3c;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 2px solid rgba(15, 50, 130, 0.08);
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            transition: 0.25s;
+            background: rgba(255, 255, 255, 0.92);
+            color: #0F1B2E;
+            outline: none;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #2F5FE0;
+            box-shadow: 0 0 0 4px rgba(47, 95, 224, 0.08);
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .question-item {
+            background: rgba(255, 255, 255, 0.85);
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid rgba(15, 50, 130, 0.06);
+            margin-bottom: 12px;
+        }
+        .question-item .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .question-item .q-header .q-number {
+            font-weight: 700;
+            font-size: 13px;
+            color: #0B1C3D;
+        }
+        .question-item .q-header .btn-remove {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0 4px;
+        }
+        .question-item .q-type {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .question-item .q-type label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #5D7796;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .question-item .q-type input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #2F5FE0;
+        }
+        .question-item .options-group {
+            margin-top: 6px;
+        }
+        .question-item .options-group .option-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+        .question-item .options-group .option-row input[type="text"] {
+            flex: 1;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 2px solid rgba(15, 50, 130, 0.08);
+            font-family: 'Cairo', sans-serif;
+            font-size: 13px;
+            outline: none;
+        }
+        .question-item .options-group .option-row input[type="text"]:focus {
+            border-color: #2F5FE0;
+        }
+        .question-item .options-group .option-row .correct-badge {
+            font-size: 10px;
+            font-weight: 700;
+            color: #27ae60;
+            background: rgba(39, 174, 96, 0.08);
+            padding: 2px 8px;
+            border-radius: 30px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.25s;
+            margin-top: 4px;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            color: #5D7796;
+            border: 2px solid rgba(15, 50, 130, 0.08);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.25s;
+            margin-top: 6px;
+        }
+        .btn-secondary:hover {
+            background: rgba(47, 95, 224, 0.05);
+            border-color: rgba(47, 95, 224, 0.18);
+            color: #2F5FE0;
+        }
+
+        .btn-outline {
+            padding: 6px 16px;
+            background: transparent;
+            color: #2F5FE0;
+            border: 2px solid rgba(47, 95, 224, 0.2);
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.25s;
+        }
+        .btn-outline:hover {
+            background: rgba(47, 95, 224, 0.05);
+        }
+
+        .flex {
+            display: flex;
+        }
+        .gap-8 {
+            gap: 8px;
+        }
+        .mt-8 {
+            margin-top: 8px;
+        }
+        .mt-12 {
+            margin-top: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 16px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="number-grid-bg">
+        <span class="num">٧</span><span class="num">٨</span><span class="num">٩</span>
+        <span class="num">٤</span><span class="num">٥</span><span class="num">٦</span>
+        <span class="num">١</span><span class="num">٢</span><span class="num">٣</span>
+        <span class="num">٠</span>
+    </div>
+
+    <div class="container">
+
+        <div class="logo">
+            <div class="mark">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 23C9 23 9 9 13 9C17 9 17 23 21 23C24 23 24.5 17 27 17" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="9" r="1.6" fill="white"/>
+                    <circle cx="21" cy="23" r="1.6" fill="white"/>
+                </svg>
+            </div>
+            <h1>Math<span class="highlight">Plus</span></h1>
+            <p class="subtitle">إضافة مراجعة تفاعلية</p>
+        </div>
+
+        <div id="alertMessage" class="alert"></div>
+
+        <h2 class="page-title">📝 إضافة مراجعة جديدة</h2>
+        <p class="page-subtitle">أنشئ مراجعة تفاعلية لطلابك</p>
+
+        <form id="reviewForm" onsubmit="return false;">
+
+            <!-- عنوان المراجعة -->
+            <div class="form-group">
+                <label>عنوان المراجعة <span class="required">*</span></label>
+                <input type="text" id="reviewTitle" placeholder="مثال: مراجعة الأعداد الصحيحة" />
+            </div>
+
+            <!-- وصف المراجعة -->
+            <div class="form-group">
+                <label>وصف المراجعة</label>
+                <textarea id="reviewDesc" placeholder="وصف مختصر للمراجعة..."></textarea>
+            </div>
+
+            <!-- اختيار الوحدة -->
+            <div class="form-group">
+                <label>الوحدة المرتبطة <span class="required">*</span></label>
+                <select id="reviewUnit">
+                    <option value="">-- اختر الوحدة --</option>
+                    <option value="الأعداد الصحيحة">الأعداد الصحيحة</option>
+                    <option value="الهندسة والقياس">الهندسة والقياس</option>
+                    <option value="التناسب">التناسب</option>
+                    <option value="الإحصاء">الإحصاء</option>
+                    <option value="المجموعات">المجموعات</option>
+                    <option value="القيمة العددية والمعادلات">القيمة العددية والمعادلات</option>
+                    <option value="الزوايا">الزوايا</option>
+                    <option value="الاحتمالات">الاحتمالات</option>
+                    <option value="المراجعات التفاعلية">المراجعات التفاعلية</option>
+                </select>
+            </div>
+
+            <!-- الأسئلة -->
+            <div class="form-group">
+                <label>الأسئلة <span class="required">*</span></label>
+                <div id="questionsContainer">
+                    <!-- سيتم إضافة الأسئلة هنا -->
+                </div>
+                <button type="button" class="btn-outline mt-8" onclick="window.addQuestion()">➕ إضافة سؤال</button>
+            </div>
+
+            <!-- أزرار الحفظ -->
+            <button type="button" class="btn-primary" onclick="window.saveReview()">💾 حفظ المراجعة</button>
+            <button type="button" class="btn-secondary" onclick="window.goBack()">🔙 العودة</button>
+
+        </form>
+
+    </div>
+
+    <script>
+        // ================================================================
+        // 🔌 إعداد Supabase
+        // ================================================================
+
+        const SUPABASE_URL = 'https://snwtrarkjlcrllvveelt.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_DVR-47wWKu2zIObbaaW0AQ_kV5LGo6D';
+
+        let supabaseClient = null;
+        var questionCounter = 0;
+
+        try {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            console.log('✅ تم الاتصال بـ Supabase');
+        } catch (e) {
+            console.warn('⚠️ فشل الاتصال بـ Supabase:', e.message);
+        }
+
+        // ================================================================
+        // دوال التنقل
+        // ================================================================
+
+        window.goBack = function() {
+            window.location.href = 'dashboard.html';
+        };
+
+        // ================================================================
+        // دوال الأسئلة
+        // ================================================================
+
+        window.addQuestion = function() {
+            questionCounter++;
+            var container = document.getElementById('questionsContainer');
+
+            var div = document.createElement('div');
+            div.className = 'question-item';
+            div.id = 'question-' + questionCounter;
+
+            var types = `
+                <div class="q-type">
+                    <label>
+                        <input type="radio" name="qtype_${questionCounter}" value="choice" checked onchange="window.toggleOptions(${questionCounter})" />
+                        📝 اختيار من متعدد
+                    </label>
+                    <label>
+                        <input type="radio" name="qtype_${questionCounter}" value="truefalse" onchange="window.toggleOptions(${questionCounter})" />
+                        ✅ صح/خطأ
+                    </label>
+                </div>
+            `;
+
+            var optionsHtml = `
+                <div class="options-group" id="options_${questionCounter}">
+                    <div class="option-row">
+                        <input type="text" placeholder="الخيار 1" />
+                        <span class="correct-badge">✅</span>
+                    </div>
+                    <div class="option-row">
+                        <input type="text" placeholder="الخيار 2" />
+                        <span class="correct-badge">⬜</span>
+                    </div>
+                    <div class="option-row">
+                        <input type="text" placeholder="الخيار 3 (اختياري)" />
+                        <span class="correct-badge">⬜</span>
+                    </div>
+                    <div class="option-row">
+                        <input type="text" placeholder="الخيار 4 (اختياري)" />
+                        <span class="correct-badge">⬜</span>
+                    </div>
+                </div>
+            `;
+
+            div.innerHTML = `
+                <div class="q-header">
+                    <span class="q-number">❓ السؤال ${questionCounter}</span>
+                    <button class="btn-remove" onclick="window.removeQuestion(${questionCounter})">✕</button>
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                    <input type="text" placeholder="نص السؤال..." style="width:100%; padding:8px 12px; border:2px solid rgba(15,50,130,0.08); border-radius:8px; font-size:13px; font-family:'Cairo',sans-serif; outline:none;" />
+                </div>
+                ${types}
+                ${optionsHtml}
+            `;
+
+            container.appendChild(div);
+        };
+
+        window.removeQuestion = function(id) {
+            var el = document.getElementById('question-' + id);
+            if (el) el.remove();
+        };
+
+        window.toggleOptions = function(id) {
+            var container = document.getElementById('options_' + id);
+            if (!container) return;
+
+            var radios = document.querySelectorAll('input[name="qtype_' + id + '"]');
+            var selectedType = 'choice';
+            for (var i = 0; i < radios.length; i++) {
+                if (radios[i].checked) {
+                    selectedType = radios[i].value;
+                    break;
+                }
+            }
+
+            if (selectedType === 'truefalse') {
+                container.innerHTML = `
+                    <div class="option-row">
+                        <input type="text" value="صح" readonly style="background:#f5f6fa; flex:1; padding:6px 10px; border-radius:8px; border:2px solid rgba(15,50,130,0.08); font-size:13px;" />
+                        <span class="correct-badge">✅</span>
+                    </div>
+                    <div class="option-row">
+                        <input type="text" value="خطأ" readonly style="background:#f5f6fa; flex:1; padding:6px 10px; border-radius:8px; border:2px solid rgba(15,50,130,0.08); font-size:13px;" />
+                        <span class="correct-badge">⬜</span>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="option-row">
+                        <input type="text" placeholder="الخيار 1" />
+                        <span class="correct-badge">✅</span>
+                    </div>
+                    <div class="option-row">
+                        <input type="text" placeholder="الخيار 2" />
+                        <span class="correct-badge">⬜</span>
+                    </div>
+                    <div class="option-row">
+                        <input type="text" placeholder="الخيار 3 (اختياري)" />
+                        <span class="correct-badge">⬜</span>
+                    </div>
+                    <div class="option-row">
+                        <input type="text" placeholder="الخيار 4 (اختياري)" />
+                        <span class="correct-badge">⬜</span>
+                    </div>
+                `;
+            }
+        };
+
+        // ================================================================
+        // حفظ المراجعة
+        // ================================================================
+
+        window.saveReview = function() {
+            var title = document.getElementById('reviewTitle').value.trim();
+            var desc = document.getElementById('reviewDesc').value.trim();
+            var unit = document.getElementById('reviewUnit').value;
+
+            if (!title) {
+                showAlert('⚠️ يرجى إدخال عنوان المراجعة', 'error');
+                return;
+            }
+
+            if (!unit) {
+                showAlert('⚠️ يرجى اختيار الوحدة المرتبطة', 'error');
+                return;
+            }
+
+            var questionElements = document.querySelectorAll('.question-item');
+            if (questionElements.length === 0) {
+                showAlert('⚠️ يرجى إضافة سؤال واحد على الأقل', 'error');
+                return;
+            }
+
+            // جمع الأسئلة
+            var questions = [];
+            for (var i = 0; i < questionElements.length; i++) {
+                var qEl = questionElements[i];
+                var text = qEl.querySelector('.form-group input[type="text"]');
+                var qText = text ? text.value.trim() : '';
+
+                if (!qText) {
+                    showAlert('⚠️ يرجى كتابة نص السؤال رقم ' + (i + 1), 'error');
+                    return;
+                }
+
+                var typeRadios = qEl.querySelectorAll('input[name^="qtype_"]');
+                var type = 'choice';
+                for (var r = 0; r < typeRadios.length; r++) {
+                    if (typeRadios[r].checked) {
+                        type = typeRadios[r].value;
+                        break;
+                    }
+                }
+
+                var options = [];
+                var optInputs = qEl.querySelectorAll('.options-group input[type="text"]');
+                var correctIndex = 0;
+                for (var o = 0; o < optInputs.length; o++) {
+                    var optText = optInputs[o].value.trim();
+                    if (optText) {
+                        options.push(optText);
+                    }
+                }
+
+                questions.push({
+                    text: qText,
+                    type: type,
+                    options: options,
+                    correct: 0
+                });
+            }
+
+            // عرض النتيجة
+            var review = {
+                title: title,
+                description: desc || '',
+                unit: unit,
+                questions: questions,
+                date: new Date().toISOString().split('T')[0],
+                status: 'نشط'
+            };
+
+            console.log('📝 المراجعة الجديدة:', review);
+            showAlert('✅ تم حفظ المراجعة بنجاح!', 'success');
+
+            // إعادة تعيين النموذج
+            document.getElementById('reviewTitle').value = '';
+            document.getElementById('reviewDesc').value = '';
+            document.getElementById('reviewUnit').value = '';
+            document.getElementById('questionsContainer').innerHTML = '';
+            questionCounter = 0;
+
+            // إضافة سؤال افتراضي
+            window.addQuestion();
+
+            // العودة بعد 3 ثوان
+            setTimeout(function() {
+                window.goBack();
+            }, 3000);
+        };
+
+        // ================================================================
+        // دوال التنبيهات
+        // ================================================================
+
+        function showAlert(message, type) {
+            type = type || 'error';
+            var alertDiv = document.getElementById('alertMessage');
+            if (!alertDiv) return;
+            alertDiv.textContent = message;
+            alertDiv.className = 'alert alert-' + type + ' show';
+            setTimeout(function() {
+                alertDiv.classList.remove('show');
+            }, 5000);
+        }
+
+        // ================================================================
+        // 🚀 تشغيل الصفحة
+        // ================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 MathPlus - إضافة مراجعة');
+
+            // إضافة سؤال افتراضي
+            window.addQuestion();
+
+            console.log('✅ جاهز!');
+        });
+    </script>
+
+</body>
+</html>

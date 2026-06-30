@@ -1,0 +1,3209 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MathPlus | منصة الرياضيات التفاعلية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <script src="../../data/lessons-data.js">
+    </script>
+
+    <style>
+        /* ================================================================
+        التصميم الأساسي - نفس التصميم السابق
+        ================================================================ */
+        :root {
+            --navy-950: #0c1230;
+            --navy-900: #11173a;
+            --navy-800: #161d4a;
+            --navy-700: #1d265c;
+            --blue-600: #3457e0;
+            --blue-500: #3f63ff;
+            --blue-400: #5b7dff;
+            --bg-page: #f3f5fb;
+            --ink: #171c3a;
+            --ink-soft: #5d6280;
+            --ring: #e7eaf6;
+            --semester1-color: #3B82F6;
+            --semester2-color: #8B5CF6;
+        }
+        * { font-family: "Cairo", "Tajawal", sans-serif; }
+        body { background: var(--bg-page); color: var(--ink); transition: background 0.5s ease; }
+        .dark body { background: #0a0e22; color: #e7eaf6; }
+
+        .bg-semester-1 { background: linear-gradient(135deg, #EBF5FF, #DBEAFE) !important; }
+        .bg-semester-2 { background: linear-gradient(135deg, #F5F3FF, #EDE9FE) !important; }
+        .dark .bg-semester-1 { background: linear-gradient(135deg, #1E293B, #1E3A5F) !important; }
+        .dark .bg-semester-2 { background: linear-gradient(135deg, #1E293B, #2D1B69) !important; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-thumb { background: #c7cdec; border-radius: 8px; }
+        .dark ::-webkit-scrollbar-thumb { background: #2a3270; }
+
+        .card { background: #fff; border-radius: 20px; border: 1px solid var(--ring); box-shadow: 0 1px 2px rgba(20, 25, 60, .03), 0 8px 24px -12px rgba(20, 25, 60, .06); transition: all 0.3s ease; }
+        .dark .card { background: #10153a; border-color: #1d2454; box-shadow: none; }
+
+        .navlink { display: flex; align-items: center; gap: 12px; padding: 11px 16px; border-radius: 14px; color: #aab1de; font-weight: 600; font-size: 14.5px; transition: .18s; text-decoration: none; cursor: pointer; position: relative; }
+        .navlink:hover { background: rgba(255, 255, 255, .06); color: #fff; }
+        .navlink.active { background: linear-gradient(135deg, var(--blue-500), var(--blue-600)); color: #fff; box-shadow: 0 8px 20px -6px rgba(63, 99, 255, .6); }
+        .navlink .ic { width: 18px; text-align: center; font-size: 15px; }
+        .navlink.danger { color: #f08a8a !important; }
+        .navlink.danger:hover { background: rgba(240, 138, 138, 0.1) !important; }
+
+        .badge-nav { position: absolute; left: 8px; top: 6px; background: #EF4444; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 6px; border-radius: 30px; display: none; }
+
+        .progress-track { height: 7px; border-radius: 99px; background: #eef0fa; overflow: hidden; }
+        .dark .progress-track { background: #1b2155; }
+        .progress-fill { height: 100%; border-radius: 99px; transition: width .6s ease; }
+
+        .donut { width: 170px; height: 170px; border-radius: 50%; background: conic-gradient(var(--blue-500) calc(var(--p) * 1%), #eef0fa 0); display: flex; align-items: center; justify-content: center; position: relative; transition: background .6s ease; }
+        .dark .donut { background: conic-gradient(var(--blue-400) calc(var(--p) * 1%), #1b2155 0); }
+        .donut::before { content: ""; position: absolute; inset: 12px; border-radius: 50%; background: #fff; }
+        .dark .donut::before { background: #10153a; }
+        .donut-label { position: relative; text-align: center; z-index: 2; }
+
+        .switch { width: 42px; height: 24px; border-radius: 99px; background: #2a3270; position: relative; cursor: pointer; transition: .2s; flex: none; }
+        .switch::after { content: ""; position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: .2s; }
+        .switch.on { background: var(--blue-500); }
+        .switch.on::after { right: 21px; }
+
+        .stat-ic { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .scrollbar-none::-webkit-scrollbar { display: none; }
+
+        .deco-icon { position: absolute; opacity: .9; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .18)); }
+        @keyframes float { 0%,100% { transform: translateY(0px) rotate(var(--r, 0deg)); } 50% { transform: translateY(-10px) rotate(var(--r, 0deg)); } }
+        .floaty { animation: float 5s ease-in-out infinite; }
+
+        .sidebar-profile { display: flex; align-items: center; gap: 16px; padding: 16px 14px; margin-bottom: 8px; background: rgba(255, 255, 255, 0.06); border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.08); cursor: pointer; transition: 0.3s; }
+        .sidebar-profile:hover { background: rgba(255, 255, 255, 0.1); transform: scale(1.02); }
+        .sidebar-profile .avatar { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: linear-gradient(135deg, var(--blue-400), var(--blue-600)); border: 3px solid rgba(255, 255, 255, 0.15); box-shadow: 0 8px 24px rgba(63, 99, 255, 0.3); position: relative; }
+        .sidebar-profile .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .sidebar-profile .avatar .placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 24px; font-weight: 800; }
+        .sidebar-profile .avatar .edit-avatar-btn { position: absolute; bottom: -2px; right: -2px; background: var(--blue-500); color: #fff; border: 2px solid var(--navy-950); border-radius: 50%; width: 22px; height: 22px; font-size: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: 0.3s; }
+        .sidebar-profile .avatar .edit-avatar-btn:hover { transform: scale(1.1); background: var(--blue-600); }
+        .sidebar-profile .info { flex: 1; min-width: 0; }
+        .sidebar-profile .info .name { color: #fff; font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sidebar-profile .info .role { color: #8b92c4; font-size: 12px; font-weight: 500; }
+        .sidebar-profile .info .grade { color: #aab1de; font-size: 11px; font-weight: 600; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+        .sidebar-profile .info .grade i { font-size: 10px; color: #fbbf24; }
+        .sidebar-profile .info .edit-profile-btn { color: #8b92c4; font-size: 11px; cursor: pointer; transition: 0.3s; margin-top: 2px; display: inline-flex; align-items: center; gap: 4px; }
+        .sidebar-profile .info .edit-profile-btn:hover { color: #fff; }
+
+        .logout-sidebar-btn { margin-top: 6px; padding: 6px 12px; background: rgba(239, 68, 68, 0.15); border-radius: 8px; color: #FCA5A5; font-weight: 700; font-size: 11px; cursor: pointer; text-align: center; transition: 0.3s; display: flex; align-items: center; gap: 6px; justify-content: center; border: 1px solid rgba(239, 68, 68, 0.1); }
+        .logout-sidebar-btn:hover { background: rgba(239, 68, 68, 0.25); color: #fff; }
+
+        .user-role-badge { display: inline-block; padding: 3px 12px; border-radius: 30px; font-size: 11px; font-weight: 800; }
+        .role-teacher { background: #FEF3C7; color: #D97706; border: 2px solid #F59E0B; }
+        .role-student { background: #DBEAFE; color: #1D4ED8; border: 2px solid #3B82F6; }
+        .dark .role-teacher { background: #451A03; color: #FBBF24; border-color: #D97706; }
+        .dark .role-student { background: #1E3A5F; color: #93C5FD; border-color: #3B82F6; }
+
+        .guest-header { display: flex; justify-content: flex-end; gap: 8px; margin-bottom: 6px; }
+        .guest-header .btn-auth { padding: 6px 18px; border-radius: 30px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: 'Cairo', sans-serif; transition: 0.25s; }
+        .guest-header .btn-login { background: linear-gradient(135deg, var(--blue-500), var(--blue-600)); color: #fff; border: none; }
+        .guest-header .btn-login:hover { opacity: 0.9; }
+        .guest-header .btn-signup { background: transparent; color: var(--blue-500); border: 2px solid rgba(63, 99, 255, 0.2); }
+        .guest-header .btn-signup:hover { background: rgba(63, 99, 255, 0.05); }
+
+        .header-user { display: flex; align-items: center; gap: 12px; }
+        .header-user .avatar-sm { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex-shrink: 0; background: linear-gradient(135deg, #ffb454, #ff7a59); border: 2px solid var(--ring); position: relative; cursor: pointer; }
+        .header-user .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+        .header-user .avatar-sm .placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; font-weight: 800; }
+        .header-user .info { text-align: right; }
+        .header-user .info .name { font-weight: 700; font-size: 14px; color: var(--ink); display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+        .header-user .info .grade { font-size: 11px; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+
+        .top-logout-btn { background: #FEE2E2; color: #991B1B; border: none; padding: 6px 16px; border-radius: 30px; font-weight: 700; font-size: 12px; cursor: pointer; font-family: 'Cairo', sans-serif; transition: 0.3s; display: flex; align-items: center; gap: 6px; }
+        .top-logout-btn:hover { background: #FCA5A5; transform: scale(1.02); }
+
+        .alert { padding: 12px 16px; border-radius: 13px; font-weight: 700; font-size: 13px; margin-bottom: 16px; text-align: center; display: none; }
+        .alert.show { display: block; }
+        .alert-error { background: #fde8e8; color: #e74c3c; border: 1px solid #f5c6c6; }
+        .dark .alert-error { background: #3a1a1a; color: #f5a0a0; border-color: #5a2a2a; }
+        .alert-success { background: #e8f8ef; color: #27ae60; border: 1px solid #c3e6d0; }
+        .dark .alert-success { background: #1a3a2a; color: #6fcf97; border-color: #2a5a3a; }
+        .alert-info { background: #e3f0fd; color: #1A73E8; border: 1px solid #b8d4f8; }
+        .dark .alert-info { background: #1a2a4a; color: #5b9cf5; border-color: #2a4a6a; }
+        .alert-warning { background: #fef9e7; color: #f39c12; border: 1px solid #fce8b2; }
+        .dark .alert-warning { background: #3a2a1a; color: #f5b85a; border-color: #5a4a2a; }
+
+        .icon-bubble { width: 60px; height: 60px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 28px; position: relative; overflow: hidden; flex-shrink: 0; box-shadow: 0 10px 22px -8px rgba(20, 25, 60, .38), inset 0 -6px 10px rgba(0, 0, 0, .14), inset 0 2px 3px rgba(255, 255, 255, .35); }
+        .icon-bubble::before { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 55%); }
+        .icon-bubble span { position: relative; z-index: 2; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .18)); }
+        .icon-bubble.sm { width: 46px; height: 46px; border-radius: 14px; font-size: 20px; }
+
+        .unit-card { cursor: pointer; transition: all 0.3s ease; border-top-width: 4px !important; border-top-style: solid !important; border-radius: 16px !important; overflow: hidden; }
+        .unit-card:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.2) !important; }
+        .unit-card.review-unit { background: rgba(255, 138, 101, .05) !important; }
+        .dark .unit-card.review-unit { background: rgba(255, 138, 101, .08) !important; }
+        .unit-card .review-badge { color: #FF6E40; background: rgba(255, 138, 101, .12); }
+
+        .unit-bg-1 { background: linear-gradient(135deg, #FEF3C7, #FDE68A) !important; }
+        .unit-bg-2 { background: linear-gradient(135deg, #D1FAE5, #A7F3D0) !important; }
+        .unit-bg-3 { background: linear-gradient(135deg, #FEE2E2, #FCA5A5) !important; }
+        .unit-bg-4 { background: linear-gradient(135deg, #EDE9FE, #C4B5FD) !important; }
+        .unit-bg-5 { background: linear-gradient(135deg, #FCE7F3, #F9A8D4) !important; }
+        .dark .unit-bg-1 { background: linear-gradient(135deg, #451A03, #78350F) !important; }
+        .dark .unit-bg-2 { background: linear-gradient(135deg, #022C22, #064E3B) !important; }
+        .dark .unit-bg-3 { background: linear-gradient(135deg, #450A0A, #7F1D1D) !important; }
+        .dark .unit-bg-4 { background: linear-gradient(135deg, #1E1B4B, #312E81) !important; }
+        .dark .unit-bg-5 { background: linear-gradient(135deg, #311B2B, #5B2146) !important; }
+
+        .lessons-page { display: none; }
+        .lessons-page.active { display: block; }
+        .lesson-row { cursor: pointer; transition: all 0.3s ease; border-top-width: 4px !important; border-top-style: solid !important; border-radius: 16px !important; overflow: hidden; position: relative; }
+        .lesson-row:hover { transform: translateY(-4px) scale(1.01); box-shadow: 0 18px 36px -16px rgba(20, 25, 60, .28); }
+        .lesson-row.review-row { background: rgba(255, 138, 101, .05) !important; }
+        .lesson-status-badge { position: absolute; top: 8px; left: 8px; padding: 2px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; z-index: 5; }
+        .lesson-status-badge.new { background: #0EA5E9; color: #fff; animation: pulseBadge 2s infinite; }
+        .lesson-status-badge.viewed { background: #10B981; color: #fff; }
+        @keyframes pulseBadge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .status-badge { font-size: 10.5px; font-weight: 700; padding: 3px 12px; border-radius: 20px; white-space: nowrap; }
+        .status-badge.active { background: rgba(39, 174, 96, 0.1); color: #27ae60; }
+        .status-badge.review { background: rgba(255, 138, 101, 0.12); color: #FF6E40; }
+
+        .lesson-bg-new { background: linear-gradient(135deg, #E0F2FE, #BAE6FD) !important; border-right: 4px solid #0EA5E9 !important; }
+        .lesson-bg-viewed { background: linear-gradient(135deg, #D1FAE5, #A7F3D0) !important; border-right: 4px solid #10B981 !important; }
+        .dark .lesson-bg-new { background: linear-gradient(135deg, #0C4A6E, #1E3A5F) !important; border-right: 4px solid #0EA5E9 !important; }
+        .dark .lesson-bg-viewed { background: linear-gradient(135deg, #022C22, #064E3B) !important; border-right: 4px solid #10B981 !important; }
+
+        .login-message { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .login-message.active { display: flex; }
+        .login-message .box { background: #fff; max-width: 400px; width: 100%; border-radius: 24px; padding: 30px 24px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
+        .dark .login-message .box { background: #10153a; }
+        .login-message .box .icon { font-size: 56px; display: block; margin-bottom: 8px; }
+        .login-message .box h3 { font-size: 20px; color: var(--ink); margin-bottom: 4px; }
+        .login-message .box p { color: var(--ink-soft); font-size: 14px; margin-bottom: 16px; }
+        .login-message .box .actions { display: flex; flex-direction: column; gap: 8px; }
+        .login-message .box .actions .btn-login { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--blue-500), var(--blue-600)); color: #fff; border: none; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; font-family: 'Cairo', sans-serif; transition: 0.25s; }
+        .login-message .box .actions .btn-login:hover { opacity: 0.9; }
+        .login-message .box .actions .btn-signup { width: 100%; padding: 10px; background: transparent; color: var(--ink-soft); border: 2px solid var(--ring); border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: 'Cairo', sans-serif; transition: 0.25s; }
+        .login-message .box .actions .btn-signup:hover { background: rgba(63, 99, 255, 0.05); border-color: var(--blue-500); color: var(--blue-500); }
+        .login-message .box .actions .btn-close { width: 100%; padding: 8px; background: transparent; color: var(--ink-soft); border: none; font-size: 13px; cursor: pointer; font-family: 'Cairo', sans-serif; }
+        .login-message .box .actions .btn-close:hover { color: var(--ink); }
+
+        .semester-tabs { display: flex; gap: 0; margin-bottom: 20px; background: var(--card-bg); border-radius: 16px; border: 1px solid var(--ring); overflow: hidden; padding: 4px; }
+        .semester-tabs button { flex: 1; padding: 10px 20px; border: none; background: transparent; font-weight: 700; font-size: 14px; cursor: pointer; font-family: 'Cairo', sans-serif; color: var(--ink-soft); border-radius: 12px; transition: 0.2s; position: relative; }
+        .semester-tabs button.active { background: linear-gradient(135deg, var(--blue-500), var(--blue-600)); color: #fff; box-shadow: 0 4px 12px rgba(63, 99, 255, .3); }
+        .semester-tabs button:hover:not(.active) { background: rgba(63, 99, 255, 0.06); }
+        .semester-tabs button .semester-indicator { display: block; font-size: 10px; opacity: 0.6; font-weight: 400; }
+
+        .lesson-viewer { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg-page); z-index: 999; display: none; flex-direction: column; animation: fadeIn 0.3s ease; }
+        .dark .lesson-viewer { background: #0a0e22; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+        .lesson-viewer-header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; background: var(--card-bg); border-bottom: 1px solid var(--ring); position: sticky; top: 0; z-index: 10; flex-shrink: 0; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+        .dark .lesson-viewer-header { background: #10153a; border-color: #1d2454; }
+        .lesson-viewer-header .btn-close-lesson { display: flex; align-items: center; gap: 8px; padding: 8px 18px; border: none; border-radius: 30px; background: var(--blue-500); color: #fff; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.25s; flex-shrink: 0; }
+        .lesson-viewer-header .btn-close-lesson:hover { background: var(--blue-600); transform: scale(1.02); }
+        .lesson-viewer-title { font-weight: 800; font-size: 18px; color: var(--ink); flex: 1; text-align: center; }
+        .dark .lesson-viewer-title { color: #e7eaf6; }
+        .lesson-viewer-body { flex: 1; padding: 20px 24px; overflow-y: auto; background: var(--bg-page); }
+        .dark .lesson-viewer-body { background: #0a0e22; }
+        .lesson-viewer-body iframe { width: 100%; height: 100%; min-height: 500px; border: none; border-radius: 16px; background: #fff; box-shadow: 0 4px 24px rgba(0,0,0,0.06); }
+        .dark .lesson-viewer-body iframe { background: #10153a; }
+
+        .notes-area textarea { width: 100%; border: none; background: transparent; font-family: 'Cairo', sans-serif; font-size: 13px; color: var(--ink); resize: vertical; outline: none; padding: 4px 0; }
+        .notes-area textarea::placeholder { color: var(--ink-soft); }
+
+        .dynamic-hint { text-align: center; font-size: 11px; color: var(--ink-soft); margin: 2px 0 4px; }
+        .dynamic-hint strong { color: var(--blue-500); }
+
+        .platform-footer { text-align: center; margin-top: 6px; color: var(--ink-soft); font-size: 12px; font-weight: 500; }
+        .spinner-ring { width: 28px; height: 28px; border: 3px solid var(--ring); border-top-color: var(--blue-500); border-radius: 50%; animation: spin 0.7s linear infinite; margin: 0 auto 10px; }
+
+        .teacher-panel { display: none; background: linear-gradient(135deg, #FEF3C7, #FDE68A); border-radius: 16px; padding: 16px; margin-bottom: 16px; border: 2px solid #F59E0B; }
+        .dark .teacher-panel { background: linear-gradient(135deg, #451A03, #78350F); border-color: #D97706; }
+        .teacher-panel.show { display: block; }
+        .teacher-panel .panel-title { font-weight: 800; font-size: 16px; color: #D97706; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .dark .teacher-panel .panel-title { color: #FBBF24; }
+        .teacher-panel .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+        .teacher-panel .tool-btn { background: #fff; border: none; border-radius: 12px; padding: 12px 10px; text-align: center; cursor: pointer; transition: all 0.3s ease; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 12px; color: var(--ink); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        .dark .teacher-panel .tool-btn { background: #1E293B; color: #e7eaf6; }
+        .teacher-panel .tool-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 8px 20px rgba(245, 158, 11, 0.2); }
+        .teacher-panel .tool-btn .icon { display: block; font-size: 24px; margin-bottom: 4px; }
+
+        .review-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .review-modal.active { display: flex; }
+        .review-modal .modal-content { background: #fff; max-width: 500px; width: 100%; border-radius: 24px; padding: 30px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); position: relative; }
+        .dark .review-modal .modal-content { background: #10153a; }
+        .review-modal .modal-close { position: absolute; top: 16px; left: 16px; background: #fee2e2; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 18px; cursor: pointer; font-weight: 700; color: #991B1B; transition: 0.3s; }
+        .review-modal .modal-close:hover { transform: scale(1.1); }
+        .review-modal .modal-title { font-weight: 800; font-size: 20px; color: var(--ink); text-align: center; margin-bottom: 20px; }
+        .dark .review-modal .modal-title { color: #e7eaf6; }
+        .review-modal .form-group { margin-bottom: 14px; }
+        .review-modal .form-group label { display: block; font-weight: 700; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+        .review-modal .form-group input, .review-modal .form-group select { width: 100%; padding: 10px 14px; border: 2px solid var(--ring); border-radius: 12px; font-size: 14px; font-family: 'Cairo', sans-serif; background: #fff; color: var(--ink); transition: 0.3s; }
+        .dark .review-modal .form-group input, .dark .review-modal .form-group select { background: #1E293B; color: #e7eaf6; border-color: #1d2454; }
+        .review-modal .form-group input:focus, .review-modal .form-group select:focus { outline: none; border-color: var(--blue-500); }
+        .review-modal .btn-upload-review { width: 100%; padding: 12px; background: linear-gradient(135deg, #8B5CF6, #7C3AED); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: 'Cairo', sans-serif; transition: 0.3s; margin-top: 8px; }
+        .review-modal .btn-upload-review:hover { opacity: 0.9; transform: scale(1.02); }
+
+        .profile-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .profile-modal.active { display: flex; }
+        .profile-modal .modal-content { background: #fff; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 24px; padding: 30px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); position: relative; }
+        .dark .profile-modal .modal-content { background: #10153a; }
+        .profile-modal .modal-close { position: absolute; top: 16px; left: 16px; background: #fee2e2; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 18px; cursor: pointer; font-weight: 700; color: #991B1B; transition: 0.3s; }
+        .profile-modal .modal-close:hover { transform: scale(1.1); }
+        .profile-modal .modal-title { font-weight: 800; font-size: 20px; color: var(--ink); text-align: center; margin-bottom: 20px; }
+        .dark .profile-modal .modal-title { color: #e7eaf6; }
+        .profile-modal .form-group { margin-bottom: 14px; }
+        .profile-modal .form-group label { display: block; font-weight: 700; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+        .profile-modal .form-group input, .profile-modal .form-group select { width: 100%; padding: 10px 14px; border: 2px solid var(--ring); border-radius: 12px; font-size: 14px; font-family: 'Cairo', sans-serif; background: #fff; color: var(--ink); transition: 0.3s; }
+        .dark .profile-modal .form-group input, .dark .profile-modal .form-group select { background: #1E293B; color: #e7eaf6; border-color: #1d2454; }
+        .profile-modal .form-group input:focus, .profile-modal .form-group select:focus { outline: none; border-color: var(--blue-500); }
+        .profile-modal .avatar-upload { display: flex; align-items: center; gap: 16px; padding: 12px; background: var(--bg-page); border-radius: 12px; border: 2px dashed var(--ring); }
+        .dark .profile-modal .avatar-upload { background: #0a0e22; }
+        .profile-modal .avatar-upload .preview { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: var(--blue-500); flex-shrink: 0; }
+        .profile-modal .avatar-upload .preview img { width: 100%; height: 100%; object-fit: cover; }
+        .profile-modal .avatar-upload .preview .placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 24px; font-weight: 800; }
+        .profile-modal .avatar-upload .upload-btn { padding: 6px 16px; background: var(--blue-500); color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; font-family: 'Cairo', sans-serif; transition: 0.3s; }
+        .profile-modal .avatar-upload .upload-btn:hover { background: var(--blue-600); }
+        .profile-modal .btn-save { width: 100%; padding: 12px; background: linear-gradient(135deg, var(--blue-500), var(--blue-600)); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: 'Cairo', sans-serif; transition: 0.3s; margin-top: 8px; }
+        .profile-modal .btn-save:hover { opacity: 0.9; transform: scale(1.02); }
+
+        .direct-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .direct-modal.active { display: flex; }
+        .direct-modal .modal-content { background: #fff; max-width: 500px; width: 100%; border-radius: 24px; padding: 30px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); position: relative; }
+        .dark .direct-modal .modal-content { background: #10153a; }
+        .direct-modal .modal-close { position: absolute; top: 16px; left: 16px; background: #fee2e2; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 18px; cursor: pointer; font-weight: 700; color: #991B1B; transition: 0.3s; }
+        .direct-modal .modal-close:hover { transform: scale(1.1); }
+        .direct-modal .modal-title { font-weight: 800; font-size: 20px; color: var(--ink); text-align: center; margin-bottom: 20px; }
+        .dark .direct-modal .modal-title { color: #e7eaf6; }
+        .direct-modal .form-group { margin-bottom: 14px; }
+        .direct-modal .form-group label { display: block; font-weight: 700; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+        .direct-modal .form-group select, .direct-modal .form-group input { width: 100%; padding: 10px 14px; border: 2px solid var(--ring); border-radius: 12px; font-size: 14px; font-family: 'Cairo', sans-serif; background: #fff; color: var(--ink); transition: 0.3s; }
+        .dark .direct-modal .form-group select, .dark .direct-modal .form-group input { background: #1E293B; color: #e7eaf6; border-color: #1d2454; }
+        .direct-modal .form-group select:focus, .direct-modal .form-group input:focus { outline: none; border-color: var(--blue-500); }
+        .direct-modal .btn-direct { width: 100%; padding: 12px; background: linear-gradient(135deg, #10B981, #059669); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: 'Cairo', sans-serif; transition: 0.3s; margin-top: 8px; }
+        .direct-modal .btn-direct:hover { opacity: 0.9; transform: scale(1.02); }
+
+        .assignment-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .assignment-modal.active { display: flex; }
+        .assignment-modal .modal-content { background: #fff; max-width: 550px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 24px; padding: 30px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); position: relative; }
+        .dark .assignment-modal .modal-content { background: #10153a; }
+        .assignment-modal .modal-close { position: absolute; top: 16px; left: 16px; background: #fee2e2; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 18px; cursor: pointer; font-weight: 700; color: #991B1B; transition: 0.3s; }
+        .assignment-modal .modal-close:hover { transform: scale(1.1); }
+        .assignment-modal .modal-title { font-weight: 800; font-size: 20px; color: var(--ink); text-align: center; margin-bottom: 20px; }
+        .dark .assignment-modal .modal-title { color: #e7eaf6; }
+        .assignment-modal .form-group { margin-bottom: 14px; }
+        .assignment-modal .form-group label { display: block; font-weight: 700; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+        .assignment-modal .form-group input, .assignment-modal .form-group select, .assignment-modal .form-group textarea { width: 100%; padding: 10px 14px; border: 2px solid var(--ring); border-radius: 12px; font-size: 14px; font-family: 'Cairo', sans-serif; background: #fff; color: var(--ink); transition: 0.3s; }
+        .dark .assignment-modal .form-group input, .dark .assignment-modal .form-group select, .dark .assignment-modal .form-group textarea { background: #1E293B; color: #e7eaf6; border-color: #1d2454; }
+        .assignment-modal .form-group input:focus, .assignment-modal .form-group select:focus, .assignment-modal .form-group textarea:focus { outline: none; border-color: var(--blue-500); }
+        .assignment-modal .form-group textarea { min-height: 80px; resize: vertical; }
+        .assignment-modal .btn-create-assignment { width: 100%; padding: 12px; background: linear-gradient(135deg, #10B981, #059669); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: 'Cairo', sans-serif; transition: 0.3s; margin-top: 8px; }
+        .assignment-modal .btn-create-assignment:hover { opacity: 0.9; transform: scale(1.02); }
+
+        .notification-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .notification-modal.active { display: flex; }
+        .notification-modal .modal-content { background: #fff; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 24px; padding: 30px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); position: relative; }
+        .dark .notification-modal .modal-content { background: #10153a; }
+        .notification-modal .modal-close { position: absolute; top: 16px; left: 16px; background: #fee2e2; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 18px; cursor: pointer; font-weight: 700; color: #991B1B; transition: 0.3s; }
+        .notification-modal .modal-close:hover { transform: scale(1.1); }
+        .notification-modal .modal-title { font-weight: 800; font-size: 20px; color: var(--ink); text-align: center; margin-bottom: 20px; }
+        .dark .notification-modal .modal-title { color: #e7eaf6; }
+        .notification-modal .form-group { margin-bottom: 14px; }
+        .notification-modal .form-group label { display: block; font-weight: 700; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+        .notification-modal .form-group input, .notification-modal .form-group select, .notification-modal .form-group textarea { width: 100%; padding: 10px 14px; border: 2px solid var(--ring); border-radius: 12px; font-size: 14px; font-family: 'Cairo', sans-serif; background: #fff; color: var(--ink); transition: 0.3s; }
+        .dark .notification-modal .form-group input, .dark .notification-modal .form-group select, .dark .notification-modal .form-group textarea { background: #1E293B; color: #e7eaf6; border-color: #1d2454; }
+        .notification-modal .form-group input:focus, .notification-modal .form-group select:focus, .notification-modal .form-group textarea:focus { outline: none; border-color: var(--blue-500); }
+        .notification-modal .form-group textarea { min-height: 80px; resize: vertical; }
+        .notification-modal .btn-send-notification { width: 100%; padding: 12px; background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: 'Cairo', sans-serif; transition: 0.3s; margin-top: 8px; }
+        .notification-modal .btn-send-notification:hover { opacity: 0.9; transform: scale(1.02); }
+
+        .notifications-page { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: var(--bg-page); z-index: 1500; flex-direction: column; animation: fadeIn 0.3s ease; }
+        .notifications-page.active { display: flex; }
+        .dark .notifications-page { background: #0a0e22; }
+        .notifications-header { display: flex; align-items: center; gap: 16px; padding: 16px 24px; background: var(--card-bg); border-bottom: 1px solid var(--ring); position: sticky; top: 0; z-index: 10; flex-shrink: 0; }
+        .dark .notifications-header { background: #10153a; border-color: #1d2454; }
+        .notifications-header .btn-close-notifications { display: flex; align-items: center; gap: 8px; padding: 8px 18px; border: none; border-radius: 30px; background: var(--blue-500); color: #fff; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.25s; flex-shrink: 0; }
+        .notifications-header .btn-close-notifications:hover { background: var(--blue-600); transform: scale(1.02); }
+        .notifications-header .notifications-title { font-weight: 800; font-size: 18px; color: var(--ink); flex: 1; text-align: center; }
+        .dark .notifications-header .notifications-title { color: #e7eaf6; }
+        .notifications-body { flex: 1; padding: 20px 24px; overflow-y: auto; }
+        .notification-item { background: var(--card-bg); border-radius: 12px; padding: 14px 18px; margin-bottom: 10px; border-right: 4px solid var(--blue-500); border: 1px solid var(--ring); }
+        .dark .notification-item { background: #10153a; border-color: #1d2454; }
+        .notification-item .notif-title { font-weight: 700; font-size: 14px; color: var(--ink); }
+        .notification-item .notif-body { font-size: 13px; color: var(--ink-soft); margin-top: 2px; }
+        .notification-item .notif-time { font-size: 11px; color: var(--ink-soft); margin-top: 4px; display: block; }
+        .notification-item .notif-sender { font-size: 11px; color: var(--blue-500); font-weight: 600; }
+        .notification-item.unread { border-right-color: #EF4444; background: rgba(239, 68, 68, 0.04); }
+        .dark .notification-item.unread { background: rgba(239, 68, 68, 0.08); }
+
+        .students-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .students-modal.active { display: flex; }
+        .students-modal .modal-content { background: #fff; max-width: 650px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 24px; padding: 30px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); position: relative; }
+        .dark .students-modal .modal-content { background: #10153a; }
+        .students-modal .modal-close { position: absolute; top: 16px; left: 16px; background: #fee2e2; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 18px; cursor: pointer; font-weight: 700; color: #991B1B; transition: 0.3s; }
+        .students-modal .modal-close:hover { transform: scale(1.1); }
+        .students-modal .modal-title { font-weight: 800; font-size: 20px; color: var(--ink); text-align: center; margin-bottom: 20px; }
+        .dark .students-modal .modal-title { color: #e7eaf6; }
+        .students-tag-container { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .students-tag-container .tag-btn { padding: 4px 14px; border-radius: 20px; font-size: 11px; font-weight: 700; cursor: pointer; border: 2px solid var(--ring); background: transparent; color: var(--ink-soft); font-family: 'Cairo', sans-serif; transition: 0.3s; }
+        .students-tag-container .tag-btn:hover { background: rgba(63, 99, 255, 0.06); }
+        .students-tag-container .tag-btn.active { background: var(--blue-500); color: #fff; border-color: var(--blue-500); }
+        .student-list-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-bottom: 1px solid var(--ring); }
+        .student-list-item:last-child { border-bottom: none; }
+        .student-list-item .student-info { display: flex; align-items: center; gap: 12px; }
+        .student-list-item .student-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 14px; }
+        .student-list-item .student-name { font-weight: 700; font-size: 14px; color: var(--ink); }
+        .student-list-item .student-class { font-size: 12px; color: var(--ink-soft); }
+        .student-list-item .student-progress { font-size: 12px; font-weight: 600; }
+        .student-tag-select { padding: 2px 8px; border-radius: 12px; border: 1px solid var(--ring); font-size: 10px; font-weight: 700; font-family: 'Cairo', sans-serif; background: #fff; color: var(--ink); cursor: pointer; }
+
+        .export-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .export-modal.active { display: flex; }
+        .export-modal .modal-content { background: #fff; max-width: 500px; width: 100%; border-radius: 24px; padding: 30px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); position: relative; }
+        .dark .export-modal .modal-content { background: #10153a; }
+        .export-modal .modal-close { position: absolute; top: 16px; left: 16px; background: #fee2e2; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 18px; cursor: pointer; font-weight: 700; color: #991B1B; transition: 0.3s; }
+        .export-modal .modal-close:hover { transform: scale(1.1); }
+        .export-modal .modal-title { font-weight: 800; font-size: 20px; color: var(--ink); text-align: center; margin-bottom: 20px; }
+        .dark .export-modal .modal-title { color: #e7eaf6; }
+        .export-modal .export-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .export-modal .export-option { background: var(--bg-page); border-radius: 12px; padding: 16px; text-align: center; cursor: pointer; transition: 0.3s; border: 2px solid transparent; }
+        .export-modal .export-option:hover { border-color: var(--blue-500); transform: scale(1.02); }
+        .export-modal .export-option .icon { font-size: 32px; display: block; margin-bottom: 4px; }
+        .export-modal .export-option .label { font-weight: 700; font-size: 13px; color: var(--ink); }
+
+        .message-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .message-modal.active { display: flex; }
+        .message-modal .modal-content { background: #fff; max-width: 500px; width: 100%; max-height: 90vh; overflow-y: auto; border-radius: 24px; padding: 30px 28px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); position: relative; }
+        .dark .message-modal .modal-content { background: #10153a; }
+        .message-modal .modal-close { position: absolute; top: 16px; left: 16px; background: #fee2e2; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 18px; cursor: pointer; font-weight: 700; color: #991B1B; transition: 0.3s; }
+        .message-modal .modal-close:hover { transform: scale(1.1); }
+        .message-modal .modal-title { font-weight: 800; font-size: 20px; color: var(--ink); text-align: center; margin-bottom: 20px; }
+        .dark .message-modal .modal-title { color: #e7eaf6; }
+        .message-modal .form-group { margin-bottom: 14px; }
+        .message-modal .form-group label { display: block; font-weight: 700; font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+        .message-modal .form-group input, .message-modal .form-group select, .message-modal .form-group textarea { width: 100%; padding: 10px 14px; border: 2px solid var(--ring); border-radius: 12px; font-size: 14px; font-family: 'Cairo', sans-serif; background: #fff; color: var(--ink); transition: 0.3s; }
+        .dark .message-modal .form-group input, .dark .message-modal .form-group select, .dark .message-modal .form-group textarea { background: #1E293B; color: #e7eaf6; border-color: #1d2454; }
+        .message-modal .form-group input:focus, .message-modal .form-group select:focus, .message-modal .form-group textarea:focus { outline: none; border-color: var(--blue-500); }
+        .message-modal .form-group textarea { min-height: 100px; resize: vertical; }
+        .message-modal .form-group input[type="file"] { padding: 8px 12px; }
+        .message-modal .btn-send-message { width: 100%; padding: 12px; background: linear-gradient(135deg, #3B82F6, #2563EB); color: #fff; border: none; border-radius: 12px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: 'Cairo', sans-serif; transition: 0.3s; margin-top: 8px; }
+        .message-modal .btn-send-message:hover { opacity: 0.9; transform: scale(1.02); }
+
+        /* ===== نافذة الدردشة الفورية ===== */
+        .chat-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.6); z-index: 2100; align-items: center; justify-content: center; padding: 20px; }
+        .chat-modal.active { display: flex; }
+        .chat-modal .chat-content { background: #fff; max-width: 760px; width: 100%; height: 80vh; max-height: 640px; border-radius: 24px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); position: relative; display: flex; overflow: hidden; }
+        .dark .chat-modal .chat-content { background: #10153a; }
+        .chat-modal .modal-close { position: absolute; top: 14px; left: 14px; background: #fee2e2; border: none; border-radius: 50%; width: 34px; height: 34px; font-size: 18px; cursor: pointer; font-weight: 700; color: #991B1B; transition: 0.3s; z-index: 5; }
+        .chat-modal .modal-close:hover { transform: scale(1.1); }
+        .chat-sidebar { width: 260px; flex-shrink: 0; border-left: 1px solid var(--ring); display: flex; flex-direction: column; background: #f8f9ff; }
+        .dark .chat-sidebar { background: #0c1130; border-color: #1d2454; }
+        .chat-sidebar-header { padding: 16px 16px 12px; font-weight: 800; font-size: 16px; color: var(--ink); border-bottom: 1px solid var(--ring); }
+        .dark .chat-sidebar-header { color: #e7eaf6; border-color: #1d2454; }
+        .chat-new-btn { margin: 10px 14px 4px; padding: 8px 12px; border-radius: 10px; border: none; background: linear-gradient(135deg, #3B82F6, #2563EB); color: #fff; font-weight: 700; font-size: 13px; cursor: pointer; font-family: 'Cairo', sans-serif; }
+        .chat-conv-list { flex: 1; overflow-y: auto; padding: 6px 8px; }
+        .chat-conv-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 14px; cursor: pointer; transition: 0.2s; }
+        .chat-conv-item:hover, .chat-conv-item.active { background: #e8ecff; }
+        .dark .chat-conv-item:hover, .dark .chat-conv-item.active { background: #1b2356; }
+        .chat-conv-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,#60a5fa,#2563eb); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; flex-shrink: 0; }
+        .chat-conv-info { flex: 1; min-width: 0; }
+        .chat-conv-name { font-weight: 700; font-size: 13px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .dark .chat-conv-name { color: #e7eaf6; }
+        .chat-conv-preview { font-size: 11px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .chat-conv-unread { background: #EF4444; color: #fff; font-size: 10px; font-weight: 800; min-width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+        .chat-conv-empty { padding: 30px 14px; text-align: center; color: var(--ink-soft); font-size: 13px; }
+        .chat-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .chat-main-header { padding: 16px 18px; border-bottom: 1px solid var(--ring); font-weight: 800; font-size: 15px; color: var(--ink); display: flex; align-items: center; gap: 10px; }
+        .dark .chat-main-header { color: #e7eaf6; border-color: #1d2454; }
+        .chat-messages-area { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .chat-bubble { max-width: 72%; padding: 9px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.5; word-wrap: break-word; }
+        .chat-bubble.mine { align-self: flex-start; background: linear-gradient(135deg, #3B82F6, #2563EB); color: #fff; border-bottom-right-radius: 4px; }
+        .chat-bubble.theirs { align-self: flex-end; background: #eef0f7; color: var(--ink); border-bottom-left-radius: 4px; }
+        .dark .chat-bubble.theirs { background: #1b2356; color: #e7eaf6; }
+        .chat-bubble-time { font-size: 10px; opacity: 0.7; margin-top: 4px; }
+        .chat-input-row { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--ring); }
+        .dark .chat-input-row { border-color: #1d2454; }
+        .chat-input-row input { flex: 1; padding: 10px 14px; border: 2px solid var(--ring); border-radius: 12px; font-size: 14px; font-family: 'Cairo', sans-serif; background: #fff; color: var(--ink); }
+        .dark .chat-input-row input { background: #1E293B; color: #e7eaf6; border-color: #1d2454; }
+        .chat-input-row input:focus { outline: none; border-color: var(--blue-500); }
+        .chat-input-row button { padding: 10px 18px; border: none; border-radius: 12px; background: linear-gradient(135deg, #3B82F6, #2563EB); color: #fff; font-weight: 800; cursor: pointer; font-family: 'Cairo', sans-serif; }
+        .chat-empty-state { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--ink-soft); font-size: 14px; text-align: center; padding: 30px; }
+        .chat-picker-list { max-height: 220px; overflow-y: auto; margin: 10px 0; }
+        .chat-picker-item { padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--ink); }
+        .chat-picker-item:hover { background: #e8ecff; }
+        .dark .chat-picker-item { color: #e7eaf6; }
+        .dark .chat-picker-item:hover { background: #1b2356; }
+        @media (max-width: 640px) {
+            .chat-modal .chat-content { height: 90vh; }
+            .chat-sidebar { width: 110px; }
+            .chat-conv-name, .chat-conv-preview { display: none; }
+        }
+
+        #floatingChatBtn { position: fixed; bottom: 24px; left: 24px; z-index: 9998; cursor: pointer; box-shadow: 0 8px 30px rgba(0,0,0,0.2); border-radius: 50%; transition: transform 0.3s; animation: floatChat 3s ease-in-out infinite; display: none; }
+        @keyframes floatChat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+        #floatingChatBtn.has-new { animation: pulseChat 1.5s ease-in-out infinite; }
+        @keyframes pulseChat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+        #floatingChatBtn .ripple { position: absolute; inset: -8px; border-radius: 50%; border: 2px solid #3B82F6; animation: rippleEffect 2s ease-out infinite; opacity: 0; pointer-events: none; }
+        @keyframes rippleEffect { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.5); opacity: 0; } }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 640px) {
+            .donut { width: 140px; height: 140px; }
+            .guest-header { flex-wrap: wrap; justify-content: flex-end; }
+            .sidebar-profile .avatar { width: 48px; height: 48px; }
+            .sidebar-profile .info .name { font-size: 14px; }
+            .lesson-viewer-header { padding: 12px 16px; flex-wrap: wrap; gap: 8px; }
+            .lesson-viewer-header .btn-close-lesson { font-size: 12px; padding: 6px 14px; }
+            .lesson-viewer-title { font-size: 15px; text-align: right; }
+            .lesson-viewer-body { padding: 12px; }
+            .lesson-viewer-body iframe { min-height: 350px; }
+            .teacher-panel .tools-grid { grid-template-columns: 1fr 1fr; }
+            .semester-tabs { flex-direction: column; gap: 4px; }
+            .semester-tabs button { padding: 8px 16px; }
+            .top-logout-btn { padding: 4px 12px; font-size: 10px; }
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .line-clamp-2 { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+        .fade-transition { transition: all 0.5s ease; }
+        .notification-badge { position: absolute; top: -4px; right: -4px; background: #EF4444; color: #fff; font-size: 10px; font-weight: 700; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+
+<div class="flex min-h-screen fade-transition" id="appContainer">
+
+    <!-- ================================================================
+    القائمة الجانبية (SIDEBAR)
+    ================================================================ -->
+    <aside class="w-[270px] shrink-0 p-5 flex flex-col gap-2 sticky top-0 h-screen overflow-y-auto scrollbar-none"
+           style="background:linear-gradient(180deg,var(--navy-950),var(--navy-900));">
+
+        <div class="flex items-center gap-3 px-2 py-3 mb-3">
+            <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-white text-xl font-black shrink-0"
+                 style="background:linear-gradient(135deg,var(--blue-400),var(--blue-600));">+</div>
+            <div>
+                <div class="text-white font-extrabold text-lg leading-tight">MathPlus</div>
+                <div class="text-[11px] text-[#8b92c4] font-medium">منصة الرياضيات التفاعلية</div>
+            </div>
+        </div>
+
+        <div class="sidebar-profile" id="sidebarProfile" style="display:none;" onclick="window.openProfileModal()">
+            <div class="avatar" id="sidebarAvatar">
+                <img src="" alt="صورة المستخدم" id="sidebarAvatarImg" style="display:none;" />
+                <div class="placeholder" id="sidebarAvatarPlaceholder">ط</div>
+                <div class="edit-avatar-btn" onclick="event.stopPropagation(); window.openProfileModal();">
+                    <i class="fa-solid fa-pen"></i>
+                </div>
+            </div>
+            <div class="info">
+                <div class="name" id="sidebarUserName">طالب</div>
+                <div class="role" id="sidebarUserRole">طالب</div>
+                <div class="grade" id="sidebarUserGrade"><i class="fa-solid fa-star"></i> الصف السابع</div>
+                <div class="edit-profile-btn" onclick="event.stopPropagation(); window.openProfileModal();">
+                    <i class="fa-solid fa-pen"></i> تعديل الملف الشخصي
+                </div>
+                <div class="logout-sidebar-btn" onclick="event.stopPropagation(); window.logoutStudent();">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> تسجيل الخروج
+                </div>
+            </div>
+        </div>
+
+        <nav class="flex flex-col gap-1.5 mt-1">
+            <a class="navlink active" href="#" onclick="window.goHome(); return false;">
+                <i class="ic fa-solid fa-house"></i> الرئيسية
+            </a>
+            <a class="navlink" href="#" onclick="window.loadData(); return false;">
+                <i class="ic fa-solid fa-layer-group"></i> المسارات والدروس
+            </a>
+            <a class="navlink" href="#" onclick="window.openExams(); return false;">
+                <i class="ic fa-solid fa-clipboard-check"></i> الاختبارات والتقييمات
+            </a>
+            <a class="navlink" href="#" onclick="window.openAssignments(); return false;">
+                <i class="ic fa-solid fa-list-check"></i> الواجبات
+            </a>
+            <a class="navlink" href="#" onclick="window.openReports(); return false;">
+                <i class="ic fa-solid fa-chart-column"></i> التقارير والإحصائيات
+            </a>
+            <a class="navlink" href="#" onclick="window.openReferences(); return false;">
+                <i class="ic fa-solid fa-book-open"></i> المراجع والمحتوى
+            </a>
+            <a class="navlink" href="#" onclick="window.openAchievements(); return false;">
+                <i class="ic fa-solid fa-medal"></i> الإنجازات والشارات
+            </a>
+            <a class="navlink" href="#" onclick="window.openGroups(); return false;">
+                <i class="ic fa-solid fa-users"></i> المجموعات والمناقشات
+            </a>
+
+            <div style="border-top:1px solid rgba(255,255,255,0.06); margin:4px 0;"></div>
+
+            <a class="navlink" href="#" onclick="window.openChatList(); return false;" style="position:relative;">
+                <i class="ic fa-solid fa-comment-dots"></i> الدردشة الفورية
+                <span class="badge-nav" id="chatBadge">0</span>
+            </a>
+            <a class="navlink" href="#" onclick="window.openInbox(); return false;" style="position:relative;">
+                <i class="ic fa-solid fa-envelope"></i> الرسائل
+                <span class="badge-nav" id="inboxBadge">0</span>
+            </a>
+        </nav>
+
+        <div class="mt-4 rounded-2xl p-5 text-center relative overflow-hidden"
+             style="background:linear-gradient(160deg,var(--navy-700),var(--navy-800)); border:1px solid #232c66;">
+            <div class="text-white font-bold mb-1">استمر في التقدم!</div>
+            <div class="text-[12px] text-[#9aa1d6] mb-4 leading-relaxed">أنت على الطريق الصحيح لتحقيق أهدافك</div>
+            <div class="text-4xl mb-4">🏆</div>
+            <button class="w-full py-2.5 rounded-xl font-bold text-sm text-white"
+                    style="background:linear-gradient(135deg,var(--blue-400),var(--blue-600));">عرض الإنجازات</button>
+        </div>
+
+        <div class="mt-auto pt-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between px-2">
+                <span class="text-[13px] font-semibold text-[#aab1de]">الوضع المظلم</span>
+                <div id="darkSwitch" class="switch" onclick="window.toggleDarkMode()"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================================================================
+    المحتوى الرئيسي (MAIN)
+    ================================================================ -->
+    <main class="flex-1 p-6 lg:p-8 max-w-[1500px] mx-auto w-full" id="mainContent">
+
+        <!-- ===== رأس الصفحة ===== -->
+        <div class="flex items-center gap-4 mb-7 flex-wrap">
+
+            <div class="relative flex-1 max-w-md">
+                <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-[#9aa0c4] text-sm"></i>
+                <input type="text" placeholder="بحث في الدروس والمفاهيم..."
+                       class="card w-full py-3 pr-11 pl-4 text-sm outline-none focus:ring-2 focus:ring-blue-300">
+            </div>
+
+            <div class="flex-1"></div>
+
+            <button class="card w-11 h-11 flex items-center justify-center relative text-[#5d6280]" onclick="window.openNotificationsPage()">
+                <i class="fa-regular fa-bell"></i>
+                <span class="notification-badge" id="notifBadge">0</span>
+            </button>
+            <button class="card w-11 h-11 flex items-center justify-center text-[#5d6280]" onclick="window.openMessageModal()">
+                <i class="fa-regular fa-envelope"></i>
+            </button>
+            <button class="card w-11 h-11 flex items-center justify-center text-[#5d6280]"><i class="fa-solid fa-expand"></i></button>
+
+            <div class="header-user" id="headerUser" style="display:none;">
+                <div class="info">
+                    <div class="name" id="headerUserName">طالب</div>
+                    <div class="grade">
+                        <span class="user-role-badge" id="userRoleBadge">👨‍🎓 طالب</span>
+                        <span id="headerUserGrade">الصف السابع</span>
+                    </div>
+                </div>
+                <div class="avatar-sm" id="headerAvatar" onclick="window.openProfileModal()">
+                    <img src="" alt="صورة المستخدم" id="headerAvatarImg" style="display:none;" />
+                    <div class="placeholder" id="headerAvatarPlaceholder">ط</div>
+                </div>
+            </div>
+
+            <div class="guest-header" id="guestHeader">
+                <button class="btn-auth btn-login" onclick="window.goToLogin()">🔐 تسجيل الدخول</button>
+                <button class="btn-auth btn-signup" onclick="window.goToSignup()">📝 إنشاء حساب</button>
+            </div>
+        </div>
+
+        <div id="alertMessage" class="alert"></div>
+
+        <div class="grid grid-cols-1 xl:grid-cols-[1fr_330px] gap-6">
+
+            <!-- ===== العمود الرئيسي ===== -->
+            <div class="flex flex-col gap-6 min-w-0" id="mainColumn">
+
+                <div class="teacher-panel" id="teacherPanel">
+                    <div class="panel-title"><i class="fa-solid fa-chalkboard-user"></i> لوحة تحكم المعلم</div>
+                    <div class="tools-grid">
+                        <button class="tool-btn" onclick="window.manageUnits()">
+                            <span class="icon">📚</span> إدارة الوحدات
+                        </button>
+                        <button class="tool-btn" onclick="window.trackStudents()">
+                            <span class="icon">📊</span> متابعة الطلاب
+                        </button>
+                        <button class="tool-btn" onclick="window.openAssignmentModal()">
+                            <span class="icon">📝</span> إنشاء واجب
+                        </button>
+                        <button class="tool-btn" onclick="window.viewStats()">
+                            <span class="icon">📈</span> إحصائيات الأداء
+                        </button>
+                        <button class="tool-btn" onclick="window.openNotificationModal()">
+                            <span class="icon">🔔</span> إرسال إشعار
+                        </button>
+                        <button class="tool-btn" onclick="window.openExportModal()">
+                            <span class="icon">📤</span> تصدير التقارير
+                        </button>
+                        <button class="tool-btn" onclick="window.openDirectModal()">
+                            <span class="icon">🎯</span> توجيه الطلاب
+                        </button>
+                        <button class="tool-btn" onclick="window.openReviewUpload()">
+                            <span class="icon">📥</span> رفع مراجعة تفاعلية
+                        </button>
+                    </div>
+                </div>
+
+                <div class="rounded-[24px] p-8 relative overflow-hidden"
+                     style="background:linear-gradient(120deg,var(--navy-950) 0%, var(--blue-600) 130%);">
+                    <div class="relative z-10 max-w-md">
+                        <div class="text-white text-2xl font-extrabold mb-2" id="welcomeMessage">مرحباً بك في MathPlus! 👋</div>
+                        <div class="text-[#cdd4ff] mb-5 font-medium" id="welcomeSub">تعلّم اليوم، لتتفوق غداً</div>
+                        <button class="bg-white text-[var(--navy-900)] font-bold px-6 py-3 rounded-xl text-sm hover:bg-[#eef0ff] transition" onclick="window.loadData()">متابعة التعلم</button>
+                    </div>
+                    <i class="fa-solid fa-compass-drafting deco-icon floaty text-white/90 text-5xl" style="top:18px; left:80px; --r:-12deg;"></i>
+                    <i class="fa-solid fa-square-root-variable deco-icon floaty text-amber-300 text-4xl" style="top:100px; left:30px; --r:10deg; animation-delay:.6s;"></i>
+                    <i class="fa-solid fa-calculator deco-icon floaty text-emerald-300 text-4xl" style="bottom:24px; left:120px; --r:-6deg; animation-delay:1.1s;"></i>
+                    <i class="fa-solid fa-ruler-combined deco-icon floaty text-rose-300 text-5xl" style="bottom:18px; left:20px; --r:14deg; animation-delay:.3s;"></i>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+                    <div class="card p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[12px] font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">الدروس المكتملة</span>
+                            <div class="stat-ic bg-emerald-50 text-emerald-500"><i class="fa-solid fa-circle-check"></i></div>
+                        </div>
+                        <div class="text-3xl font-extrabold" id="statDoneLessons">0</div>
+                        <div class="text-[12px] text-[#9094b8] font-medium mt-1">من أصل <span id="statTotalLessons">0</span> درس</div>
+                    </div>
+                    <div class="card p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[12px] font-bold text-violet-600 bg-violet-50 px-2 py-1 rounded-lg">الوحدات المتاحة</span>
+                            <div class="stat-ic bg-violet-50 text-violet-500"><i class="fa-solid fa-layer-group"></i></div>
+                        </div>
+                        <div class="text-3xl font-extrabold" id="statUnitsCount">0</div>
+                        <div class="text-[12px] text-[#9094b8] font-medium mt-1">وحدة دراسية</div>
+                    </div>
+                    <div class="card p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[12px] font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-lg">معدل التقدم</span>
+                            <div class="stat-ic bg-amber-50 text-amber-500"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                        </div>
+                        <div class="text-3xl font-extrabold" id="statProgressPercent">0%</div>
+                        <div class="text-[12px] text-[#9094b8] font-medium mt-1">من الفصل الحالي</div>
+                    </div>
+                    <div class="card p-5">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-[12px] font-bold text-sky-600 bg-sky-50 px-2 py-1 rounded-lg">الفصل الدراسي</span>
+                            <div class="stat-ic bg-sky-50 text-sky-500"><i class="fa-solid fa-book-open"></i></div>
+                        </div>
+                        <div class="text-3xl font-extrabold" id="statSemesterLabel">الأول</div>
+                        <div class="text-[12px] text-[#9094b8] font-medium mt-1">الفصل الدراسي الحالي</div>
+                    </div>
+                </div>
+
+                <div class="semester-tabs" id="semesterTabs">
+                    <button class="active" data-semester="1" onclick="window.switchSemester(1)">
+                        📘 الفصل الأول
+                        <span class="semester-indicator">(الوحدة 1-5)</span>
+                    </button>
+                    <button data-semester="2" onclick="window.switchSemester(2)">
+                        📗 الفصل الثاني
+                        <span class="semester-indicator">(الوحدة 1-5)</span>
+                    </button>
+                </div>
+
+                <div id="mainContent" class="flex flex-col gap-6">
+
+                    <div class="flex items-center justify-between -mb-2">
+                        <span class="text-blue-600 text-sm font-bold opacity-0 select-none">.</span>
+                        <h2 class="font-extrabold text-lg">المسارات والدروس</h2>
+                    </div>
+
+                    <div id="unitsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <div class="card p-8 text-center text-[#9094b8]" style="grid-column:1/-1;">
+                            <div class="spinner-ring"></div>
+                            <span>جاري تحميل الوحدات...</span>
+                        </div>
+                    </div>
+
+                    <div id="lessonsPage" class="lessons-page">
+                        <button class="card px-5 py-2.5 font-bold text-sm text-blue-600 hover:bg-blue-50/40 transition mb-4 inline-flex items-center gap-2" onclick="window.closeLessons()">
+                            <i class="fa-solid fa-arrow-right"></i> العودة للوحدات
+                        </button>
+                        <div class="font-extrabold text-lg mb-1" id="lessonsUnitTitle">الوحدة الأولى</div>
+                        <div class="text-[13px] text-[#9094b8] mb-4" id="lessonsUnitDesc">وصف الوحدة</div>
+                        <div id="lessonsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                    </div>
+
+                    <div class="dynamic-hint" id="dynamicHint">
+                        <span>⬆️</span>
+                        المحتويات أعلاه تتجدد بناءً على <strong>تعليمات المعلم</strong>
+                        <span style="font-size:14px; color:#FF8A65;">📋</span>
+                    </div>
+
+                    <div class="card p-5 notes-area">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="font-extrabold text-sm">📌 ملاحظاتي</label>
+                            <button class="text-xs text-blue-500 font-bold hover:text-blue-600 transition" onclick="window.showAlert('✅ تم حفظ الملاحظات', 'success')">
+                                <i class="fa-regular fa-floppy-disk"></i> حفظ
+                            </button>
+                        </div>
+                        <textarea rows="2" placeholder="أضف ملاحظتك هنا..."></textarea>
+                    </div>
+
+                    <div class="platform-footer">
+                        © 2026 MathPlus - منصة الرياضيات التفاعلية
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ===== الشريط الجانبي الأيمن ===== -->
+            <div class="flex flex-col gap-6">
+
+                <div class="card p-6" style="background:linear-gradient(135deg, #DBEAFE, #EFF6FF); border:2px solid #3B82F6;">
+                    <h3 class="font-extrabold mb-5" style="color:#1D4ED8;">📊 ملخص التقدم</h3>
+                    <div class="flex justify-center mb-5">
+                        <div class="donut" id="progressDonut" style="--p:0;">
+                            <div class="donut-label">
+                                <div class="text-3xl font-extrabold" id="progressText" style="color:#1D4ED8;">0%</div>
+                                <div class="text-[11px] font-semibold" style="color:#3B82F6;">معدل التقدم العام</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="semester-card cursor-pointer p-3 rounded-lg mb-2" id="semesterCard1" style="border:2px solid #3B82F6; background:#EBF5FF;" onclick="window.switchToSemester(1)">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-weight:800; font-size:14px; color:#1D4ED8;">📘 الفصل الأول <span style="font-size:9px; background:#3B82F6; color:white; padding:1px 8px; border-radius:10px;">نشط</span></span>
+                            <span style="font-size:12px; color:#1D4ED8;" id="semester1Progress">0%</span>
+                        </div>
+                        <div style="font-size:11px; color:#1D4ED8;">✅ <span id="s1Completed">0</span>/<span id="s1Total">0</span> دروس</div>
+                        <div style="font-size:11px; color:#1D4ED8;">📚 <span id="s1Units">0</span> وحدات</div>
+                    </div>
+
+                    <div class="semester-card cursor-pointer p-3 rounded-lg" id="semesterCard2" style="border:2px solid #E2E8F0; background:transparent;" onclick="window.switchToSemester(2)">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="font-weight:800; font-size:14px; color:#64748B;">📗 الفصل الثاني</span>
+                            <span style="font-size:12px; color:#64748B;" id="semester2Progress">0%</span>
+                        </div>
+                        <div style="font-size:11px; color:#64748B;">✅ <span id="s2Completed">0</span>/<span id="s2Total">0</span> دروس</div>
+                        <div style="font-size:11px; color:#64748B;">📚 <span id="s2Units">0</span> وحدات</div>
+                    </div>
+
+                    <div class="flex flex-col gap-3 mt-2">
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="flex items-center gap-2 font-semibold"><i class="fa-solid fa-circle text-blue-500 text-[8px]"></i> الدروس المكتملة</span>
+                            <span class="font-bold" style="color:#1D4ED8;"><span id="doneLessons">0</span>/<span id="totalLessons">0</span></span>
+                        </div>
+                        <div class="flex items-center justify-between text-sm">
+                            <span class="flex items-center gap-2 font-semibold"><i class="fa-solid fa-circle text-green-500 text-[8px]"></i> تمت مشاهدتها</span>
+                            <span class="font-bold" style="color:#1D4ED8;"><span id="viewedLessonsCount">0</span>/<span id="totalLessons2">0</span></span>
+                        </div>
+                    </div>
+
+                    <div class="progress-track mt-3" style="background:#BFDBFE;">
+                        <div class="progress-fill bg-blue-500" id="progressFill" style="width:0%"></div>
+                    </div>
+                </div>
+
+                <div class="card p-6" id="continueCard" style="background:linear-gradient(135deg, #FEF3C7, #FFFBEB); border:2px solid #F59E0B;">
+                    <!-- سيتم ملؤها بواسطة JavaScript -->
+                </div>
+
+                <div class="card p-6" style="background:linear-gradient(135deg, #EDE9FE, #F5F3FF); border:2px solid #8B5CF6;">
+                    <h3 class="font-extrabold mb-4" style="color:#6D28D9;">🏆 إنجازاتك</h3>
+                    <div class="flex flex-col gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="stat-ic" style="background:#DDD6FE; color:#7C3AED;"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div>
+                                <div class="font-bold text-sm" style="color:#4C1D95;">الشارات والإنجازات</div>
+                                <div class="text-[11px]" style="color:#7C3AED;">🚀 أنجزت <span id="achievementCount">0</span> إنجازاً حتى الآن</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="stat-ic" style="background:#DDD6FE; color:#7C3AED;"><i class="fa-solid fa-star"></i></div>
+                            <div>
+                                <div class="font-bold text-sm" style="color:#4C1D95;">⭐ النقاط</div>
+                                <div class="text-[11px]" style="color:#7C3AED;">لديك <span id="achievementPoints">0</span> نقطة</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <div class="stat-ic" style="background:#DDD6FE; color:#7C3AED;"><i class="fa-solid fa-medal"></i></div>
+                            <div>
+                                <div class="font-bold text-sm" style="color:#4C1D95;">🏅 الشارات</div>
+                                <div class="text-[11px]" style="color:#7C3AED;">حصلت على <span id="achievementBadges">0</span> شارة</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ================================================================
+📖 صفحة عرض الدرس
+=============================================================== -->
+<div id="lessonViewer" class="lesson-viewer">
+    <div class="lesson-viewer-header">
+        <button class="btn-close-lesson" onclick="window.closeLessonViewer()">
+            <i class="fa-solid fa-arrow-right"></i> العودة إلى المنصة
+        </button>
+        <span class="lesson-viewer-title" id="lessonViewerTitle">الدرس</span>
+        <div class="share-options" id="shareOptions" style="display:none;">
+            <button class="share-btn whatsapp" onclick="window.shareLesson('whatsapp')"><i class="fa-brands fa-whatsapp"></i> واتساب</button>
+            <button class="share-btn facebook" onclick="window.shareLesson('facebook')"><i class="fa-brands fa-facebook"></i></button>
+            <button class="share-btn twitter" onclick="window.shareLesson('twitter')"><i class="fa-brands fa-x-twitter"></i></button>
+            <button class="share-btn copy" onclick="window.shareLesson('copy')"><i class="fa-regular fa-copy"></i></button>
+        </div>
+    </div>
+    <div class="lesson-viewer-body" id="lessonViewerBody">
+        <div class="spinner-ring"></div>
+        <span style="color:var(--ink-soft);">جاري تحميل الدرس...</span>
+    </div>
+</div>
+
+<!-- ================================================================
+💬 زر الدردشة العائم
+=============================================================== -->
+<div id="floatingChatBtn" onclick="window.openChatList()"
+     onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+    <div style="position:relative; width:56px; height:56px; background:linear-gradient(135deg, #3B82F6, #2563EB); border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:26px;">
+        💬
+        <span id="floatingChatBadge" style="position:absolute; top:-4px; right:-4px; background:#EF4444; color:#fff; font-size:10px; font-weight:800; min-width:20px; height:20px; border-radius:50%; display:none; align-items:center; justify-content:center; border:2px solid white;">0</span>
+    </div>
+</div>
+
+<!-- ================================================================
+📄 صفحة الإشعارات
+=============================================================== -->
+<div class="notifications-page" id="notificationsPage">
+    <div class="notifications-header">
+        <button class="btn-close-notifications" onclick="window.closeNotificationsPage()">
+            <i class="fa-solid fa-arrow-right"></i> العودة
+        </button>
+        <span class="notifications-title">🔔 الإشعارات</span>
+    </div>
+    <div class="notifications-body" id="notificationsBody">
+        <!-- سيتم ملؤها بواسطة JavaScript -->
+    </div>
+</div>
+
+<!-- ================================================================
+نافذة تعديل البروفايل
+=============================================================== -->
+<div class="profile-modal" id="profileModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="window.closeProfileModal()">✕</button>
+        <div class="modal-title">👤 تعديل الملف الشخصي</div>
+        <div class="form-group">
+            <label>صورة البروفايل</label>
+            <div class="avatar-upload">
+                <div class="preview" id="profileAvatarPreview">
+                    <div class="placeholder" id="profileAvatarPlaceholder">ط</div>
+                    <img src="" alt="صورة" id="profileAvatarImg" style="display:none; width:100%; height:100%; object-fit:cover;">
+                </div>
+                <button class="upload-btn" onclick="document.getElementById('avatarFileInput').click()">
+                    <i class="fa-solid fa-upload"></i> اختيار صورة
+                </button>
+                <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" onchange="window.previewAvatar(event)">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>الاسم الكامل</label>
+            <input type="text" id="profileFullName" placeholder="أدخل اسمك الكامل">
+        </div>
+        <div class="form-group">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="profileEmail" placeholder="example@email.com">
+        </div>
+        <div class="form-group">
+            <label>رقم الهاتف</label>
+            <input type="tel" id="profilePhone" placeholder="05xxxxxxxx">
+        </div>
+        <div class="form-group">
+            <label>الصف الدراسي</label>
+            <select id="profileGrade">
+                <option value="السابع">الصف السابع</option>
+                <option value="الثامن">الصف الثامن</option>
+                <option value="التاسع">الصف التاسع</option>
+                <option value="العاشر">الصف العاشر</option>
+                <option value="الحادي عشر">الصف الحادي عشر</option>
+                <option value="الثاني عشر">الصف الثاني عشر</option>
+            </select>
+        </div>
+        <button class="btn-save" onclick="window.saveProfile()">💾 حفظ التغييرات</button>
+    </div>
+</div>
+
+<!-- ================================================================
+نافذة رفع مراجعة تفاعلية
+=============================================================== -->
+<div class="review-modal" id="reviewModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="window.closeReviewModal()">✕</button>
+        <div class="modal-title">📥 رفع مراجعة تفاعلية</div>
+        <div class="form-group">
+            <label>عنوان المراجعة</label>
+            <input type="text" id="reviewTitle" placeholder="مثال: مراجعة شاملة للوحدة الأولى">
+        </div>
+        <div class="form-group">
+            <label>اختر ملف HTML للمراجعة</label>
+            <input type="file" id="reviewFile" accept=".html">
+            <div style="font-size:11px; color:var(--ink-soft); margin-top:4px;">📌 يمكنك رفع ملف HTML تم تصميمه مسبقاً كمراجعة تفاعلية</div>
+        </div>
+        <div class="form-group">
+            <label>الوحدة المستهدفة</label>
+            <select id="reviewUnit">
+                <option value="unit1">الوحدة الأولى: الأعداد الصحيحة</option>
+                <option value="unit2">الوحدة الثانية: الهندسة والقياس</option>
+                <option value="unit3">الوحدة الثالثة: التناسب</option>
+                <option value="unit4">الوحدة الرابعة: الإحصاء</option>
+                <option value="unit5">الوحدة الخامسة: المراجعات التفاعلية</option>
+            </select>
+        </div>
+        <button class="btn-upload-review" onclick="window.uploadReview()">📤 رفع المراجعة</button>
+    </div>
+</div>
+
+<!-- ================================================================
+نافذة توجيه الطلاب
+=============================================================== -->
+<div class="direct-modal" id="directModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="window.closeDirectModal()">✕</button>
+        <div class="modal-title">🎯 توجيه الطلاب</div>
+        <div class="form-group">
+            <label>اختر الفصل الدراسي</label>
+            <select id="directSemester">
+                <option value="1">الفصل الأول</option>
+                <option value="2" selected>الفصل الثاني</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>اختر الوحدة</label>
+            <select id="directUnit">
+                <option value="1">الوحدة الأولى: المجموعات</option>
+                <option value="2">الوحدة الثانية: القيمة العددية والمعادلات</option>
+                <option value="3">الوحدة الثالثة: الزوايا</option>
+                <option value="4" selected>الوحدة الرابعة: الاحتمالات</option>
+                <option value="5">الوحدة الخامسة: المراجعات التفاعلية</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>اختر الدرس (اختياري)</label>
+            <select id="directLesson">
+                <option value="">جميع الدروس</option>
+                <option value="1">الدرس الأول: مفهوم الاحتمال</option>
+                <option value="2">الدرس الثاني: الحوادث وأنواعها</option>
+                <option value="3">الدرس الثالث: الفضاء العيني</option>
+                <option value="4" selected>الدرس الرابع: قوانين الاحتمالات</option>
+            </select>
+        </div>
+        <button class="btn-direct" onclick="window.applyDirect()">🎯 توجيه الطلاب الآن</button>
+    </div>
+</div>
+
+<!-- ================================================================
+نافذة إنشاء واجب
+=============================================================== -->
+<div class="assignment-modal" id="assignmentModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="window.closeAssignmentModal()">✕</button>
+        <div class="modal-title">📝 إنشاء واجب جديد</div>
+        <div class="form-group">
+            <label>عنوان الواجب</label>
+            <input type="text" id="assignmentTitle" placeholder="مثال: واجب الوحدة الأولى">
+        </div>
+        <div class="form-group">
+            <label>اختر الفصل الدراسي</label>
+            <select id="assignmentSemester">
+                <option value="1">الفصل الأول</option>
+                <option value="2">الفصل الثاني</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>اختر الوحدة</label>
+            <select id="assignmentUnit">
+                <option value="1">الوحدة الأولى</option>
+                <option value="2">الوحدة الثانية</option>
+                <option value="3">الوحدة الثالثة</option>
+                <option value="4">الوحدة الرابعة</option>
+                <option value="5">الوحدة الخامسة</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>اختر الدرس (اختياري)</label>
+            <select id="assignmentLesson">
+                <option value="">جميع الدروس</option>
+                <option value="1">الدرس الأول</option>
+                <option value="2">الدرس الثاني</option>
+                <option value="3">الدرس الثالث</option>
+                <option value="4">الدرس الرابع</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>نوع الواجب</label>
+            <select id="assignmentType" onchange="window.toggleAssignmentType()">
+                <option value="interactive">أسئلة تفاعلية</option>
+                <option value="upload">رفع ملف HTML</option>
+            </select>
+        </div>
+        <div class="form-group" id="assignmentQuestionsGroup">
+            <label>الأسئلة (سطر واحد لكل سؤال - ستظهر كأسئلة تفاعلية للطالب)</label>
+            <textarea id="assignmentQuestions" placeholder="س1: ما هو احتمال ظهور عدد زوجي عند رمي حجر النرد؟&#10;س2: إذا كان لدينا 5 كرات حمراء و3 كرات زرقاء، ما هو احتمال سحب كرة زرقاء؟" rows="4"></textarea>
+            <div style="font-size:11px; color:var(--ink-soft); margin-top:4px;">📌 الأسئلة ستظهر للطالب بشكل تفاعلي مع خيارات للإجابة</div>
+        </div>
+        <div class="form-group" id="assignmentFileGroup" style="display:none;">
+            <label>رفع ملف HTML</label>
+            <input type="file" id="assignmentFile" accept=".html">
+            <div style="font-size:11px; color:var(--ink-soft); margin-top:4px;">📌 يمكنك رفع ملف HTML يحتوي على واجب تفاعلي</div>
+        </div>
+        <button class="btn-create-assignment" onclick="window.createAssignmentSubmit()">📤 إنشاء الواجب</button>
+    </div>
+</div>
+
+<!-- ================================================================
+نافذة إرسال إشعار
+=============================================================== -->
+<div class="notification-modal" id="notificationModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="window.closeNotificationModal()">✕</button>
+        <div class="modal-title">🔔 إرسال إشعار</div>
+        <div class="form-group">
+            <label>عنوان الإشعار</label>
+            <input type="text" id="notifTitle" placeholder="مثال: واجب جديد">
+        </div>
+        <div class="form-group">
+            <label>نص الإشعار</label>
+            <textarea id="notifBody" placeholder="أدخل نص الإشعار هنا..." rows="3"></textarea>
+        </div>
+        <div class="form-group">
+            <label>إرسال إلى</label>
+            <select id="notifTarget" onchange="window.toggleNotifTarget()">
+                <option value="all">جميع الطلاب</option>
+                <option value="tagged">طلاب التصنيف المحدد</option>
+                <option value="specific">طالب معين</option>
+            </select>
+        </div>
+        <div class="form-group" id="notifTagGroup" style="display:none;">
+            <label>اختر التصنيف</label>
+            <select id="notifTag">
+                <!-- سيتم ملؤها بواسطة JavaScript من تصنيفات المعلم -->
+            </select>
+        </div>
+        <div class="form-group" id="notifStudentGroup" style="display:none;">
+            <label>اسم الطالب</label>
+            <input type="text" id="notifStudent" placeholder="أدخل اسم الطالب">
+        </div>
+        <button class="btn-send-notification" onclick="window.sendNotification()">📨 إرسال الإشعار</button>
+    </div>
+</div>
+
+<!-- ================================================================
+نافذة متابعة الطلاب
+=============================================================== -->
+<div class="students-modal" id="studentsModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="window.closeStudentsModal()">✕</button>
+        <div class="modal-title">📊 متابعة الطلاب</div>
+        
+        <div class="students-tag-container" id="studentsTagContainer">
+            <button class="tag-btn active" data-tag="all" onclick="window.filterStudents('all')">👥 الكل</button>
+        </div>
+        
+        <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
+            <input type="text" id="newTagInput" placeholder="تصنيف جديد..." style="flex:1; padding:6px 12px; border:2px solid var(--ring); border-radius:8px; font-size:12px; font-family:'Cairo',sans-serif;">
+            <button onclick="window.addNewTag()" style="padding:6px 14px; background:var(--blue-500); color:#fff; border:none; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer; font-family:'Cairo',sans-serif;">➕ إضافة</button>
+        </div>
+        
+        <div id="studentsList">
+            <!-- سيتم ملؤها بواسطة JavaScript -->
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
+نافذة تصدير التقرير
+=============================================================== -->
+<div class="export-modal" id="exportModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="window.closeExportModal()">✕</button>
+        <div class="modal-title">📤 تصدير التقارير</div>
+        <p style="text-align:center; color:var(--ink-soft); margin-bottom:16px; font-size:14px;">اختر نوع التقرير الذي تريد تصديره</p>
+        <div class="export-options">
+            <div class="export-option" onclick="window.exportReport('students')">
+                <span class="icon">👥</span>
+                <span class="label">تقرير الطلاب</span>
+            </div>
+            <div class="export-option" onclick="window.exportReport('grades')">
+                <span class="icon">📊</span>
+                <span class="label">تقرير الدرجات</span>
+            </div>
+            <div class="export-option" onclick="window.exportReport('attendance')">
+                <span class="icon">📋</span>
+                <span class="label">تقرير الحضور</span>
+            </div>
+            <div class="export-option" onclick="window.exportReport('progress')">
+                <span class="icon">📈</span>
+                <span class="label">تقرير التقدم</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
+نافذة إرسال رسالة (البريد)
+=============================================================== -->
+<div class="message-modal" id="messageModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="window.closeMessageModal()">✕</button>
+        <div class="modal-title">✉️ إرسال رسالة</div>
+        <div class="form-group">
+            <label>👤 إلى</label>
+            <select id="messageTeacher">
+                <option value="">جاري التحميل...</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>📝 الموضوع</label>
+            <input type="text" id="messageSubject" placeholder="أدخل موضوع الرسالة">
+        </div>
+        <div class="form-group">
+            <label>📄 الرسالة</label>
+            <textarea id="messageBody" rows="4" placeholder="اكتب رسالتك هنا..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>📎 مرفق (اختياري)</label>
+            <input type="file" id="messageAttachment" accept=".pdf,.doc,.docx,.png,.jpg">
+        </div>
+        <button class="btn-send-message" onclick="window.sendMessage()">📨 إرسال</button>
+    </div>
+</div>
+
+<!-- ================================================================
+نافذة الدردشة الفورية
+=============================================================== -->
+<div class="chat-modal" id="chatModal">
+    <div class="chat-content">
+        <button class="modal-close" onclick="window.closeChatModal()">✕</button>
+        <div class="chat-sidebar">
+            <div class="chat-sidebar-header">💬 المحادثات</div>
+            <button class="chat-new-btn" onclick="window.openNewChatPicker()">+ محادثة جديدة</button>
+            <div class="chat-conv-list" id="chatConvList">
+                <div class="chat-conv-empty">جاري التحميل...</div>
+            </div>
+        </div>
+        <div class="chat-main">
+            <div class="chat-main-header" id="chatMainHeader" style="display:none;"></div>
+            <div class="chat-messages-area" id="chatMessagesArea"></div>
+            <div class="chat-empty-state" id="chatEmptyState">اختر محادثة من القائمة، أو ابدأ محادثة جديدة 👈</div>
+            <div class="chat-input-row" id="chatInputRow" style="display:none;">
+                <input type="text" id="chatInputBox" placeholder="اكتب رسالتك..." onkeydown="if(event.key==='Enter'){window.sendChatMessage();}">
+                <button onclick="window.sendChatMessage()">إرسال</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
+نافذة اختيار محادثة جديدة
+=============================================================== -->
+<div class="message-modal" id="newChatPickerModal">
+    <div class="modal-content" style="max-width:380px;">
+        <button class="modal-close" onclick="window.closeNewChatPicker()">✕</button>
+        <div class="modal-title">👤 اختر شخصاً للمحادثة</div>
+        <div class="chat-picker-list" id="chatPickerList"></div>
+    </div>
+</div>
+
+<!-- ================================================================
+نافذة طلب تسجيل الدخول
+=============================================================== -->
+<div class="login-message" id="loginMessage">
+    <div class="box">
+        <span class="icon">🔐</span>
+        <h3>تسجيل الدخول مطلوب</h3>
+        <p>يرجى تسجيل الدخول أو إنشاء حساب جديد لمشاهدة الدروس</p>
+        <div class="actions">
+            <button class="btn-login" onclick="window.goToLogin()">🚀 تسجيل الدخول</button>
+            <button class="btn-signup" onclick="window.goToSignup()">📝 إنشاء حساب جديد</button>
+            <button class="btn-close" onclick="window.closeLoginMessage()">✕ إلغاء</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================================
+جافا سكريبت (مع ربط Supabase)
+=============================================================== -->
+<script>
+    // ================================================================
+    // 🔌 إعداد Supabase
+    // ================================================================
+
+    const SUPABASE_URL = 'https://snwtrarkjlcrllvveelt.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_DVR-47wWKu2zIObbaaW0AQ_kV5LGo6D';
+
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    console.log('✅ Supabase جاهز');
+
+    let currentUser = null;
+    let userProfile = null;
+    let currentSemester = 1;
+    let currentUnitId = 1;
+    let currentUnitTitle = '';
+    let viewedLessons = {};
+    let achievementPoints = 0;
+    let achievementBadges = 0;
+    let achievementCount = 0;
+    let notifications = [];
+    let studentsList = [];
+    let studentTags = ['متميزين', 'بحاجة للدعم', 'نشطاء'];
+    let teacherDirect = { semester: null, unit: null, lesson: '', teacherName: '' };
+    let allTeachers = [];
+    let chatCurrentPartnerId = null;
+    let chatCurrentPartnerName = '';
+    let chatRealtimeChannel = null;
+
+    // ================================================================
+    // دوال التنقل الأساسية
+    // ================================================================
+
+    window.goToLogin = function() {
+        window.location.href = '../auth/login.html';
+    };
+
+    window.goToSignup = function() {
+        window.location.href = '../auth/signup.html';
+    };
+
+    window.showLoginMessage = function() {
+        document.getElementById('loginMessage').classList.add('active');
+    };
+
+    window.closeLoginMessage = function() {
+        document.getElementById('loginMessage').classList.remove('active');
+    };
+
+    window.showAlert = function(message, type) {
+        type = type || 'error';
+        var alertDiv = document.getElementById('alertMessage');
+        if (!alertDiv) return;
+        alertDiv.textContent = message;
+        alertDiv.className = 'alert alert-' + type + ' show';
+        setTimeout(function() { alertDiv.classList.remove('show'); }, 5000);
+    };
+
+    // ================================================================
+    // تحميل بيانات المستخدم
+    // ================================================================
+
+    async function loadUserProfile() {
+        if (!currentUser) return;
+
+        try {
+            const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+            if (userError) throw userError;
+
+            if (userData?.user) {
+                const metaData = userData.user.user_metadata || {};
+                userProfile = {
+                    id: userData.user.id,
+                    full_name: metaData.full_name || userData.user.email || 'طالب',
+                    username: metaData.username || '',
+                    phone: metaData.phone || 'غير متاح',
+                    email: userData.user.email,
+                    avatar_id: metaData.avatar_id || null,
+                    role: metaData.role || 'student',
+                    grade: metaData.grade || 'السابع'
+                };
+                console.log('📝 ملف المستخدم:', userProfile);
+                updateAllAvatars();
+                updateUIByRole();
+                updateAchievements();
+                loadNotifications();
+                loadAllTeachers();
+                loadStudentsFromDB();
+                if (userProfile.role === 'student') {
+                    fetchTeacherDirective();
+                } else {
+                    updateContinueCard();
+                }
+            }
+        } catch (error) {
+            console.error('خطأ في تحميل الملف الشخصي:', error);
+        }
+    }
+
+    function getFirstName(fullName) {
+        if (!fullName) return 'طالب';
+        return fullName.split(' ')[0];
+    }
+
+    // ================================================================
+    // تحميل المعلمين من قاعدة البيانات
+    // ================================================================
+
+    async function loadAllTeachers() {
+        try {
+            const { data, error } = await supabaseClient
+                .from('profiles')
+                .select('id, full_name')
+                .eq('role', 'teacher')
+                .order('full_name');
+            
+            if (error) throw error;
+            
+            allTeachers = data || [];
+            console.log('👨‍🏫 تم تحميل المعلمين:', allTeachers.length);
+            
+            // تحديث قائمة المعلمين في نافذة إرسال رسالة
+            updateTeacherSelect();
+        } catch (error) {
+            console.error('خطأ في جلب المعلمين:', error);
+        }
+    }
+
+    function updateTeacherSelect() {
+        var select = document.getElementById('messageTeacher');
+        if (!select) return;
+        
+        select.innerHTML = '';
+        if (allTeachers.length === 0) {
+            select.innerHTML = '<option value="">لا يوجد معلمين</option>';
+            return;
+        }
+        
+        allTeachers.forEach(function(teacher) {
+            var option = document.createElement('option');
+            option.value = teacher.id;
+            option.textContent = teacher.full_name + ' (معلم)';
+            select.appendChild(option);
+        });
+    }
+
+    // ================================================================
+    // تحميل الطلاب من قاعدة البيانات
+    // ================================================================
+
+    async function loadStudentsFromDB() {
+        try {
+            const { data, error } = await supabaseClient
+                .from('profiles')
+                .select('id, full_name, grade')
+                .eq('role', 'student')
+                .order('full_name');
+            
+            if (error) throw error;
+            
+            if (data && data.length > 0) {
+                studentsList = data.map(function(s, index) {
+                    return {
+                        id: s.id,
+                        name: s.full_name,
+                        class: s.grade || 'غير محدد',
+                        progress: Math.floor(Math.random() * 50) + 30,
+                        tag: studentTags[index % studentTags.length] || 'نشطاء'
+                    };
+                });
+            } else {
+                // بيانات وهمية إذا لم يوجد طلاب
+                studentsList = [
+                    { id: 1, name: 'أحمد محمد', class: 'السابع / 1', progress: 85, tag: 'متميزين' },
+                    { id: 2, name: 'سارة علي', class: 'السابع / 2', progress: 72, tag: 'نشطاء' },
+                    { id: 3, name: 'محمد خالد', class: 'السابع / 1', progress: 45, tag: 'بحاجة للدعم' },
+                    { id: 4, name: 'نور أحمد', class: 'السابع / 3', progress: 90, tag: 'متميزين' },
+                    { id: 5, name: 'عمر سامي', class: 'السابع / 2', progress: 60, tag: 'نشطاء' },
+                    { id: 6, name: 'ليلى حسن', class: 'السابع / 1', progress: 35, tag: 'بحاجة للدعم' }
+                ];
+            }
+            console.log('👨‍🎓 تم تحميل الطلاب:', studentsList.length);
+        } catch (error) {
+            console.error('خطأ في جلب الطلاب:', error);
+            // بيانات وهمية في حالة الخطأ
+            studentsList = [
+                { id: 1, name: 'أحمد محمد', class: 'السابع / 1', progress: 85, tag: 'متميزين' },
+                { id: 2, name: 'سارة علي', class: 'السابع / 2', progress: 72, tag: 'نشطاء' },
+                { id: 3, name: 'محمد خالد', class: 'السابع / 1', progress: 45, tag: 'بحاجة للدعم' },
+                { id: 4, name: 'نور أحمد', class: 'السابع / 3', progress: 90, tag: 'متميزين' },
+                { id: 5, name: 'عمر سامي', class: 'السابع / 2', progress: 60, tag: 'نشطاء' },
+                { id: 6, name: 'ليلى حسن', class: 'السابع / 1', progress: 35, tag: 'بحاجة للدعم' }
+            ];
+        }
+    }
+
+    // ================================================================
+    // تحديث الإنجازات
+    // ================================================================
+
+    function updateAchievements() {
+        var viewedCount = Object.keys(viewedLessons).length;
+        achievementCount = Math.min(Math.floor(viewedCount / 2) + 1, 10);
+        achievementPoints = viewedCount * 25 + 50;
+        achievementBadges = Math.min(Math.floor(viewedCount / 3) + 1, 5);
+        
+        document.getElementById('achievementCount').textContent = achievementCount;
+        document.getElementById('achievementPoints').textContent = achievementPoints;
+        document.getElementById('achievementBadges').textContent = achievementBadges;
+    }
+
+    // ================================================================
+    // تحميل الإشعارات
+    // ================================================================
+
+    function loadNotifications() {
+        if (notifications.length === 0) {
+            notifications = [
+                { id: 1, title: '📢 واجب جديد', body: 'تم إضافة واجب جديد في الوحدة الأولى', time: new Date(Date.now() - 3600000).toLocaleString('ar'), sender: 'المعلم رائد', read: false },
+                { id: 2, title: '🎉 تقدم ممتاز', body: 'لقد أكملت 5 دروس! استمر في التقدم', time: new Date(Date.now() - 86400000).toLocaleString('ar'), sender: 'النظام', read: true },
+                { id: 3, title: '📚 مراجعة جديدة', body: 'تم إضافة مراجعة تفاعلية للوحدة الثانية', time: new Date(Date.now() - 172800000).toLocaleString('ar'), sender: 'المعلم رائد', read: false }
+            ];
+        }
+        updateNotificationBadge();
+    }
+
+    function updateNotificationBadge() {
+        var unread = notifications.filter(n => !n.read).length;
+        var badge = document.getElementById('notifBadge');
+        if (badge) {
+            badge.textContent = unread;
+            badge.style.display = unread > 0 ? 'flex' : 'none';
+        }
+    }
+
+    // ================================================================
+    // تحديث الصور الرمزية
+    // ================================================================
+
+    function updateAllAvatars() {
+        var fullName = userProfile?.full_name || currentUser?.email || 'طالب';
+        var firstName = getFirstName(fullName);
+        var avatarId = userProfile?.avatar_id;
+        var role = userProfile?.role || 'student';
+        var grade = userProfile?.grade || 'السابع';
+
+        var AVATAR_LIST = [
+            { id: '1', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/1.png' },
+            { id: '2', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/2.png' },
+            { id: '3', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/3.png' },
+            { id: '4', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/4.png' },
+            { id: '5', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/5.png' },
+            { id: '6', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/6.png' },
+            { id: '7', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/7.png' },
+            { id: 'f', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/f.png' }
+        ];
+
+        var TEACHER_AVATARS = [
+            { id: 'tm1', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher1.png' },
+            { id: 'tm2', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher2.png' },
+            { id: 'tm3', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher3.png' },
+            { id: 'tm4', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher4.png' },
+            { id: 'tm5', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher5.png' },
+            { id: 'tm6', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher6.png' },
+            { id: 'tm7', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher7.png' }
+        ];
+
+        var TEACHER_FEMALE_AVATARS = [
+            { id: 'tf1', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f1.png' },
+            { id: 'tf2', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f2.png' },
+            { id: 'tf3', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f3.png' },
+            { id: 'tf4', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f4.png' },
+            { id: 'tf5', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f5.png' },
+            { id: 'tf6', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f6.png' },
+            { id: 'tf7', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher-f7.png' }
+        ];
+
+        var imageUrl = null;
+
+        if (role === 'teacher') {
+            var allTeacherAvatars = TEACHER_AVATARS.concat(TEACHER_FEMALE_AVATARS);
+            var found = allTeacherAvatars.find(function(a) { return a.id === avatarId; });
+            if (found) imageUrl = found.url;
+            if (!imageUrl) {
+                imageUrl = 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/teachers-avatars/teacher1.png';
+            }
+        } else {
+            var foundStudent = AVATAR_LIST.find(function(a) { return a.id === avatarId; });
+            if (foundStudent) imageUrl = foundStudent.url;
+            if (!imageUrl) {
+                imageUrl = 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/1.png';
+            }
+        }
+
+        // تحديث القائمة الجانبية
+        var sidebarImg = document.getElementById('sidebarAvatarImg');
+        var sidebarPlaceholder = document.getElementById('sidebarAvatarPlaceholder');
+        var sidebarName = document.getElementById('sidebarUserName');
+        var sidebarRole = document.getElementById('sidebarUserRole');
+        var sidebarGrade = document.getElementById('sidebarUserGrade');
+
+        if (imageUrl && sidebarImg) {
+            sidebarImg.src = imageUrl;
+            sidebarImg.style.display = 'block';
+            if (sidebarPlaceholder) sidebarPlaceholder.style.display = 'none';
+        } else if (sidebarImg && sidebarPlaceholder) {
+            sidebarImg.style.display = 'none';
+            sidebarPlaceholder.style.display = 'flex';
+            sidebarPlaceholder.textContent = firstName.charAt(0);
+        }
+
+        if (sidebarName) sidebarName.textContent = fullName;
+        
+        if (role === 'teacher') {
+            sidebarRole.textContent = '👨‍🏫 معلم';
+            sidebarGrade.innerHTML = '<i class="fa-solid fa-chalkboard"></i> معلم للصف ' + grade;
+        } else {
+            sidebarRole.textContent = '👨‍🎓 طالب';
+            sidebarGrade.innerHTML = '<i class="fa-solid fa-star"></i> الصف ' + grade;
+        }
+
+        // تحديث رأس الصفحة
+        var headerImg = document.getElementById('headerAvatarImg');
+        var headerPlaceholder = document.getElementById('headerAvatarPlaceholder');
+        var headerName = document.getElementById('headerUserName');
+        var headerGrade = document.getElementById('headerUserGrade');
+
+        if (imageUrl && headerImg) {
+            headerImg.src = imageUrl;
+            headerImg.style.display = 'block';
+            if (headerPlaceholder) headerPlaceholder.style.display = 'none';
+        } else if (headerImg && headerPlaceholder) {
+            headerImg.style.display = 'none';
+            headerPlaceholder.style.display = 'flex';
+            headerPlaceholder.textContent = firstName.charAt(0);
+        }
+
+        if (headerName) headerName.textContent = fullName;
+        
+        if (role === 'teacher') {
+            headerGrade.textContent = 'معلم للصف ' + grade;
+        } else {
+            headerGrade.textContent = 'الصف ' + grade;
+        }
+
+        // تحديث شارة الدور
+        var roleBadge = document.getElementById('userRoleBadge');
+        if (roleBadge) {
+            if (role === 'teacher') {
+                roleBadge.textContent = '👨‍🏫 معلم';
+                roleBadge.className = 'user-role-badge role-teacher';
+            } else {
+                roleBadge.textContent = '👨‍🎓 طالب';
+                roleBadge.className = 'user-role-badge role-student';
+            }
+        }
+
+        // تحديث نافذة البروفايل
+        var profilePlaceholder = document.getElementById('profileAvatarPlaceholder');
+        var profileImg = document.getElementById('profileAvatarImg');
+        if (imageUrl && profileImg) {
+            profileImg.src = imageUrl;
+            profileImg.style.display = 'block';
+            if (profilePlaceholder) profilePlaceholder.style.display = 'none';
+        } else if (profileImg && profilePlaceholder) {
+            profileImg.style.display = 'none';
+            profilePlaceholder.style.display = 'flex';
+            profilePlaceholder.textContent = firstName.charAt(0);
+        }
+        document.getElementById('profileFullName').value = fullName;
+        document.getElementById('profileEmail').value = userProfile?.email || '';
+        document.getElementById('profilePhone').value = userProfile?.phone || '';
+        document.getElementById('profileGrade').value = grade;
+    }
+
+    // ================================================================
+    // تحديث واجهة المستخدم حسب الدور
+    // ================================================================
+
+    function updateUIByRole() {
+        if (!userProfile) return;
+        
+        var isTeacher = userProfile.role === 'teacher';
+        
+        var teacherPanel = document.getElementById('teacherPanel');
+        if (teacherPanel) {
+            teacherPanel.classList.toggle('show', isTeacher);
+        }
+        
+        var shareOptions = document.getElementById('shareOptions');
+        if (shareOptions) {
+            shareOptions.style.display = isTeacher ? 'flex' : 'none';
+        }
+        
+        var directHint = document.getElementById('teacherDirectHint');
+        if (directHint) {
+            directHint.style.display = isTeacher ? 'block' : 'none';
+        }
+        
+        if (isTeacher) {
+            updateNotifTags();
+        }
+        
+        if (teacherDirect.semester) {
+            applyTeacherDirect();
+        }
+        
+        console.log(isTeacher ? '👨‍🏫 تم تفعيل واجهة المعلم' : '👨‍🎓 تم تفعيل واجهة الطالب');
+    }
+
+    function updateNotifTags() {
+        var select = document.getElementById('notifTag');
+        if (select) {
+            select.innerHTML = '';
+            studentTags.forEach(function(tag) {
+                var option = document.createElement('option');
+                option.value = tag;
+                option.textContent = tag;
+                select.appendChild(option);
+            });
+        }
+    }
+
+    function applyTeacherDirect() {
+        if (teacherDirect.semester) {
+            currentSemester = teacherDirect.semester;
+            document.querySelectorAll('.semester-tabs button').forEach(function(btn) {
+                btn.classList.toggle('active', parseInt(btn.dataset.semester) === teacherDirect.semester);
+            });
+            var container = document.getElementById('appContainer');
+            container.classList.remove('bg-semester-1', 'bg-semester-2');
+            container.classList.add(teacherDirect.semester === 1 ? 'bg-semester-1' : 'bg-semester-2');
+            
+            var unitNames = ['', 'المجموعات', 'القيمة العددية والمعادلات', 'الزوايا', 'الاحتمالات', 'المراجعات التفاعلية'];
+            var msg = '📍 تم توجيهك إلى الفصل ' + (teacherDirect.semester === 1 ? 'الأول' : 'الثاني');
+            msg += ' - ' + (unitNames[teacherDirect.unit] || 'الوحدة ' + teacherDirect.unit);
+            if (teacherDirect.lesson) {
+                msg += ' - الدرس ' + teacherDirect.lesson;
+            }
+            var directMsgEl = document.getElementById('directMessage');
+            if (directMsgEl) directMsgEl.textContent = msg;
+        }
+    }
+
+    function updateUIForUser() {
+        var isLoggedIn = currentUser !== null;
+
+        document.getElementById('guestHeader').style.display = isLoggedIn ? 'none' : 'flex';
+        document.getElementById('headerUser').style.display = isLoggedIn ? 'flex' : 'none';
+        document.getElementById('sidebarProfile').style.display = isLoggedIn ? 'flex' : 'none';
+
+        // زر الدردشة العائم
+        if (isLoggedIn) {
+            showFloatingChatButton();
+            setTimeout(function() { updateFloatingChatBadge(); }, 1000);
+        } else {
+            var btn = document.getElementById('floatingChatBtn');
+            if (btn) btn.style.display = 'none';
+        }
+
+        var welcomeMsg = document.getElementById('welcomeMessage');
+        if (welcomeMsg) {
+            if (isLoggedIn && userProfile?.full_name) {
+                var firstName = getFirstName(userProfile.full_name);
+                var roleEmoji = userProfile?.role === 'teacher' ? '👨‍🏫' : '👨‍🎓';
+                welcomeMsg.textContent = 'مرحباً بك مجدداً، ' + firstName + '! ' + roleEmoji;
+            } else if (isLoggedIn && currentUser?.email) {
+                welcomeMsg.textContent = 'مرحباً بك مجدداً! 👋';
+            } else {
+                welcomeMsg.textContent = 'مرحباً بك في MathPlus! 👋';
+            }
+        }
+
+        if (isLoggedIn) {
+            updateAllAvatars();
+            updateUIByRole();
+            updateAchievements();
+            updateNotificationBadge();
+            updateContinueCard();
+            setTimeout(function() { checkUnreadNotifications(); }, 1500);
+        }
+    }
+
+    // ================================================================
+    // تسجيل الخروج
+    // ================================================================
+
+    window.logoutStudent = function() {
+        if (!confirm('🔒 هل أنت متأكد من تسجيل الخروج؟')) return;
+
+        window.showAlert('🔒 جاري تسجيل الخروج...', 'info');
+        
+        setTimeout(function() {
+            supabaseClient.auth.signOut().then(function() {
+                currentUser = null;
+                userProfile = null;
+                updateUIForUser();
+                loadData();
+                window.showAlert('🔒 تم تسجيل الخروج بنجاح', 'success');
+            }).catch(function(err) {
+                window.showAlert('❌ ' + err.message);
+            });
+        }, 500);
+    };
+
+    // ================================================================
+    // 📚 دوال الفصول والوحدات (باستخدام LESSONS_DATA)
+    // ================================================================
+
+    window.switchSemester = function(semester) {
+        currentSemester = semester;
+        document.querySelectorAll('.semester-tabs button').forEach(function(btn) {
+            btn.classList.toggle('active', parseInt(btn.dataset.semester) === semester);
+        });
+        
+        var container = document.getElementById('appContainer');
+        container.classList.remove('bg-semester-1', 'bg-semester-2');
+        container.classList.add(semester === 1 ? 'bg-semester-1' : 'bg-semester-2');
+        
+        document.getElementById('lessonsPage').classList.remove('active');
+        document.getElementById('unitsGrid').style.display = 'grid';
+        document.getElementById('dynamicHint').style.display = 'flex';
+        loadData();
+        updateSemesterCards();
+    };
+
+    window.switchToSemester = function(semester) {
+        window.switchSemester(semester);
+        document.querySelectorAll('.semester-tabs button').forEach(function(btn) {
+            btn.classList.toggle('active', parseInt(btn.dataset.semester) === semester);
+        });
+    };
+
+    window.loadData = function() {
+        console.log('📚 جاري تحميل الوحدات للفصل:', currentSemester);
+
+        // استخدام LESSONS_DATA من الملف الخارجي
+        var allUnits = window.LESSONS_DATA || {};
+        var unitKeys = Object.keys(allUnits);
+        
+        // تصفية الوحدات حسب الفصل
+        var semester1Units = [];
+        var semester2Units = [];
+        
+        // تحديد الوحدات حسب المعرفات
+        unitKeys.forEach(function(key) {
+            var unit = allUnits[key];
+            if (unit.id <= 5) {
+                semester1Units.push({
+                    id: unit.id,
+                    title: key,
+                    description: getUnitDescription(key),
+                    emoji: getUnitEmoji(key),
+                    lessons: unit.lessons ? unit.lessons.length : 0,
+                    isReview: unit.isReview || false
+                });
+            } else {
+                semester2Units.push({
+                    id: unit.id,
+                    title: key,
+                    description: getUnitDescription(key),
+                    emoji: getUnitEmoji(key),
+                    lessons: unit.lessons ? unit.lessons.length : 0,
+                    isReview: unit.isReview || false
+                });
+            }
+        });
+
+        var unitsData = currentSemester === 1 ? semester1Units : semester2Units;
+        
+        if (unitsData.length === 0) {
+            // بيانات احتياطية إذا لم يتم تحميل LESSONS_DATA
+            unitsData = currentSemester === 1 ? [
+                { id: 1, title: 'الأعداد الصحيحة', description: 'تمثيل الأعداد الصحيحة ومقارنتها', emoji: '🔢', lessons: 7 },
+                { id: 2, title: 'الهندسة والقياس', description: 'المستوى الديكارتي والانعكاس', emoji: '📐', lessons: 6 },
+                { id: 3, title: 'التناسب', description: 'التناسب الطردي والعكسي', emoji: '⚖️', lessons: 4 },
+                { id: 4, title: 'الإحصاء', description: 'الوسط الحسابي والوسيط والمنوال', emoji: '📊', lessons: 3 },
+                { id: 5, title: '🔄 المراجعات التفاعلية', description: 'نماذج تفاعلية للمراجعة', emoji: '📝', lessons: 5, isReview: true }
+            ] : [
+                { id: 6, title: 'المجموعات', description: 'المجموعات والعمليات عليها', emoji: '📚', lessons: 9 },
+                { id: 7, title: 'القيمة العددية والمعادلات', description: 'القيمة العددية والمعادلات الخطية', emoji: '🧮', lessons: 4 },
+                { id: 8, title: 'الزوايا', description: 'الزوايا وأنواعها', emoji: '📏', lessons: 7 },
+                { id: 9, title: 'الاحتمالات', description: 'الاحتمالات وقوانينها', emoji: '🎲', lessons: 4 },
+                { id: 10, title: '🔄 المراجعات التفاعلية', description: 'نماذج تفاعلية للمراجعة', emoji: '📝', lessons: 5, isReview: true }
+            ];
+        }
+
+        renderUnits(unitsData);
+
+        var totalLessons = 0;
+        for (var i = 0; i < unitsData.length; i++) {
+            totalLessons += unitsData[i].lessons;
+        }
+        updateProgress(totalLessons, 0);
+        updateSemesterStats(unitsData.length);
+        updateSemesterCards();
+    };
+
+    function getUnitDescription(key) {
+        var descriptions = {
+            'الأعداد الصحيحة': 'تمثيل الأعداد الصحيحة، مقارنتها، القيمة المطلقة، والعمليات عليها.',
+            'الهندسة والقياس': 'المستوى الديكارتي، الانعكاس والانسحاب، حجم متوازي المستطيلات والمكعب، والهرم الرباعي.',
+            'التناسب': 'التناسب، التناسب الطردي والعكسي، ومقياس الرسم.',
+            'الإحصاء': 'الوسط الحسابي، الوسيط، والمنوال.',
+            '🔄 المراجعات التفاعلية': 'نماذج تفاعلية لمراجعة الدروس السابقة.',
+            'المجموعات': 'كتابة عناصر المجموعة، الانتماء، الاحتواء، المجموعة المتممة، التقاطع، والطرح.',
+            'القيمة العددية والمعادلات': 'القيمة العددية للمقدار الجبري، قسمة الحدود والمقادير الجبرية، والمعادلات الخطية.',
+            'الزوايا': 'الزوايا المتكاملة، المتقابلة بالرأس، المتناظرة، والمتحالفة، ومجموع قياسات زوايا المضلع.',
+            'الاحتمالات': 'الحوادث وأنواعها، تمثيل الفضاء العيني، الاحتمال، وقوانين الاحتمالات.'
+        };
+        return descriptions[key] || '';
+    }
+
+    function getUnitEmoji(key) {
+        var emojis = {
+            'الأعداد الصحيحة': '🔢',
+            'الهندسة والقياس': '📐',
+            'التناسب': '⚖️',
+            'الإحصاء': '📊',
+            '🔄 المراجعات التفاعلية': '📝',
+            'المجموعات': '📚',
+            'القيمة العددية والمعادلات': '🧮',
+            'الزوايا': '📏',
+            'الاحتمالات': '🎲'
+        };
+        return emojis[key] || '📚';
+    }
+
+    var GRADIENTS = [
+        ['#fbbf24', '#f59e0b'],
+        ['#a78bfa', '#7c3aed'],
+        ['#60a5fa', '#2563eb'],
+        ['#34d399', '#059669'],
+        ['#38bdf8', '#0284c7'],
+        ['#f472b6', '#db2777'],
+        ['#fb923c', '#ea580c'],
+        ['#2dd4bf', '#0d9488'],
+        ['#c084fc', '#9333ea'],
+        ['#fb7185', '#e11d48']
+    ];
+    var REVIEW_GRADIENT = ['#fdba74', '#f97316'];
+
+    function renderUnits(units) {
+        var grid = document.getElementById('unitsGrid');
+        grid.innerHTML = '';
+
+        for (var i = 0; i < units.length; i++) {
+            var unit = units[i];
+            var g = unit.isReview ? REVIEW_GRADIENT : GRADIENTS[i % GRADIENTS.length];
+            var reviewClass = unit.isReview ? ' review-unit' : '';
+            var bgClass = unit.isReview ? '' : ['unit-bg-1', 'unit-bg-2', 'unit-bg-3', 'unit-bg-4', 'unit-bg-5'][i % 5];
+            
+            var card = document.createElement('div');
+            card.className = 'card unit-card p-5' + reviewClass + ' ' + bgClass;
+            card.style.borderTopColor = g[1];
+            card.addEventListener('click', function(u) {
+                return function() { openUnit(u); };
+            }(unit));
+
+            var label = unit.isReview ? 'نماذج' : 'دروس';
+            var badgeClassAttr = unit.isReview ? 'review-badge' : '';
+            var badgeStyle = unit.isReview ? '' : ('background:' + g[0] + '22; color:' + g[1] + ';');
+            card.innerHTML =
+                '<div class="icon-bubble mb-4" style="background:linear-gradient(135deg,' + g[0] + ',' + g[1] + ');"><span>' + (unit.emoji || '📚') + '</span></div>' +
+                '<div class="font-bold mb-1">' + unit.title + '</div>' +
+                '<div class="text-[12px] text-[#9094b8] mb-4 line-clamp-2">' + (unit.description || '') + '</div>' +
+                '<div class="flex items-center justify-between text-[12px] font-semibold mb-1.5">' +
+                    '<span class="' + badgeClassAttr + ' px-2 py-1 rounded-lg font-bold" style="' + badgeStyle + '">' + unit.lessons + ' ' + label + '</span>' +
+                    '<span class="text-[#9094b8]">0%</span>' +
+                '</div>' +
+                '<div class="progress-track"><div class="progress-fill" style="width:0%; background:' + g[1] + ';"></div></div>';
+            grid.appendChild(card);
+        }
+    }
+
+    function getLessonEmoji(title) {
+        var rules = [
+            [/جمع|زائد/, '➕'],
+            [/طرح|ناقص/, '➖'],
+            [/ضرب/, '✖️'],
+            [/قسم/, '➗'],
+            [/معادل/, '🧮'],
+            [/زاوي/, '📐'],
+            [/مضلع|متوازي|مستطيل|مكعب|هرم|شكل/, '🔷'],
+            [/مجموع/, '📚'],
+            [/احتمال|حادث/, '🎲'],
+            [/قياس|طول|مقياس/, '📏'],
+            [/إحصاء|وسط|وسيط|منوال/, '📊'],
+            [/عدد|صحيح|كسر|قيمة/, '🔢'],
+            [/تناسب/, '⚖️'],
+            [/انعكاس|انسحاب|ديكارت/, '🧭'],
+            [/مراجع|تفاعلي|نموذج/, '📝']
+        ];
+        for (var i = 0; i < rules.length; i++) {
+            if (rules[i][0].test(title)) return rules[i][1];
+        }
+        var fallback = ['🧩', '🔍', '📈', '✨', '🎯', '🌟'];
+        return fallback[title.length % fallback.length];
+    }
+
+    // ================================================================
+    // 🚀 فتح الوحدة
+    // ================================================================
+
+    function openUnit(unit) {
+        document.getElementById('lessonsUnitTitle').textContent = unit.title;
+        document.getElementById('lessonsUnitDesc').textContent = unit.description || '';
+
+        currentUnitId = unit.id;
+        currentUnitTitle = unit.title;
+
+        var list = document.getElementById('lessonsList');
+        list.innerHTML = '';
+
+        var unitData = window.LESSONS_DATA ? window.LESSONS_DATA[unit.title] : null;
+        var lessonTitles = [];
+        var lessonFiles = [];
+        var isReview = unit.isReview || false;
+
+        if (unitData && unitData.lessons) {
+            for (var i = 0; i < unitData.lessons.length; i++) {
+                lessonTitles.push(unitData.lessons[i].title);
+                lessonFiles.push('lesson' + (i + 1) + '.html');
+            }
+            isReview = unitData.isReview || false;
+        } else {
+            for (var i = 1; i <= unit.lessons; i++) {
+                lessonTitles.push('الدرس ' + i);
+                lessonFiles.push('lesson' + i + '.html');
+            }
+            isReview = unit.isReview || false;
+        }
+
+        for (var i = 0; i < unit.lessons; i++) {
+            var item = document.createElement('div');
+            var title = lessonTitles[i] || 'الدرس ' + (i + 1);
+            var file = lessonFiles[i] || 'lesson' + (i + 1) + '.html';
+            var num = String(i + 1).padStart(2, '0');
+            var statusClass = isReview ? 'review' : 'active';
+            var statusText = isReview ? '🔄 تفاعلي' : '✅ متاح';
+            var reviewRowClass = isReview ? ' review-row' : '';
+            var g = isReview ? REVIEW_GRADIENT : GRADIENTS[i % GRADIENTS.length];
+            var emoji = getLessonEmoji(title);
+            
+            var lessonKey = unit.id + '-' + i;
+            var isViewed = viewedLessons[lessonKey] || false;
+            var bgClass = isViewed ? 'lesson-bg-viewed' : 'lesson-bg-new';
+            var statusBadge = isViewed ? 
+                '<span class="lesson-status-badge viewed"><i class="fa-regular fa-circle-check"></i> تمت مشاهدته</span>' : 
+                '<span class="lesson-status-badge new"><i class="fa-regular fa-star"></i> جديد</span>';
+
+            item.className = 'card lesson-row p-5' + reviewRowClass + ' ' + bgClass;
+            item.style.borderTopColor = g[1];
+            item.style.position = 'relative';
+
+            item.addEventListener('click', function(idx, filePath, unitTitle, lessonKey) {
+                return function() {
+                    viewedLessons[lessonKey] = true;
+                    window.checkLoginAndOpenLesson(idx, unitTitle, filePath);
+                };
+            }(i + 1, file, unit.title, lessonKey));
+
+            item.innerHTML = `
+                ${statusBadge}
+                <div class="icon-bubble mb-4" style="background:linear-gradient(135deg,${g[0]},${g[1]});"><span>${emoji}</span></div>
+                <div class="font-bold text-sm mb-3" style="overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">${num}. ${title}</div>
+                <div class="flex items-center justify-between">
+                    <span class="status-badge ${statusClass}">${statusText}</span>
+                    <i class="fa-solid fa-arrow-left text-[#9094b8] text-xs"></i>
+                </div>
+            `;
+            list.appendChild(item);
+        }
+
+        document.getElementById('unitsGrid').style.display = 'none';
+        document.getElementById('lessonsPage').classList.add('active');
+        document.getElementById('dynamicHint').style.display = 'none';
+    }
+
+    window.closeLessons = function() {
+        document.getElementById('unitsGrid').style.display = 'grid';
+        document.getElementById('lessonsPage').classList.remove('active');
+        document.getElementById('dynamicHint').style.display = 'flex';
+    };
+
+    // ================================================================
+    // 🔗 فتح الدرس داخل النافذة
+    // ================================================================
+
+    window.checkLoginAndOpenLesson = function(lessonIndex, unitTitle, fileName) {
+        if (!currentUser) {
+            window.showLoginMessage();
+            return;
+        }
+
+        var semester = currentSemester;
+        var unitId = currentUnitId;
+
+        if (!fileName) {
+            var unitData = window.LESSONS_DATA ? window.LESSONS_DATA[unitTitle] : null;
+            if (unitData && unitData.lessons && unitData.lessons[lessonIndex - 1]) {
+                fileName = unitData.lessons[lessonIndex - 1].file || 'lesson' + lessonIndex + '.html';
+            } else {
+                fileName = 'lesson' + lessonIndex + '.html';
+            }
+        }
+
+        var lessonPath = `semester${semester}/unit${unitId}/lessons/${fileName}`;
+
+        console.log('📖 فتح الدرس:', lessonPath);
+        console.log('📚 العنوان:', unitTitle, '- الدرس', lessonIndex);
+
+        var viewer = document.getElementById('lessonViewer');
+        var viewerTitle = document.getElementById('lessonViewerTitle');
+        var viewerBody = document.getElementById('lessonViewerBody');
+
+        var unitData2 = window.LESSONS_DATA ? window.LESSONS_DATA[unitTitle] : null;
+        var lessonTitle = 'الدرس ' + lessonIndex;
+        if (unitData2 && unitData2.lessons && unitData2.lessons[lessonIndex - 1]) {
+            lessonTitle = unitData2.lessons[lessonIndex - 1].title;
+        }
+        viewerTitle.textContent = lessonTitle + ' | ' + unitTitle;
+
+        viewerBody.innerHTML = `
+            <iframe src="${lessonPath}" frameborder="0" allowfullscreen></iframe>
+        `;
+
+        viewer.style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+
+        window._currentLessonPath = lessonPath;
+        window._currentLessonKey = currentUnitId + '-' + (lessonIndex - 1);
+        
+        viewedLessons[window._currentLessonKey] = true;
+        updateAchievements();
+        
+        var unitData3 = window.LESSONS_DATA ? window.LESSONS_DATA[unitTitle] : null;
+        if (unitData3 && unitData3.lessons) {
+            var unit = { id: currentUnitId, title: unitTitle, lessons: unitData3.lessons.length, isReview: unitData3.isReview || false };
+            openUnit(unit);
+        }
+    };
+
+    window.closeLessonViewer = function() {
+        var viewer = document.getElementById('lessonViewer');
+        var viewerBody = document.getElementById('lessonViewerBody');
+        
+        viewer.style.display = 'none';
+        document.body.style.overflow = 'auto';
+        
+        viewerBody.innerHTML = `
+            <div class="spinner-ring"></div>
+            <span style="color:var(--ink-soft);">جاري تحميل الدرس...</span>
+        `;
+        
+        console.log('🔙 تم العودة إلى المنصة');
+    };
+
+    // ================================================================
+    // 📤 مشاركة الدرس
+    // ================================================================
+
+    window.shareLesson = function(platform) {
+        var url = window.location.href;
+        var title = document.getElementById('lessonViewerTitle').textContent;
+        var text = '📚 درس: ' + title + ' - منصة MathPlus للرياضيات';
+        
+        var shareUrls = {
+            whatsapp: 'https://api.whatsapp.com/send?text=' + encodeURIComponent(text + '\n' + url),
+            facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(url),
+            twitter: 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(url),
+            copy: function() {
+                navigator.clipboard.writeText(text + '\n' + url).then(function() {
+                    window.showAlert('📋 تم نسخ الرابط!', 'success');
+                }).catch(function() {
+                    var textarea = document.createElement('textarea');
+                    textarea.value = text + '\n' + url;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    window.showAlert('📋 تم نسخ الرابط!', 'success');
+                });
+            }
+        };
+        
+        if (platform === 'copy') {
+            shareUrls.copy();
+        } else if (shareUrls[platform]) {
+            window.open(shareUrls[platform], '_blank', 'width=600,height=500');
+        }
+    };
+
+    // ================================================================
+    // 🔔 نظام الإشعارات المتقدم
+    // ================================================================
+
+    function checkUnreadNotifications() {
+        var userId = userProfile?.id;
+        if (!userId) return;
+        
+        var unread = notifications.filter(function(n) { return !n.read; });
+        if (unread.length === 0) return;
+        
+        showNotificationPopup(unread);
+    }
+
+    function showNotificationPopup(notificationsList) {
+        var count = notificationsList.length;
+        var first = notificationsList[0];
+        var more = count > 1 ? 'و ' + (count - 1) + ' إشعارات أخرى' : '';
+        
+        var popup = document.createElement('div');
+        popup.id = 'notificationPopup';
+        popup.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 16px;
+            padding: 16px 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            z-index: 9999;
+            max-width: 360px;
+            width: 90%;
+            border-right: 4px solid #3B82F6;
+            direction: rtl;
+            animation: slideDown 0.5s ease;
+        `;
+        
+        popup.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:start;">
+                <div style="flex:1;">
+                    <div style="font-weight:800; font-size:15px; color:#1D4ED8;">🔔 لديك ${count} إشعار${count > 1 ? 'ات' : ''} غير مقروء${count > 1 ? 'ة' : ''}!</div>
+                    <div style="font-size:12px; color:#475569; margin-top:4px;">
+                        <strong>${first.title}</strong>
+                        <div style="font-size:11px; color:#64748B;">👤 من: ${first.sender || 'المعلم'}</div>
+                        ${more ? '<div style="font-size:11px; color:#64748B; margin-top:2px;">📌 ' + more + '</div>' : ''}
+                    </div>
+                </div>
+                <button onclick="document.getElementById('notificationPopup').remove()" style="background:transparent; border:none; font-size:18px; cursor:pointer; color:#94A3B8;">✕</button>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+                <button onclick="window.openNotificationsPage(); document.getElementById('notificationPopup').remove();" style="flex:1; padding:6px 12px; background:#3B82F6; color:white; border:none; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer; font-family:'Cairo',sans-serif;">📋 عرض الكل</button>
+                <button onclick="document.getElementById('notificationPopup').remove()" style="flex:1; padding:6px 12px; background:#F1F5F9; color:#475569; border:none; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer; font-family:'Cairo',sans-serif;">🔕 تجاهل</button>
+            </div>
+        `;
+        
+        document.body.appendChild(popup);
+        
+        setTimeout(function() { var el = document.getElementById('notificationPopup'); if (el) el.remove(); }, 10000);
+    }
+
+    // ================================================================
+    // 💬 زر الدردشة العائم
+    // ================================================================
+
+    function showFloatingChatButton() {
+        var btn = document.getElementById('floatingChatBtn');
+        if (btn) btn.style.display = 'block';
+    }
+
+    async function updateFloatingChatBadge() {
+        var userId = userProfile?.id;
+        if (!userId) return;
+
+        var count = 0;
+        try {
+            const { count: unreadCount, error } = await supabaseClient
+                .from('messages')
+                .select('id', { count: 'exact', head: true })
+                .eq('receiver_id', userId)
+                .eq('is_read', false);
+            if (error) throw error;
+            count = unreadCount || 0;
+        } catch (error) {
+            console.error('خطأ في جلب عدد الرسائل غير المقروءة:', error);
+        }
+
+        var navBadge = document.getElementById('chatBadge');
+        if (navBadge) navBadge.textContent = count;
+
+        var badge = document.getElementById('floatingChatBadge');
+        if (badge) {
+            if (count > 0) {
+                badge.textContent = count;
+                badge.style.display = 'flex';
+                document.getElementById('floatingChatBtn').classList.add('has-new');
+                if (!document.querySelector('#floatingChatBtn .ripple')) {
+                    var ripple = document.createElement('div');
+                    ripple.className = 'ripple';
+                    document.getElementById('floatingChatBtn').appendChild(ripple);
+                }
+            } else {
+                badge.style.display = 'none';
+                document.getElementById('floatingChatBtn').classList.remove('has-new');
+                var rippleEl = document.querySelector('#floatingChatBtn .ripple');
+                if (rippleEl) rippleEl.remove();
+            }
+        }
+    }
+
+    // ================================================================
+    // 💬 الدردشة والرسائل (مع ربط Supabase)
+    // ================================================================
+
+    window.openChatList = async function() {
+        if (!currentUser) {
+            window.showLoginMessage();
+            return;
+        }
+
+        document.getElementById('chatModal').classList.add('active');
+        document.getElementById('chatMainHeader').style.display = 'none';
+        document.getElementById('chatInputRow').style.display = 'none';
+        document.getElementById('chatEmptyState').style.display = 'flex';
+        document.getElementById('chatMessagesArea').innerHTML = '';
+        chatCurrentPartnerId = null;
+
+        await loadChatConversations();
+        subscribeChatRealtime();
+    };
+
+    window.closeChatModal = function() {
+        document.getElementById('chatModal').classList.remove('active');
+        if (chatRealtimeChannel) {
+            supabaseClient.removeChannel(chatRealtimeChannel);
+            chatRealtimeChannel = null;
+        }
+    };
+
+    async function loadChatConversations() {
+        var listEl = document.getElementById('chatConvList');
+        listEl.innerHTML = '<div class="chat-conv-empty">جاري التحميل...</div>';
+
+        try {
+            const { data, error } = await supabaseClient
+                .from('messages')
+                .select(`
+                    id,
+                    message,
+                    created_at,
+                    is_read,
+                    sender_id,
+                    receiver_id,
+                    sender:profiles!sender_id(full_name),
+                    receiver:profiles!receiver_id(full_name)
+                `)
+                .or(`sender_id.eq.${userProfile.id},receiver_id.eq.${userProfile.id}`)
+                .order('created_at', { ascending: false })
+                .limit(100);
+
+            if (error) throw error;
+
+            if (!data || data.length === 0) {
+                listEl.innerHTML = '<div class="chat-conv-empty">💬 لا توجد محادثات سابقة<br>اضغط "محادثة جديدة" للبدء</div>';
+                return;
+            }
+
+            var convMap = {};
+            data.forEach(function(msg) {
+                var isMine = msg.sender_id === userProfile.id;
+                var otherId = isMine ? msg.receiver_id : msg.sender_id;
+                var otherUser = isMine ? msg.receiver : msg.sender;
+                var otherName = otherUser?.full_name || 'مستخدم';
+                if (!convMap[otherId]) {
+                    convMap[otherId] = { id: otherId, name: otherName, lastMessage: msg.message, lastTime: msg.created_at, unread: 0 };
+                }
+                if (!isMine && !msg.is_read) {
+                    convMap[otherId].unread++;
+                }
+            });
+
+            var convList = Object.keys(convMap).map(function(k) { return convMap[k]; })
+                .sort(function(a, b) { return new Date(b.lastTime) - new Date(a.lastTime); });
+
+            listEl.innerHTML = '';
+            convList.forEach(function(conv) {
+                var item = document.createElement('div');
+                item.className = 'chat-conv-item';
+                item.dataset.userId = conv.id;
+                item.innerHTML =
+                    '<div class="chat-conv-avatar">' + (conv.name || '؟').charAt(0) + '</div>' +
+                    '<div class="chat-conv-info">' +
+                        '<div class="chat-conv-name">' + conv.name + '</div>' +
+                        '<div class="chat-conv-preview">' + (conv.lastMessage || '').substring(0, 28) + '</div>' +
+                    '</div>' +
+                    (conv.unread > 0 ? '<div class="chat-conv-unread">' + conv.unread + '</div>' : '');
+                item.addEventListener('click', function() {
+                    window.openChatThread(conv.id, conv.name);
+                });
+                listEl.appendChild(item);
+            });
+        } catch (error) {
+            console.error('خطأ في جلب المحادثات:', error);
+            listEl.innerHTML = '<div class="chat-conv-empty">❌ حدث خطأ في جلب المحادثات</div>';
+        }
+    }
+
+    window.openChatThread = async function(otherId, otherName) {
+        chatCurrentPartnerId = otherId;
+        chatCurrentPartnerName = otherName;
+
+        document.querySelectorAll('.chat-conv-item').forEach(function(el) {
+            el.classList.toggle('active', el.dataset.userId === String(otherId));
+        });
+
+        var header = document.getElementById('chatMainHeader');
+        header.textContent = '👤 ' + otherName;
+        header.style.display = 'flex';
+        document.getElementById('chatEmptyState').style.display = 'none';
+        document.getElementById('chatInputRow').style.display = 'flex';
+
+        var area = document.getElementById('chatMessagesArea');
+        area.innerHTML = '<div class="chat-conv-empty">جاري التحميل...</div>';
+
+        try {
+            const { data, error } = await supabaseClient
+                .from('messages')
+                .select('id, message, created_at, is_read, sender_id, receiver_id')
+                .or(`and(sender_id.eq.${userProfile.id},receiver_id.eq.${otherId}),and(sender_id.eq.${otherId},receiver_id.eq.${userProfile.id})`)
+                .order('created_at', { ascending: true });
+
+            if (error) throw error;
+
+            renderChatMessages(data || []);
+
+            var unreadIds = (data || []).filter(function(m) { return m.receiver_id === userProfile.id && !m.is_read; }).map(function(m) { return m.id; });
+            if (unreadIds.length > 0) {
+                await supabaseClient.from('messages').update({ is_read: true }).in('id', unreadIds);
+                updateFloatingChatBadge();
+            }
+        } catch (error) {
+            console.error('خطأ في جلب الرسائل:', error);
+            area.innerHTML = '<div class="chat-conv-empty">❌ حدث خطأ في جلب الرسائل</div>';
+        }
+    };
+
+    function renderChatMessages(messages) {
+        var area = document.getElementById('chatMessagesArea');
+        area.innerHTML = '';
+        if (messages.length === 0) {
+            area.innerHTML = '<div class="chat-conv-empty">لا توجد رسائل بعد، ابدأ المحادثة الآن 👋</div>';
+            return;
+        }
+        messages.forEach(function(msg) { appendChatBubble(msg); });
+        area.scrollTop = area.scrollHeight;
+    }
+
+    function appendChatBubble(msg) {
+        var area = document.getElementById('chatMessagesArea');
+        var emptyEl = area.querySelector('.chat-conv-empty');
+        if (emptyEl) area.innerHTML = '';
+        var isMine = msg.sender_id === userProfile.id;
+        var bubble = document.createElement('div');
+        bubble.className = 'chat-bubble ' + (isMine ? 'mine' : 'theirs');
+        var time = new Date(msg.created_at).toLocaleTimeString('ar', { hour: '2-digit', minute: '2-digit' });
+        var safeText = document.createElement('div');
+        safeText.textContent = msg.message || '';
+        bubble.innerHTML = safeText.innerHTML + '<div class="chat-bubble-time">' + time + '</div>';
+        area.appendChild(bubble);
+        area.scrollTop = area.scrollHeight;
+    }
+
+    window.sendChatMessage = async function() {
+        var input = document.getElementById('chatInputBox');
+        var text = input.value.trim();
+        if (!text || !chatCurrentPartnerId) return;
+
+        input.value = '';
+
+        try {
+            const { data, error } = await supabaseClient
+                .from('messages')
+                .insert({
+                    sender_id: userProfile.id,
+                    receiver_id: chatCurrentPartnerId,
+                    message: text,
+                    is_read: false
+                })
+                .select()
+                .single();
+
+            if (error) throw error;
+
+            appendChatBubble(data);
+        } catch (error) {
+            console.error('خطأ في إرسال الرسالة:', error);
+            window.showAlert('❌ حدث خطأ في إرسال الرسالة', 'error');
+            input.value = text;
+        }
+    };
+
+    function subscribeChatRealtime() {
+        if (chatRealtimeChannel) {
+            supabaseClient.removeChannel(chatRealtimeChannel);
+        }
+        chatRealtimeChannel = supabaseClient
+            .channel('messages-' + userProfile.id)
+            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, function(payload) {
+                var msg = payload.new;
+                var isForMe = msg.receiver_id === userProfile.id || msg.sender_id === userProfile.id;
+                if (!isForMe) return;
+
+                if (chatCurrentPartnerId && (msg.sender_id === chatCurrentPartnerId || msg.receiver_id === chatCurrentPartnerId) && msg.sender_id !== userProfile.id) {
+                    appendChatBubble(msg);
+                    supabaseClient.from('messages').update({ is_read: true }).eq('id', msg.id);
+                }
+
+                if (msg.receiver_id === userProfile.id) {
+                    updateFloatingChatBadge();
+                }
+                loadChatConversations();
+            })
+            .subscribe();
+    }
+
+    window.openNewChatPicker = function() {
+        var listEl = document.getElementById('chatPickerList');
+        var normalized = userProfile.role === 'teacher'
+            ? studentsList.map(function(s) { return { id: s.id, name: s.name }; })
+            : allTeachers.map(function(t) { return { id: t.id, name: t.full_name }; });
+
+        if (!normalized || normalized.length === 0) {
+            listEl.innerHTML = '<div class="chat-conv-empty">لا يوجد أشخاص متاحون للمحادثة</div>';
+        } else {
+            listEl.innerHTML = '';
+            normalized.forEach(function(p) {
+                var item = document.createElement('div');
+                item.className = 'chat-picker-item';
+                item.textContent = '👤 ' + p.name;
+                item.addEventListener('click', function() {
+                    window.closeNewChatPicker();
+                    window.openChatThread(p.id, p.name);
+                });
+                listEl.appendChild(item);
+            });
+        }
+        document.getElementById('newChatPickerModal').classList.add('active');
+    };
+
+    window.closeNewChatPicker = function() {
+        document.getElementById('newChatPickerModal').classList.remove('active');
+    };
+
+    window.openInbox = function() {
+        if (!currentUser) {
+            window.showLoginMessage();
+            return;
+        }
+        window.showAlert('📩 فتح صندوق الوارد', 'info');
+        console.log('📩 فتح صندوق الوارد');
+    };
+
+    window.openMessageModal = function() {
+        if (!currentUser) {
+            window.showLoginMessage();
+            return;
+        }
+        document.getElementById('messageModal').classList.add('active');
+        // تحديث قائمة المعلمين
+        updateTeacherSelect();
+    };
+
+    window.closeMessageModal = function() {
+        document.getElementById('messageModal').classList.remove('active');
+        document.getElementById('messageSubject').value = '';
+        document.getElementById('messageBody').value = '';
+        document.getElementById('messageAttachment').value = '';
+    };
+
+    window.sendMessage = async function() {
+        const teacherId = document.getElementById('messageTeacher').value;
+        const subject = document.getElementById('messageSubject').value.trim();
+        const body = document.getElementById('messageBody').value.trim();
+        
+        if (!teacherId) { window.showAlert('⚠️ يرجى اختيار المعلم', 'error'); return; }
+        if (!subject) { window.showAlert('⚠️ يرجى إدخال الموضوع', 'error'); return; }
+        if (!body) { window.showAlert('⚠️ يرجى كتابة الرسالة', 'error'); return; }
+        
+        try {
+            const { data, error } = await supabaseClient
+                .from('messages')
+                .insert({
+                    sender_id: userProfile.id,
+                    receiver_id: teacherId,
+                    subject: subject,
+                    message: body,
+                    is_read: false
+                })
+                .select();
+            
+            if (error) throw error;
+            
+            window.showAlert('✅ تم إرسال الرسالة بنجاح!', 'success');
+            window.closeMessageModal();
+        } catch (error) {
+            console.error('خطأ في إرسال الرسالة:', error);
+            window.showAlert('❌ حدث خطأ في إرسال الرسالة', 'error');
+        }
+    };
+
+    // ================================================================
+    // 🎯 توجيه المعلم للطلاب
+    // ================================================================
+
+    window.openDirectModal = function() {
+        if (!currentUser) { window.showLoginMessage(); return; }
+        if (userProfile?.role !== 'teacher') {
+            window.showAlert('⚠️ هذه الأداة متاحة للمعلمين فقط', 'error');
+            return;
+        }
+        document.getElementById('directModal').classList.add('active');
+    };
+
+    window.closeDirectModal = function() {
+        document.getElementById('directModal').classList.remove('active');
+    };
+
+    window.applyDirect = async function() {
+        if (!currentUser || userProfile?.role !== 'teacher') {
+            window.showAlert('⚠️ هذه الأداة متاحة للمعلمين فقط', 'error');
+            return;
+        }
+
+        var semester = parseInt(document.getElementById('directSemester').value);
+        var unit = parseInt(document.getElementById('directUnit').value);
+        var lessonVal = document.getElementById('directLesson').value;
+
+        try {
+            const { error } = await supabaseClient
+                .from('teacher_directives')
+                .insert({
+                    teacher_id: userProfile.id,
+                    teacher_name: userProfile.full_name,
+                    semester: semester,
+                    unit: unit,
+                    lesson: lessonVal || null
+                });
+
+            if (error) throw error;
+
+            window.showAlert('✅ تم توجيه الطلاب بنجاح!', 'success');
+            window.closeDirectModal();
+        } catch (error) {
+            console.error('خطأ في حفظ التوجيه:', error);
+            window.showAlert('❌ حدث خطأ أثناء حفظ التوجيه', 'error');
+        }
+    };
+
+    async function fetchTeacherDirective() {
+        if (!userProfile || userProfile.role !== 'student') return;
+
+        try {
+            const { data, error } = await supabaseClient
+                .from('teacher_directives')
+                .select('*')
+                .order('created_at', { ascending: false })
+                .limit(1);
+
+            if (error) throw error;
+
+            if (data && data.length > 0) {
+                var d = data[0];
+                teacherDirect = {
+                    semester: d.semester,
+                    unit: d.unit,
+                    lesson: d.lesson || '',
+                    teacherName: d.teacher_name || 'المعلم'
+                };
+            } else {
+                teacherDirect = { semester: null, unit: null, lesson: '', teacherName: '' };
+            }
+        } catch (error) {
+            console.error('خطأ في جلب توجيه المعلم:', error);
+            teacherDirect = { semester: null, unit: null, lesson: '', teacherName: '' };
+        }
+
+        updateContinueCard();
+    }
+
+    function updateContinueCard() {
+        var card = document.getElementById('continueCard');
+        var isTeacher = userProfile?.role === 'teacher';
+        
+        if (isTeacher) {
+            card.innerHTML = `
+                <h3 class="font-extrabold mb-4" style="color:#D97706;">🚀 استكمل دروسك</h3>
+                <div class="flex gap-3 items-start mb-4">
+                    <div class="icon-bubble shrink-0" style="background:linear-gradient(135deg,#60a5fa,#2563eb);"><span>📘</span></div>
+                    <div>
+                        <div class="font-bold text-sm leading-snug">تابع آخر وحدة وصلت إليها</div>
+                        <div class="text-[12px] text-[#9094b8] mt-1" id="nextLessonSemester">في الفصل ${currentSemester === 1 ? 'الأول' : 'الثاني'}</div>
+                    </div>
+                </div>
+                <button class="w-full py-2.5 rounded-xl font-bold text-sm text-white" style="background:linear-gradient(135deg,#F59E0B,#D97706);" onclick="window.loadData()">عرض الوحدات الآن</button>
+                <button class="w-full mt-2 py-2 rounded-xl font-bold text-sm text-white" style="background:linear-gradient(135deg,#8B5CF6,#7C3AED);" onclick="window.openDirectModal()"><i class="fa-solid fa-arrow-right"></i> توجيه المعلم</button>
+            `;
+        } else {
+            var hasDirective = teacherDirect.semester;
+            if (hasDirective) {
+                var semesterLabel = teacherDirect.semester === 1 ? 'الأول' : 'الثاني';
+                var unitNames = ['', 'المجموعات', 'القيمة العددية والمعادلات', 'الزوايا', 'الاحتمالات', 'المراجعات التفاعلية'];
+                var unitName = unitNames[teacherDirect.unit] || 'الوحدة ' + teacherDirect.unit;
+                var lessonText = teacherDirect.lesson ? ' - الدرس ' + teacherDirect.lesson : '';
+                
+                card.innerHTML = `
+                    <h3 class="font-extrabold mb-4" style="color:#D97706;">🚀 استكمل دروسك</h3>
+                    <div class="flex gap-3 items-start mb-4">
+                        <div class="icon-bubble shrink-0" style="background:linear-gradient(135deg,#10B981,#059669);"><span>📍</span></div>
+                        <div>
+                            <div class="font-bold text-sm leading-snug" style="color:#065F46;">تم توجيهك إلى الفصل ${semesterLabel} - ${unitName}${lessonText}</div>
+                            <div class="text-[12px] text-[#9094b8] mt-1">👨‍🏫 بواسطة: ${teacherDirect.teacherName || 'المعلم'}</div>
+                        </div>
+                    </div>
+                    <button class="w-full py-2.5 rounded-xl font-bold text-sm text-white" style="background:linear-gradient(135deg,#10B981,#059669);" onclick="window.goToDirective()"><i class="fa-solid fa-rocket"></i> الذهاب إلى الدرس</button>
+                `;
+            } else {
+                card.innerHTML = `
+                    <h3 class="font-extrabold mb-4" style="color:#D97706;">🚀 استكمل دروسك</h3>
+                    <div class="flex gap-3 items-start mb-4">
+                        <div class="icon-bubble shrink-0" style="background:linear-gradient(135deg,#60a5fa,#2563eb);"><span>📘</span></div>
+                        <div>
+                            <div class="font-bold text-sm leading-snug">تابع آخر وحدة وصلت إليها</div>
+                            <div class="text-[12px] text-[#9094b8] mt-1">لم يتم توجيهك بعد</div>
+                        </div>
+                    </div>
+                    <button class="w-full py-2.5 rounded-xl font-bold text-sm text-white" style="background:linear-gradient(135deg,#F59E0B,#D97706);" onclick="window.loadData()">عرض الوحدات الآن</button>
+                `;
+            }
+        }
+    }
+
+    window.goToDirective = function() {
+        if (teacherDirect.semester) {
+            window.switchSemester(teacherDirect.semester);
+            setTimeout(function() {
+                var units = currentSemester === 1 ? [
+                    { id: 1, title: 'الأعداد الصحيحة' },
+                    { id: 2, title: 'الهندسة والقياس' },
+                    { id: 3, title: 'التناسب' },
+                    { id: 4, title: 'الإحصاء' },
+                    { id: 5, title: '🔄 المراجعات التفاعلية' }
+                ] : [
+                    { id: 6, title: 'المجموعات' },
+                    { id: 7, title: 'القيمة العددية والمعادلات' },
+                    { id: 8, title: 'الزوايا' },
+                    { id: 9, title: 'الاحتمالات' },
+                    { id: 10, title: '🔄 المراجعات التفاعلية' }
+                ];
+                var unit = units.find(function(u) { return u.id === teacherDirect.unit; });
+                if (unit) {
+                    openUnit(unit);
+                }
+            }, 500);
+        }
+    };
+
+    // ================================================================
+    // 🔧 أدوات المعلم
+    // ================================================================
+
+    window.manageUnits = function() {
+        if (!currentUser || userProfile?.role !== 'teacher') {
+            window.showAlert('⚠️ هذه الأداة متاحة للمعلمين فقط', 'error');
+            return;
+        }
+        window.showAlert('📚 فتح إدارة الوحدات الدراسية', 'info');
+        console.log('📚 فتح إدارة الوحدات');
+    };
+
+    window.trackStudents = async function() {
+        if (!currentUser || userProfile?.role !== 'teacher') {
+            window.showAlert('⚠️ هذه الأداة متاحة للمعلمين فقط', 'error');
+            return;
+        }
+        
+        // تحديث قائمة الطلاب من قاعدة البيانات
+        await loadStudentsFromDB();
+        
+        document.getElementById('studentsModal').classList.add('active');
+        renderStudentsList('all');
+    };
+
+    window.closeStudentsModal = function() {
+        document.getElementById('studentsModal').classList.remove('active');
+    };
+
+    function renderStudentsList(filter) {
+        var list = document.getElementById('studentsList');
+        var filtered = filter === 'all' ? studentsList : studentsList.filter(function(s) { return s.tag === filter; });
+        
+        if (filtered.length === 0) {
+            list.innerHTML = '<div style="text-align:center; padding:20px; color:var(--ink-soft);">📭 لا يوجد طلاب في هذا التصنيف</div>';
+            return;
+        }
+        
+        list.innerHTML = filtered.map(function(student) {
+            var progressColor = student.progress >= 80 ? '#10B981' : (student.progress >= 50 ? '#F59E0B' : '#EF4444');
+            var colors = ['#3B82F6', '#8B5CF6', '#EC4899', '#10B981', '#F59E0B', '#EF4444'];
+            var avatarColor = colors[(student.id - 1) % colors.length];
+            
+            return `
+                <div class="student-list-item">
+                    <div class="student-info">
+                        <div class="student-avatar" style="background:${avatarColor};">${student.name.charAt(0)}</div>
+                        <div>
+                            <div class="student-name">${student.name}</div>
+                            <div class="student-class">📚 ${student.class}</div>
+                        </div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span class="student-progress" style="color:${progressColor};">${student.progress}%</span>
+                        <select class="student-tag-select" onchange="window.updateStudentTag(${student.id}, this.value)">
+                            ${studentTags.map(function(tag) {
+                                return `<option value="${tag}" ${tag === student.tag ? 'selected' : ''}>${tag}</option>`;
+                            }).join('')}
+                        </select>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    window.filterStudents = function(tag) {
+        document.querySelectorAll('.tag-btn').forEach(function(btn) {
+            btn.classList.toggle('active', btn.dataset.tag === tag || (tag === 'all' && btn.dataset.tag === 'all'));
+        });
+        renderStudentsList(tag);
+    };
+
+    window.updateStudentTag = function(studentId, newTag) {
+        var student = studentsList.find(function(s) { return s.id === studentId; });
+        if (student) {
+            student.tag = newTag;
+            window.showAlert('✅ تم تحديث تصنيف الطالب ' + student.name + ' إلى "' + newTag + '"', 'success');
+        }
+    };
+
+    window.addNewTag = function() {
+        var input = document.getElementById('newTagInput');
+        var tag = input.value.trim();
+        if (tag) {
+            if (studentTags.includes(tag)) {
+                window.showAlert('⚠️ التصنيف "' + tag + '" موجود بالفعل', 'error');
+                return;
+            }
+            studentTags.push(tag);
+            input.value = '';
+            window.showAlert('✅ تم إضافة التصنيف "' + tag + '"', 'success');
+            var tagContainer = document.getElementById('studentsTagContainer');
+            var btn = document.createElement('button');
+            btn.className = 'tag-btn';
+            btn.dataset.tag = tag;
+            btn.textContent = tag;
+            btn.onclick = function() { window.filterStudents(tag); };
+            tagContainer.appendChild(btn);
+            updateNotifTags();
+        }
+    };
+
+    window.openAssignmentModal = function() {
+        if (!currentUser || userProfile?.role !== 'teacher') {
+            window.showAlert('⚠️ هذه الأداة متاحة للمعلمين فقط', 'error');
+            return;
+        }
+        document.getElementById('assignmentModal').classList.add('active');
+    };
+
+    window.closeAssignmentModal = function() {
+        document.getElementById('assignmentModal').classList.remove('active');
+    };
+
+    window.toggleAssignmentType = function() {
+        var type = document.getElementById('assignmentType').value;
+        document.getElementById('assignmentQuestionsGroup').style.display = type === 'interactive' ? 'block' : 'none';
+        document.getElementById('assignmentFileGroup').style.display = type === 'upload' ? 'block' : 'none';
+    };
+
+    window.createAssignmentSubmit = function() {
+        var title = document.getElementById('assignmentTitle').value.trim();
+        if (!title) { window.showAlert('⚠️ يرجى إدخال عنوان الواجب', 'error'); return; }
+        window.showAlert('✅ تم إنشاء الواجب "' + title + '" بنجاح!', 'success');
+        window.closeAssignmentModal();
+    };
+
+    window.openNotificationModal = function() {
+        if (!currentUser || userProfile?.role !== 'teacher') {
+            window.showAlert('⚠️ هذه الأداة متاحة للمعلمين فقط', 'error');
+            return;
+        }
+        document.getElementById('notificationModal').classList.add('active');
+        updateNotifTags();
+    };
+
+    window.closeNotificationModal = function() {
+        document.getElementById('notificationModal').classList.remove('active');
+    };
+
+    window.toggleNotifTarget = function() {
+        var target = document.getElementById('notifTarget').value;
+        document.getElementById('notifTagGroup').style.display = target === 'tagged' ? 'block' : 'none';
+        document.getElementById('notifStudentGroup').style.display = target === 'specific' ? 'block' : 'none';
+    };
+
+    window.sendNotification = function() {
+        var group = document.getElementById('notifTag').value;
+        var title = document.getElementById('notifTitle').value.trim();
+        var body = document.getElementById('notifBody').value.trim();
+
+        if (!group) { window.showAlert('⚠️ يرجى اختيار التصنيف', 'error'); return; }
+        if (!title) { window.showAlert('⚠️ يرجى إدخال عنوان الإشعار', 'error'); return; }
+        if (!body) { window.showAlert('⚠️ يرجى كتابة نص الإشعار', 'error'); return; }
+
+        window.showAlert('✅ تم إرسال الإشعار إلى ' + group, 'success');
+        window.closeNotificationModal();
+        document.getElementById('notifTitle').value = '';
+        document.getElementById('notifBody').value = '';
+    };
+
+    window.openReviewUpload = function() {
+        if (!currentUser || userProfile?.role !== 'teacher') {
+            window.showAlert('⚠️ هذه الأداة متاحة للمعلمين فقط', 'error');
+            return;
+        }
+        document.getElementById('reviewModal').classList.add('active');
+    };
+
+    window.closeReviewModal = function() {
+        document.getElementById('reviewModal').classList.remove('active');
+    };
+
+    window.uploadReview = function() {
+        var title = document.getElementById('reviewTitle').value.trim();
+        var file = document.getElementById('reviewFile').files[0];
+
+        if (!title) { window.showAlert('⚠️ يرجى إدخال عنوان المراجعة', 'error'); return; }
+        if (!file) { window.showAlert('⚠️ يرجى اختيار ملف HTML', 'error'); return; }
+
+        window.showAlert('✅ تم رفع المراجعة "' + title + '" بنجاح!', 'success');
+        window.closeReviewModal();
+    };
+
+    window.viewStats = function() {
+        if (!currentUser || userProfile?.role !== 'teacher') {
+            window.showAlert('⚠️ هذه الأداة متاحة للمعلمين فقط', 'error');
+            return;
+        }
+        window.showAlert('📈 فتح إحصائيات الأداء', 'info');
+    };
+
+    window.openExportModal = function() {
+        if (!currentUser || userProfile?.role !== 'teacher') {
+            window.showAlert('⚠️ هذه الأداة متاحة للمعلمين فقط', 'error');
+            return;
+        }
+        document.getElementById('exportModal').classList.add('active');
+    };
+
+    window.closeExportModal = function() {
+        document.getElementById('exportModal').classList.remove('active');
+    };
+
+    window.exportReport = function(type) {
+        var names = { students: 'الطلاب', grades: 'الدرجات', attendance: 'الحضور', progress: 'التقدم' };
+        window.showAlert('📤 جاري تصدير تقرير ' + names[type] + '...', 'info');
+        setTimeout(function() {
+            window.showAlert('✅ تم تصدير التقرير بنجاح!', 'success');
+            window.closeExportModal();
+        }, 1500);
+    };
+
+    // ================================================================
+    // 🏠 دوال التنقل في الشريط الجانبي
+    // ================================================================
+
+    window.goHome = function() {
+        document.getElementById('lessonsPage').classList.remove('active');
+        document.getElementById('unitsGrid').style.display = 'grid';
+        document.getElementById('dynamicHint').style.display = 'flex';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.querySelectorAll('.navlink').forEach(function(el) { el.classList.remove('active'); });
+        document.querySelector('.navlink[onclick*="goHome"]')?.classList.add('active');
+        window.showAlert('🏠 تم العودة إلى الرئيسية', 'info');
+    };
+
+    window.openExams = function() {
+        if (!currentUser) { window.showLoginMessage(); return; }
+        document.querySelectorAll('.navlink').forEach(function(el) { el.classList.remove('active'); });
+        document.querySelector('.navlink[onclick*="openExams"]')?.classList.add('active');
+        window.showAlert('📝 فتح الاختبارات والتقييمات', 'info');
+    };
+
+    window.openAssignments = function() {
+        if (!currentUser) { window.showLoginMessage(); return; }
+        document.querySelectorAll('.navlink').forEach(function(el) { el.classList.remove('active'); });
+        document.querySelector('.navlink[onclick*="openAssignments"]')?.classList.add('active');
+        window.showAlert('📋 فتح قائمة الواجبات', 'info');
+    };
+
+    window.openReports = function() {
+        if (!currentUser) { window.showLoginMessage(); return; }
+        document.querySelectorAll('.navlink').forEach(function(el) { el.classList.remove('active'); });
+        document.querySelector('.navlink[onclick*="openReports"]')?.classList.add('active');
+        if (userProfile?.role === 'teacher') {
+            window.openExportModal();
+        } else {
+            window.showAlert('📊 فتح التقارير والإحصائيات', 'info');
+        }
+    };
+
+    window.openReferences = function() {
+        if (!currentUser) { window.showLoginMessage(); return; }
+        document.querySelectorAll('.navlink').forEach(function(el) { el.classList.remove('active'); });
+        document.querySelector('.navlink[onclick*="openReferences"]')?.classList.add('active');
+        window.showAlert('📖 فتح المراجع والمحتوى', 'info');
+    };
+
+    window.openAchievements = function() {
+        if (!currentUser) { window.showLoginMessage(); return; }
+        document.querySelectorAll('.navlink').forEach(function(el) { el.classList.remove('active'); });
+        document.querySelector('.navlink[onclick*="openAchievements"]')?.classList.add('active');
+        window.showAlert('🏅 فتح الإنجازات والشارات', 'info');
+    };
+
+    window.openGroups = function() {
+        if (!currentUser) { window.showLoginMessage(); return; }
+        document.querySelectorAll('.navlink').forEach(function(el) { el.classList.remove('active'); });
+        document.querySelector('.navlink[onclick*="openGroups"]')?.classList.add('active');
+        window.showAlert('👥 فتح المجموعات والمناقشات', 'info');
+    };
+
+    // ================================================================
+    // 👤 تعديل البروفايل
+    // ================================================================
+
+    window.openProfileModal = function() {
+        if (!currentUser) { window.showLoginMessage(); return; }
+        document.getElementById('profileModal').classList.add('active');
+        updateAllAvatars();
+    };
+
+    window.closeProfileModal = function() {
+        document.getElementById('profileModal').classList.remove('active');
+    };
+
+    window.previewAvatar = function(event) {
+        var file = event.target.files[0];
+        if (file) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var img = document.getElementById('profileAvatarImg');
+                var placeholder = document.getElementById('profileAvatarPlaceholder');
+                img.src = e.target.result;
+                img.style.display = 'block';
+                placeholder.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    window.saveProfile = function() {
+        var fullName = document.getElementById('profileFullName').value.trim();
+        if (!fullName) { window.showAlert('⚠️ يرجى إدخال الاسم الكامل', 'error'); return; }
+
+        if (userProfile) {
+            userProfile.full_name = fullName;
+            userProfile.email = document.getElementById('profileEmail').value.trim();
+            userProfile.phone = document.getElementById('profilePhone').value.trim();
+            userProfile.grade = document.getElementById('profileGrade').value;
+        }
+
+        updateAllAvatars();
+        window.showAlert('✅ تم حفظ التغييرات بنجاح!', 'success');
+        window.closeProfileModal();
+    };
+
+    // ================================================================
+    // دوال مساعدة أخرى
+    // ================================================================
+
+    function updateProgress(total, done) {
+        var pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        var viewedCount = Object.keys(viewedLessons).length;
+
+        setText('progressText', pct + '%');
+        setText('doneLessons', done);
+        setText('totalLessons', total);
+        setText('totalLessons2', total);
+        setText('viewedLessonsCount', viewedCount);
+        setText('statDoneLessons', done);
+        setText('statTotalLessons', total);
+        setText('statProgressPercent', pct + '%');
+
+        var fill = document.getElementById('progressFill');
+        if (fill) fill.style.width = pct + '%';
+
+        var donut = document.getElementById('progressDonut');
+        if (donut) donut.style.setProperty('--p', pct);
+    }
+
+    function updateSemesterStats(unitsCount) {
+        var label = currentSemester === 1 ? 'الأول' : 'الثاني';
+        var fullLabel = currentSemester === 1 ? 'الفصل الأول' : 'الفصل الثاني';
+        setText('statUnitsCount', unitsCount);
+        setText('statSemesterLabel', label);
+        setText('donutUnitsCount', unitsCount);
+        setText('donutSemesterLabel', fullLabel);
+        setText('nextLessonSemester', 'في ' + fullLabel);
+    }
+
+    function updateSemesterCards() {
+        var s1Total = 25, s2Total = 29;
+        var s1Completed = Math.floor(Math.random() * s1Total);
+        var s2Completed = Math.floor(Math.random() * s2Total);
+
+        document.getElementById('s1Completed').textContent = s1Completed;
+        document.getElementById('s1Total').textContent = s1Total;
+        document.getElementById('s1Units').textContent = 5;
+        document.getElementById('semester1Progress').textContent = Math.round((s1Completed / s1Total) * 100) + '%';
+
+        document.getElementById('s2Completed').textContent = s2Completed;
+        document.getElementById('s2Total').textContent = s2Total;
+        document.getElementById('s2Units').textContent = 5;
+        document.getElementById('semester2Progress').textContent = Math.round((s2Completed / s2Total) * 100) + '%';
+
+        var s1Card = document.getElementById('semesterCard1');
+        var s2Card = document.getElementById('semesterCard2');
+
+        if (currentSemester === 1) {
+            s1Card.style.border = '2px solid #3B82F6';
+            s1Card.style.background = '#EBF5FF';
+            s1Card.querySelector('span:first-child').style.color = '#1D4ED8';
+            s2Card.style.border = '2px solid #E2E8F0';
+            s2Card.style.background = 'transparent';
+            s2Card.querySelector('span:first-child').style.color = '#64748B';
+        } else {
+            s2Card.style.border = '2px solid #8B5CF6';
+            s2Card.style.background = '#F5F3FF';
+            s2Card.querySelector('span:first-child').style.color = '#6D28D9';
+            s1Card.style.border = '2px solid #E2E8F0';
+            s1Card.style.background = 'transparent';
+            s1Card.querySelector('span:first-child').style.color = '#64748B';
+        }
+    }
+
+    function setText(id, value) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = value;
+    }
+
+    // ================================================================
+    // 📄 صفحة الإشعارات
+    // ================================================================
+
+    window.openNotificationsPage = function() {
+        var page = document.getElementById('notificationsPage');
+        var body = document.getElementById('notificationsBody');
+        
+        if (notifications.length === 0) {
+            body.innerHTML = '<div style="text-align:center; padding:40px; color:var(--ink-soft);">📭 لا توجد إشعارات</div>';
+        } else {
+            body.innerHTML = notifications.map(function(n) {
+                var unreadClass = n.read ? '' : 'unread';
+                return `
+                    <div class="notification-item ${unreadClass}" onclick="window.markNotificationRead(${n.id})">
+                        <div class="notif-title">${n.title}</div>
+                        <div class="notif-body">${n.body}</div>
+                        <div class="notif-sender">👤 ${n.sender}</div>
+                        <span class="notif-time">🕐 ${n.time}</span>
+                        ${n.read ? '<span style="font-size:10px; color:#10B981; margin-right:8px;">✓ مقروء</span>' : '<span style="font-size:10px; color:#EF4444; margin-right:8px;">● جديد</span>'}
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        var unread = notifications.filter(n => !n.read).length;
+        var badge = document.getElementById('notifBadge');
+        if (badge) {
+            badge.textContent = unread;
+            badge.style.display = unread > 0 ? 'flex' : 'none';
+        }
+        
+        page.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    };
+
+    window.closeNotificationsPage = function() {
+        document.getElementById('notificationsPage').classList.remove('active');
+        document.body.style.overflow = 'auto';
+    };
+
+    window.markNotificationRead = function(id) {
+        var notif = notifications.find(function(n) { return n.id === id; });
+        if (notif) {
+            notif.read = true;
+            window.openNotificationsPage();
+            updateNotificationBadge();
+        }
+    };
+
+    // ================================================================
+    // 🌙 الوضع المظلم
+    // ================================================================
+
+    window.toggleDarkMode = function() {
+        var sw = document.getElementById('darkSwitch');
+        sw.classList.toggle('on');
+        document.documentElement.classList.toggle('dark');
+        localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+    };
+
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('darkSwitch').classList.add('on');
+    }
+
+    // ================================================================
+    // 🚀 تشغيل الصفحة
+    // ================================================================
+
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🚀 MathPlus - لوحة التحكم');
+
+        document.getElementById('appContainer').classList.add('bg-semester-1');
+
+        // عرض الوحدات فوراً دون الانتظار لتحديد جلسة المستخدم
+        window.loadData();
+
+        supabaseClient.auth.getSession().then(function(result) {
+            var session = result.data.session;
+            if (session && session.user) {
+                currentUser = session.user;
+                loadUserProfile().then(function() {
+                    updateUIForUser();
+                    window.loadData();
+                });
+            } else {
+                updateUIForUser();
+                window.loadData();
+            }
+        }).catch(function() {
+            updateUIForUser();
+            window.loadData();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                var viewer = document.getElementById('lessonViewer');
+                if (viewer && viewer.style.display === 'flex') {
+                    window.closeLessonViewer();
+                }
+                var modals = ['profileModal', 'reviewModal', 'directModal', 'assignmentModal', 'notificationModal', 'studentsModal', 'exportModal', 'messageModal', 'chatModal', 'newChatPickerModal', 'notificationsPage'];
+                modals.forEach(function(id) {
+                    var el = document.getElementById(id);
+                    if (el && el.classList.contains('active')) {
+                        el.classList.remove('active');
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            }
+        });
+
+        document.getElementById('loginMessage').addEventListener('click', function(e) {
+            if (e.target === this) {
+                window.closeLoginMessage();
+            }
+        });
+
+        console.log('✅ جاهز!');
+    });
+</script>
+
+</body>
+</html>

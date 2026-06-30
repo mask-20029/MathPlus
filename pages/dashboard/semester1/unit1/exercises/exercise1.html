@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MathPlus | تدريبات على مفهوم المجموعة</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../../../../css/style.css" />
+    <link rel="stylesheet" href="../../../../../css/platform.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        .question-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(26, 115, 232, 0.06);
+            box-shadow: var(--card-shadow);
+        }
+        .question-card .q-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+        .question-card .options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .question-card .options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text);
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 8px;
+            transition: var(--transition);
+        }
+        .question-card .options label:hover {
+            background: rgba(47, 95, 224, 0.05);
+        }
+        .question-card .options input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+        }
+        .question-card .options label.correct {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+        }
+        .question-card .options label.wrong {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--danger);
+        }
+        .question-card .feedback {
+            margin-top: 8px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            display: none;
+        }
+        .question-card .feedback.show {
+            display: block;
+        }
+        .question-card .feedback.correct {
+            background: rgba(39, 174, 96, 0.08);
+            color: var(--success);
+        }
+        .question-card .feedback.wrong {
+            background: rgba(231, 76, 60, 0.08);
+            color: var(--danger);
+        }
+        .exercise-result {
+            text-align: center;
+            padding: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(26, 115, 232, 0.06);
+            margin-top: 12px;
+        }
+        .exercise-result .score {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="number-grid-bg">
+        <span class="num">٧</span>
+        <span class="num">٨</span>
+        <span class="num">٩</span>
+        <span class="num">٤</span>
+        <span class="num">٥</span>
+        <span class="num">٦</span>
+        <span class="num">١</span>
+        <span class="num">٢</span>
+        <span class="num">٣</span>
+        <span class="num">٠</span>
+    </div>
+
+    <div class="container">
+
+        <div class="logo">
+            <div class="mark">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 23C9 23 9 9 13 9C17 9 17 23 21 23C24 23 24.5 17 27 17" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="9" r="1.6" fill="white"/>
+                    <circle cx="21" cy="23" r="1.6" fill="white"/>
+                </svg>
+            </div>
+            <h1>Math<span class="highlight">Plus</span></h1>
+            <p class="subtitle">منصة الرياضيات التفاعلية</p>
+        </div>
+
+        <div id="alertMessage" class="alert"></div>
+
+        <div class="platform-header">
+            <div class="user-info">
+                <span class="user-name" id="userName">👤 مرحباً، طالب</span>
+                <span class="user-progress" id="userProgress">📊 0%</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="goToUnit()" title="الوحدة">📚</button>
+                <button class="icon-btn" onclick="goToDashboard()" title="الرئيسية">🏠</button>
+                <button class="icon-btn danger" onclick="goToLogout()" title="تسجيل الخروج">🚪</button>
+            </div>
+        </div>
+
+        <div class="breadcrumb">
+            <a onclick="goToDashboard()">الرئيسية</a>
+            <span class="separator">›</span>
+            <a onclick="goToSemester()">📘 الفصل الأول</a>
+            <span class="separator">›</span>
+            <a onclick="goToUnit()">📚 المجموعات والعمليات عليها</a>
+            <span class="separator">›</span>
+            <span class="current">🧪 تدريبات على مفهوم المجموعة</span>
+        </div>
+
+        <div class="page-content">
+
+            <h2 class="section-title">🧪 تدريبات على مفهوم المجموعة</h2>
+            <p class="section-desc">أجب عن الأسئلة التالية لاختبار فهمك لمفهوم المجموعة</p>
+
+            <div id="questionsContainer">
+                <!-- سيتم تعبئتها بواسطة JavaScript -->
+            </div>
+
+            <button class="btn-primary" onclick="submitAnswers()" id="submitBtn">✅ تأكيد الإجابات</button>
+            <button class="btn-secondary" onclick="resetExercise()" style="margin-top:8px;">🔄 إعادة المحاولة</button>
+
+            <div id="resultContainer" class="exercise-result" style="display:none;">
+                <div class="score" id="scoreDisplay">٠ / ٠</div>
+                <p id="resultMessage" style="color:var(--text-muted); font-size:14px;"></p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="../../../../../js/config/supabase.js"></script>
+    <script src="../../../../../js/utils/helpers.js"></script>
+    <script src="../../../../../js/utils/notifications.js"></script>
+    
+    <script>
+        // ================================================================
+        // بيانات الأسئلة
+        // ================================================================
+
+        const questions = [
+            {
+                id: 1,
+                question: 'ما هي المجموعة التي تحتوي على العناصر {١، ٢، ٣، ٤، ٥}؟',
+                options: ['مجموعة الأعداد الفردية', 'مجموعة الأعداد الزوجية', 'مجموعة الأعداد الطبيعية من ١ إلى ٥', 'مجموعة الأعداد الأولية'],
+                correct: 2
+            },
+            {
+                id: 2,
+                question: 'أي من التالي يعتبر مجموعة؟',
+                options: ['مجموعة الطلاب المتميزين', 'مجموعة الأعداد الكبيرة', 'مجموعة أيام الأسبوع', 'مجموعة الألوان الجميلة'],
+                correct: 2
+            },
+            {
+                id: 3,
+                question: 'ما هو رمز الانتماء في المجموعات؟',
+                options: ['=', '∈', '⊂', '∪'],
+                correct: 1
+            },
+            {
+                id: 4,
+                question: 'إذا كانت A = {١، ٢، ٣}، فما هي عناصر المجموعة A؟',
+                options: ['١، ٢، ٣', '١، ٢، ٣، ٤', '١، ٢', '٣، ٤، ٥'],
+                correct: 0
+            },
+            {
+                id: 5,
+                question: 'أي من التالي يمثل مجموعة فارغة؟',
+                options: ['{٠}', '{ }', '{١، ٢}', '{١، ٢، ٣}'],
+                correct: 1
+            }
+        ];
+
+        let userAnswers = {};
+        let submitted = false;
+
+        // ================================================================
+        // دوال التنقل
+        // ================================================================
+
+        function goToDashboard() {
+            window.location.href = '../../../../dashboard.html';
+        }
+
+        function goToSemester() {
+            window.location.href = '../../../semester.html';
+        }
+
+        function goToUnit() {
+            window.location.href = '../../unit.html';
+        }
+
+        function goToLogout() {
+            window.location.href = '../../../../../user/logout.html';
+        }
+
+        // ================================================================
+        // عرض الأسئلة
+        // ================================================================
+
+        function renderQuestions() {
+            const container = document.getElementById('questionsContainer');
+            
+            container.innerHTML = questions.map((q, index) => `
+                <div class="question-card" id="q${q.id}">
+                    <div class="q-title">سؤال ${index + 1}: ${q.question}</div>
+                    <div class="options">
+                        ${q.options.map((opt, optIndex) => `
+                            <label onclick="selectOption(${q.id}, ${optIndex})">
+                                <input type="radio" name="q${q.id}" value="${optIndex}" />
+                                ${opt}
+                            </label>
+                        `).join('')}
+                    </div>
+                    <div class="feedback" id="feedback${q.id}"></div>
+                </div>
+            `).join('');
+        }
+
+        // ================================================================
+        // اختيار إجابة
+        // ================================================================
+
+        function selectOption(questionId, optionIndex) {
+            if (submitted) return;
+            
+            userAnswers[questionId] = optionIndex;
+            
+            // إلغاء تحديد أي خيارات سابقة
+            const labels = document.querySelectorAll(`#q${questionId} .options label`);
+            labels.forEach((label, index) => {
+                label.classList.remove('correct', 'wrong');
+                const radio = label.querySelector('input');
+                radio.checked = (index === optionIndex);
+            });
+        }
+
+        // ================================================================
+        // تأكيد الإجابات
+        // ================================================================
+
+        function submitAnswers() {
+            if (submitted) return;
+            
+            let correctCount = 0;
+            let totalQuestions = questions.length;
+            
+            questions.forEach(q => {
+                const userAnswer = userAnswers[q.id];
+                const feedback = document.getElementById(`feedback${q.id}`);
+                const labels = document.querySelectorAll(`#q${q.id} .options label`);
+                
+                // إظهار الإجابات الصحيحة والخاطئة
+                labels.forEach((label, index) => {
+                    label.classList.remove('correct', 'wrong');
+                    if (index === q.correct) {
+                        label.classList.add('correct');
+                    } else if (index === userAnswer && userAnswer !== q.correct) {
+                        label.classList.add('wrong');
+                    }
+                });
+                
+                // عرض التغذية الراجعة
+                if (userAnswer === q.correct) {
+                    correctCount++;
+                    feedback.className = 'feedback show correct';
+                    feedback.textContent = '✅ إجابة صحيحة! أحسنت!';
+                } else {
+                    feedback.className = 'feedback show wrong';
+                    feedback.textContent = userAnswer !== undefined ? 
+                        '❌ إجابة خاطئة. الإجابة الصحيحة هي: ' + q.options[q.correct] :
+                        '⚠️ لم تختر إجابة لهذا السؤال.';
+                }
+            });
+            
+            // عرض النتيجة
+            submitted = true;
+            document.getElementById('submitBtn').disabled = true;
+            
+            const resultContainer = document.getElementById('resultContainer');
+            resultContainer.style.display = 'block';
+            
+            document.getElementById('scoreDisplay').textContent = `${toArabic(correctCount)} / ${toArabic(totalQuestions)}`;
+            
+            const percentage = Math.round((correctCount / totalQuestions) * 100);
+            let message = '';
+            if (percentage === 100) message = '🌟 ممتاز! إتقان كامل!';
+            else if (percentage >= 80) message = '👏 جيد جداً! واصل التميز!';
+            else if (percentage >= 60) message = '📖 جيد، حاول مراجعة الدرس مرة أخرى.';
+            else message = '📚 تحتاج إلى مراجعة الدرس جيداً، حاول مرة أخرى.';
+            
+            document.getElementById('resultMessage').textContent = message;
+            
+            // تحديث التقدم
+            updateProgress(correctCount, totalQuestions);
+        }
+
+        // ================================================================
+        // إعادة المحاولة
+        // ================================================================
+
+        function resetExercise() {
+            submitted = false;
+            userAnswers = {};
+            
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('resultContainer').style.display = 'none';
+            
+            questions.forEach(q => {
+                const labels = document.querySelectorAll(`#q${q.id} .options label`);
+                labels.forEach(label => {
+                    label.classList.remove('correct', 'wrong');
+                    const radio = label.querySelector('input');
+                    radio.checked = false;
+                });
+                
+                const feedback = document.getElementById(`feedback${q.id}`);
+                feedback.className = 'feedback';
+                feedback.textContent = '';
+            });
+        }
+
+        // ================================================================
+        // تحديث التقدم
+        // ================================================================
+
+        function updateProgress(done, total) {
+            // يمكن حفظ التقدم في localStorage أو Supabase
+            console.log(`📊 التقدم: ${done}/${total}`);
+        }
+
+        // ================================================================
+        // تشغيل الصفحة
+        // ================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 MathPlus - تدريبات على مفهوم المجموعة');
+            
+            const name = getUserDisplayName();
+            document.getElementById('userName').textContent = `👤 مرحباً، ${name}`;
+            
+            renderQuestions();
+        });
+    </script>
+
+</body>
+</html>

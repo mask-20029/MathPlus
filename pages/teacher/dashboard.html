@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MathPlus | لوحة المعلم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(165deg, #EAF3FF 0%, #D6E6FB 55%, #C7DBF6 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        .container {
+            max-width: 960px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px 28px;
+            box-shadow: 0 18px 44px rgba(20, 50, 130, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            margin-top: 10px;
+        }
+        .number-grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.04;
+            display: grid;
+            grid-template-columns: repeat(3, 80px);
+            grid-template-rows: repeat(4, 80px);
+            gap: 20px;
+            justify-content: center;
+            align-content: center;
+            font-size: 44px;
+            font-weight: 700;
+            color: #2F5FE0;
+            font-family: 'Space Grotesk', 'Cairo', sans-serif;
+        }
+        .number-grid-bg .num {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            border: 1px solid rgba(47, 95, 224, 0.06);
+            animation: floatGrid 6s ease-in-out infinite;
+        }
+        .number-grid-bg .num:nth-child(odd) {
+            animation-delay: 1s;
+        }
+        @keyframes floatGrid {
+            0%,
+            100% {
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                transform: translateY(-8px) scale(1.02);
+            }
+        }
+        .logo {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .logo .mark {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0, #6FB1E8);
+            box-shadow: 0 10px 24px rgba(47, 95, 224, 0.32);
+        }
+        .logo .mark svg {
+            width: 26px;
+            height: 26px;
+            display: block;
+        }
+        .logo h1 {
+            font-family: 'Space Grotesk', 'Cairo', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1E3A66;
+        }
+        .logo h1 .highlight {
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0, #6FB1E8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .logo .subtitle {
+            color: #5D7796;
+            font-size: 12px;
+            margin-top: 2px;
+            font-weight: 600;
+        }
+        .alert {
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+            display: none;
+        }
+        .alert.show {
+            display: block;
+        }
+        .alert-success {
+            background: #e8f8ef;
+            color: #27ae60;
+            border: 1px solid #c3e6d0;
+        }
+        .alert-error {
+            background: #fde8e8;
+            color: #e74c3c;
+            border: 1px solid #f5c6c6;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .header .user-info .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .header h1 {
+            font-size: 20px;
+            color: #0B1C3D;
+        }
+        .header .badge {
+            background: rgba(47, 95, 224, 0.1);
+            color: #2F5FE0;
+            padding: 4px 16px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .header .actions {
+            display: flex;
+            gap: 8px;
+        }
+        .header .actions button {
+            padding: 6px 18px;
+            border: none;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.25s;
+        }
+        .header .actions .btn-add {
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0);
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(47, 95, 224, 0.2);
+        }
+        .header .actions .btn-add:hover {
+            transform: translateY(-1px);
+        }
+        .header .actions .btn-logout {
+            background: rgba(231, 76, 60, 0.08);
+            color: #e74c3c;
+        }
+        .header .actions .btn-logout:hover {
+            background: rgba(231, 76, 60, 0.15);
+        }
+        .header .actions .btn-back {
+            background: rgba(255, 255, 255, 0.8);
+            color: #5D7796;
+            border: 1px solid rgba(15, 50, 130, 0.08);
+        }
+        .reviews-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 16px;
+        }
+        .review-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 14px;
+            padding: 16px;
+            border: 1px solid rgba(15, 50, 130, 0.06);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
+            transition: 0.25s;
+        }
+        .review-card:hover {
+            box-shadow: 0 8px 28px rgba(47, 95, 224, 0.08);
+            transform: translateY(-2px);
+        }
+        .review-card .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .review-card .title {
+            font-weight: 800;
+            font-size: 15px;
+            color: #0B1C3D;
+        }
+        .review-card .unit-tag {
+            font-size: 10px;
+            font-weight: 700;
+            color: #2F5FE0;
+            background: rgba(47, 95, 224, 0.08);
+            padding: 2px 10px;
+            border-radius: 30px;
+        }
+        .review-card .desc {
+            font-size: 12px;
+            color: #5D7796;
+            margin: 6px 0 10px;
+            line-height: 1.5;
+        }
+        .review-card .bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(0, 0, 0, 0.04);
+        }
+        .review-card .bottom .info {
+            font-size: 11px;
+            color: #93AAC6;
+        }
+        .review-card .bottom .actions {
+            display: flex;
+            gap: 6px;
+        }
+        .review-card .bottom .actions button {
+            padding: 3px 10px;
+            border: none;
+            border-radius: 30px;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.25s;
+        }
+        .review-card .bottom .actions .btn-share {
+            background: rgba(37, 211, 102, 0.1);
+            color: #25D366;
+        }
+        .review-card .bottom .actions .btn-share:hover {
+            background: rgba(37, 211, 102, 0.2);
+        }
+        .review-card .bottom .actions .btn-edit {
+            background: rgba(47, 95, 224, 0.08);
+            color: #2F5FE0;
+        }
+        .review-card .bottom .actions .btn-edit:hover {
+            background: rgba(47, 95, 224, 0.15);
+        }
+        .review-card .bottom .actions .btn-delete {
+            background: rgba(231, 76, 60, 0.08);
+            color: #e74c3c;
+        }
+        .review-card .bottom .actions .btn-delete:hover {
+            background: rgba(231, 76, 60, 0.15);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #93AAC6;
+        }
+        .empty-state .icon {
+            font-size: 48px;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .empty-state h3 {
+            color: #0B1C3D;
+            font-size: 18px;
+        }
+        .empty-state p {
+            font-size: 13px;
+        }
+        .platform-footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #93AAC6;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 16px 12px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 8px;
+            }
+            .header .actions {
+                flex-wrap: wrap;
+            }
+            .reviews-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="number-grid-bg">
+        <span class="num">٧</span><span class="num">٨</span><span class="num">٩</span>
+        <span class="num">٤</span><span class="num">٥</span><span class="num">٦</span>
+        <span class="num">١</span><span class="num">٢</span><span class="num">٣</span>
+        <span class="num">٠</span>
+    </div>
+
+    <div class="container">
+
+        <div class="logo">
+            <div class="mark">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 23C9 23 9 9 13 9C17 9 17 23 21 23C24 23 24.5 17 27 17" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="9" r="1.6" fill="white"/>
+                    <circle cx="21" cy="23" r="1.6" fill="white"/>
+                </svg>
+            </div>
+            <h1>Math<span class="highlight">Plus</span></h1>
+            <p class="subtitle">👨‍🏫 لوحة تحكم المعلم</p>
+        </div>
+
+        <div id="alertMessage" class="alert"></div>
+
+        <div class="header">
+            <div class="user-info">
+                <div class="avatar" id="teacherAvatar">م</div>
+                <div>
+                    <h1 id="teacherName">📝 المراجعات التفاعلية</h1>
+                    <span class="badge" id="reviewsCount">0 مراجعة</span>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn-add" onclick="goToAddReview()">➕ إضافة مراجعة</button>
+                <button class="btn-back" onclick="goToDashboard()">🏠 الرئيسية</button>
+                <button class="btn-logout" onclick="logoutTeacher()">🚪 خروج</button>
+            </div>
+        </div>
+
+        <div id="reviewsContainer">
+            <div class="loading" style="text-align:center; padding:30px;">
+                <div class="spinner" style="width:28px; height:28px; border:3px solid #e9edf4; border-top-color:#2F5FE0; border-radius:50%; animation:spin 0.7s linear infinite; margin:0 auto 10px;"></div>
+                <span style="color:#5D7796;">جاري تحميل المراجعات...</span>
+            </div>
+        </div>
+
+        <div class="platform-footer">
+            👨‍🏫 أضف مراجعات تفاعلية لطلابك
+        </div>
+
+    </div>
+
+    <script>
+        // ================================================================
+        // 🔌 إعداد Supabase
+        // ================================================================
+
+        const SUPABASE_URL = 'https://snwtrarkjlcrllvveelt.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_DVR-47wWKu2zIObbaaW0AQ_kV5LGo6D';
+
+        let supabaseClient = null;
+        let currentUser = null;
+
+        try {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            console.log('✅ تم الاتصال بـ Supabase');
+        } catch (e) {
+            console.warn('⚠️ فشل الاتصال بـ Supabase:', e.message);
+        }
+
+        // ================================================================
+        // بيانات تجريبية للمراجعات
+        // ================================================================
+
+        var demoReviews = [
+            {
+                id: 1,
+                title: 'مراجعة الأعداد الصحيحة',
+                description: 'أسئلة تفاعلية على الأعداد الصحيحة والعمليات عليها',
+                unit: 'الأعداد الصحيحة',
+                questions: 5,
+                date: '2026-06-27',
+                status: 'نشط'
+            },
+            {
+                id: 2,
+                title: 'مراجعة الهندسة والقياس',
+                description: 'أسئلة على المستوى الديكارتي والانعكاس والانسحاب',
+                unit: 'الهندسة والقياس',
+                questions: 4,
+                date: '2026-06-26',
+                status: 'نشط'
+            }
+        ];
+
+        // ================================================================
+        // 🔍 التحقق من أن المستخدم معلم
+        // ================================================================
+
+        async function checkTeacherAccess() {
+            if (!supabaseClient) return false;
+
+            try {
+                var { data: { session } } = await supabaseClient.auth.getSession();
+                if (!session?.user) {
+                    window.location.href = '../auth/login.html';
+                    return false;
+                }
+
+                currentUser = session.user;
+                var metaData = currentUser.user_metadata || {};
+                var role = metaData.role || 'student';
+
+                if (role !== 'teacher') {
+                    showAlert('⛔ هذه الصفحة مخصصة للمعلمين فقط', 'error');
+                    setTimeout(function() {
+                        window.location.href = '../dashboard/dashboard.html';
+                    }, 1500);
+                    return false;
+                }
+
+                // عرض اسم المعلم
+                var name = metaData.full_name || currentUser.email || 'معلم';
+                document.getElementById('teacherName').textContent = '📝 مرحباً، ' + name;
+                document.getElementById('teacherAvatar').textContent = name.charAt(0);
+
+                console.log('👨‍🏫 معلم:', currentUser.email);
+                return true;
+
+            } catch (error) {
+                console.error('❌ خطأ:', error);
+                window.location.href = '../auth/login.html';
+                return false;
+            }
+        }
+
+        // ================================================================
+        // دوال التنقل
+        // ================================================================
+
+        function goToDashboard() {
+            window.location.href = '../dashboard/dashboard.html';
+        }
+
+        function goToAddReview() {
+            window.location.href = 'add-review.html';
+        }
+
+        function logoutTeacher() {
+            if (!confirm('🔒 هل أنت متأكد من تسجيل الخروج؟')) return;
+
+            supabaseClient.auth.signOut().then(function() {
+                window.location.href = '../auth/login.html';
+            }).catch(function() {
+                window.location.href = '../auth/login.html';
+            });
+        }
+
+        function shareReview(reviewId) {
+            var url = window.location.origin + '/pages/student/review.html?id=' + reviewId;
+            var text = '📝 مراجعة تفاعلية في الرياضيات\nانضم إلينا لحل المراجعة: ' + url;
+            var whatsappUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(text);
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function editReview(reviewId) {
+            alert('📝 سيتم فتح صفحة تعديل المراجعة رقم ' + reviewId);
+        }
+
+        function deleteReview(reviewId) {
+            if (confirm('⚠️ هل أنت متأكد من حذف هذه المراجعة؟')) {
+                alert('🗑️ تم حذف المراجعة رقم ' + reviewId);
+            }
+        }
+
+        // ================================================================
+        // دوال التنبيهات
+        // ================================================================
+
+        function showAlert(message, type) {
+            type = type || 'error';
+            var alertDiv = document.getElementById('alertMessage');
+            if (!alertDiv) return;
+            alertDiv.textContent = message;
+            alertDiv.className = 'alert alert-' + type + ' show';
+            setTimeout(function() {
+                alertDiv.classList.remove('show');
+            }, 5000);
+        }
+
+        // ================================================================
+        // عرض المراجعات
+        // ================================================================
+
+        function renderReviews() {
+            var container = document.getElementById('reviewsContainer');
+
+            if (demoReviews.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <span class="icon">📝</span>
+                        <h3>لا توجد مراجعات</h3>
+                        <p>أضف أول مراجعة تفاعلية لطلابك!</p>
+                        <button class="btn-add" onclick="goToAddReview()" style="margin-top:12px; padding:8px 24px; border:none; border-radius:30px; background:linear-gradient(135deg,#2F5FE0,#4A7DF0); color:#fff; font-size:13px; font-weight:700; cursor:pointer; font-family:'Cairo',sans-serif;">➕ إضافة مراجعة</button>
+                    </div>
+                `;
+                return;
+            }
+
+            var html = '<div class="reviews-grid">';
+
+            for (var i = 0; i < demoReviews.length; i++) {
+                var review = demoReviews[i];
+
+                html += `
+                    <div class="review-card">
+                        <div class="top">
+                            <div class="title">${review.title}</div>
+                            <span class="unit-tag">📚 ${review.unit}</span>
+                        </div>
+                        <div class="desc">${review.description}</div>
+                        <div class="bottom">
+                            <div class="info">
+                                ❓ ${review.questions} أسئلة
+                                <br />
+                                📅 ${review.date}
+                            </div>
+                            <div class="actions">
+                                <button class="btn-share" onclick="shareReview(${review.id})" title="مشاركة عبر واتساب">📤</button>
+                                <button class="btn-edit" onclick="editReview(${review.id})" title="تعديل">✏️</button>
+                                <button class="btn-delete" onclick="deleteReview(${review.id})" title="حذف">🗑️</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+            container.innerHTML = html;
+            document.getElementById('reviewsCount').textContent = demoReviews.length + ' مراجعة';
+        }
+
+        // ================================================================
+        // 🚀 تشغيل الصفحة
+        // ================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 MathPlus - لوحة المعلم');
+
+            checkTeacherAccess().then(function(isTeacher) {
+                if (isTeacher) {
+                    renderReviews();
+                }
+            });
+
+            console.log('✅ جاهز!');
+        });
+    </script>
+
+    <style>
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+
+</body>
+</html>

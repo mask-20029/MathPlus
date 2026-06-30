@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>قوانين الاحتمالات - الدرس التفاعلي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet" />
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary: #0EA5E9;
+            --primary-dark: #0284C7;
+            --primary-light: #E0F2FE;
+            --secondary: #F59E0B;
+            --secondary-light: #FEF3C7;
+            --bg: #F8FAFC;
+            --text-dark: #0F172A;
+            --text-light: #64748B;
+            --white: #FFFFFF;
+            --shadow: 0 8px 30px rgba(14, 165, 233, 0.15);
+            --radius: 16px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Cairo', sans-serif; background: var(--bg); display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; direction: rtl; }
+        .phone { max-width: 440px; width: 100%; background: var(--white); border-radius: 28px; box-shadow: var(--shadow); overflow: hidden; }
+        .topbar { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 12px 16px 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .topbar .icon-big { font-size: 22px; }
+        .topbar .title-group { flex: 1; }
+        .topbar .title { font-size: 17px; font-weight: 700; }
+        .topbar .sub { font-size: 11px; color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.15); padding: 2px 12px; border-radius: 30px; display: inline-block; }
+        .topbar .school { font-size: 11px; opacity: 0.9; display: block; }
+        .tabs-wrapper { background: var(--primary-light); padding: 10px 0 4px; border-bottom: 2px solid rgba(14,165,233,0.08); position: sticky; top: 0; z-index: 10; }
+        .tabs-nav { display: flex; align-items: center; gap: 4px; padding: 0 8px; position: relative; }
+        .tabs-scroll { display: flex; gap: 4px; overflow-x: auto; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; flex: 1; padding: 2px 0; }
+        .tabs-scroll::-webkit-scrollbar { height: 3px; }
+        .tabs-scroll::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+        .tabs-scroll::-webkit-scrollbar-track { background: rgba(14,165,233,0.08); border-radius: 10px; }
+        .tab-btn { flex: 0 0 auto; padding: 6px 12px; background: var(--white); border: none; border-radius: 30px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 11px; color: var(--text-light); cursor: pointer; scroll-snap-align: start; transition: all var(--transition); white-space: nowrap; box-shadow: 0 1px 4px rgba(0,0,0,0.04); display: flex; align-items: center; gap: 3px; }
+        .tab-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(14,165,233,0.12); }
+        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 16px rgba(14,165,233,0.25); }
+        .tab-btn .icon { font-size: 12px; }
+        .tab-arrow { flex: 0 0 28px; height: 28px; border: none; border-radius: 50%; background: var(--white); color: var(--primary-dark); font-size: 14px; cursor: pointer; transition: all var(--transition); box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; align-items: center; justify-content: center; font-family: 'Cairo', sans-serif; font-weight: 700; }
+        .tab-arrow:hover { background: var(--primary); color: white; transform: scale(1.05); }
+        .tab-arrow:active { transform: scale(0.95); }
+        .tab-arrow.disabled { opacity: 0.2; pointer-events: none; }
+        .dots-row { display: flex; justify-content: center; gap: 5px; padding: 6px 0 4px; background: var(--primary-light); }
+        .dots-row span { width: 7px; height: 7px; border-radius: 50%; background: #cbd5e1; display: inline-block; transition: all var(--transition); cursor: pointer; }
+        .dots-row span.active { background: var(--secondary); width: 22px; border-radius: 10px; }
+        .tab-indicator { text-align: center; font-size: 11px; color: var(--text-light); padding: 2px 0 6px; background: var(--primary-light); }
+        .tab-indicator span { font-weight: 700; color: var(--primary-dark); }
+        .content-area { background: var(--white); min-height: 300px; position: relative; overflow: hidden; padding: 0; }
+        .content-slide { padding: 16px 14px 14px; text-align: center; display: none; animation: fadeSlide 0.35s ease forwards; }
+        .content-slide.active { display: block; }
+        @keyframes fadeSlide { 0% { opacity: 0; transform: translateY(16px); } 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes warnFade { 0% { opacity:0; transform:translateY(-4px); } 15% { opacity:1; transform:translateY(0); } 75% { opacity:1; } 100% { opacity:0; } }
+        .content-slide .big-icon { font-size: 40px; margin-bottom: 4px; }
+        .content-slide .label { font-weight: 700; color: var(--text-dark); font-size: 19px; margin-bottom: 4px; }
+        .content-slide .desc { color: var(--text-light); font-size: 14px; line-height: 1.8; max-width: 320px; margin: 0 auto; }
+        .content-slide .hint { margin-top: 12px; padding: 8px 12px; background: var(--secondary-light); border-radius: 12px; font-size: 12px; color: #92400E; border-right: 3px solid var(--secondary); text-align: right; }
+        .info-box { background: #F0F9FF; border-radius: 14px; padding: 12px 14px; margin-top: 8px; text-align: right; width: 100%; max-width: 320px; border-right: 4px solid var(--primary); }
+        .info-box.gold { background: var(--secondary-light); border-right-color: var(--secondary); }
+        .info-box.green { background: #F0FDF4; border-right-color: #22C55E; }
+        .info-box .box-title { font-weight: 700; color: var(--text-dark); margin-bottom: 4px; font-size: 13px; }
+        .info-box ul { list-style: none; padding: 0; margin: 0; font-size: 12px; color: #334155; line-height: 2.2; }
+        .info-box ul li { padding-right: 4px; }
+        .accordion-inner { margin-top: 6px; width: 100%; max-width: 320px; }
+        .accordion-inner .acc-item { background: #F8FAFC; border-radius: 12px; margin-bottom: 6px; border-right: 4px solid #cbd5e1; overflow: hidden; transition: all var(--transition); }
+        .accordion-inner .acc-item.active { border-right-color: var(--primary); }
+        .accordion-inner .acc-head { padding: 8px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 700; font-size: 13px; color: var(--text-dark); background: #F8FAFC; transition: background var(--transition); font-family: 'Cairo', sans-serif; border: none; width: 100%; text-align: right; }
+        .accordion-inner .acc-head:hover { background: #f1f5f9; }
+        .accordion-inner .acc-head .arrow { font-size: 13px; opacity: 0.4; transition: transform var(--transition); }
+        .accordion-inner .acc-item.active .acc-head .arrow { transform: rotate(180deg); opacity: 0.8; }
+        .accordion-inner .acc-body { padding: 0 12px 10px; display: none; font-size: 12px; color: #475569; line-height: 2; text-align: right; }
+        .accordion-inner .acc-item.active .acc-body { display: block; }
+        .input-group { background: #F8FAFC; border-radius: 14px; padding: 14px; margin-top: 12px; width: 100%; max-width: 320px; text-align: right; }
+        .input-group label { display: block; font-weight: 700; font-size: 13px; color: var(--text-dark); margin-bottom: 3px; }
+        .input-group input, .input-group select { width: 100%; padding: 8px 12px; border: 2px solid #e2e8f0; border-radius: 10px; font-size: 13px; font-family: 'Cairo', sans-serif; background: white; color: var(--text-dark); transition: border-color var(--transition); margin-bottom: 6px; }
+        .input-group input:focus, .input-group select:focus { outline: none; border-color: var(--primary); }
+        .input-group input::placeholder { color: #a0aec0; font-size: 12px; }
+        .input-group .btn-start { width: 100%; padding: 8px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; font-family: 'Cairo', sans-serif; cursor: pointer; transition: all var(--transition); margin-top: 4px; }
+        .input-group .btn-start:hover { transform: scale(1.02); box-shadow: 0 4px 16px rgba(14,165,233,0.3); }
+        .summary-box { margin-top: 12px; padding: 10px 14px; background: #F8FAFC; border-radius: 10px; border: 1px solid #E2E8F0; width: 100%; max-width: 320px; text-align: right; }
+        .summary-box .sum-title { font-weight: 700; color: var(--text-dark); font-size: 13px; margin-bottom: 4px; }
+        .summary-box ul { list-style: none; padding: 0; margin: 0; font-size: 12px; color: #475569; line-height: 2; }
+        .nav-buttons { display: flex; gap: 10px; padding: 10px 16px 14px; background: var(--white); border-top: 1px solid #f1f5f9; }
+        .nav-buttons button { flex: 1; padding: 8px; border: none; border-radius: 12px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; transition: all var(--transition); }
+        .nav-buttons .prev { background: #f1f5f9; color: var(--text-dark); }
+        .nav-buttons .prev:hover { background: #e2e8f0; }
+        .nav-buttons .next { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+        .nav-buttons .next:hover { transform: scale(1.02); box-shadow: 0 4px 16px rgba(14,165,233,0.3); }
+        .nav-buttons .next:active, .nav-buttons .prev:active { transform: scale(0.98); }
+        .footer { padding: 8px 10px; text-align: center; font-size: 11px; color: var(--text-light); background: #f8fafc; border-top: 1px solid #f1f5f9; opacity: 0.8; }
+        .footer .teacher { font-weight: 700; color: var(--primary-dark); }
+
+        /* القسمة العمودية */
+        .fraction { display: inline-block; text-align: center; vertical-align: middle; margin: 0 3px; }
+        .fraction .num { display: block; font-weight: 700; font-size: 16px; border-bottom: 2px solid #333; padding: 0 6px 2px; }
+        .fraction .den { display: block; font-weight: 700; font-size: 16px; padding: 2px 6px 0; }
+
+        /* أشكال فين */
+        .venn-box { background: #f8f9fa; border-radius: 12px; padding: 10px 6px 6px; margin: 6px 0; text-align: center; }
+        .venn-box .venn-title { font-weight: 700; font-size: 12px; color: var(--text-dark); margin-bottom: 4px; }
+        .venn-box .venn-note { font-size: 11px; color: #64748B; margin-top: 4px; }
+        .venn-container { position: relative; width: 100%; max-width: 280px; height: 160px; margin: 0 auto; }
+        .venn-container .circle { position: absolute; width: 110px; height: 110px; border-radius: 50%; border: 2px solid; }
+        .venn-container .circle-a { left: 35px; top: 20px; background: rgba(59,130,246,0.30); border-color: #3b82f6; }
+        .venn-container .circle-b { left: 115px; top: 20px; background: rgba(245,158,11,0.30); border-color: #b8860b; }
+        .venn-container .circle-b-disjoint { left: 160px; top: 20px; background: rgba(245,158,11,0.30); border-color: #b8860b; }
+        .venn-container .label-top-a { position: absolute; top: 0px; left: 80px; color: #1d4ed8; font-weight: 700; font-size: 16px; }
+        .venn-container .label-top-b { position: absolute; top: 0px; left: 160px; color: #a16207; font-weight: 700; font-size: 16px; }
+        .venn-container .label-top-b-disjoint { position: absolute; top: 0px; left: 200px; color: #a16207; font-weight: 700; font-size: 16px; }
+        .venn-container .label-elements { position: absolute; top: 90px; font-size: 11px; font-weight: 700; color: #333; }
+        .venn-container .label-a-elements { left: 60px; }
+        .venn-container .label-b-elements { left: 170px; }
+        .venn-container .label-b-elements-disjoint { left: 210px; }
+
+        /* أزرار التنقل */
+        .btn-go-to-practice { display: inline-block; margin-top: 10px; padding: 6px 16px; background: linear-gradient(135deg, #22C55E, #16A34A); color: white; border: none; border-radius: 30px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; transition: all var(--transition); box-shadow: 0 2px 10px rgba(34,197,94,0.3); }
+        .btn-go-to-practice:hover { transform: scale(1.04); box-shadow: 0 4px 16px rgba(34,197,94,0.4); }
+        .btn-back-to-lesson { display: inline-block; margin-top: 10px; padding: 6px 16px; background: linear-gradient(135deg, #F59E0B, #D97706); color: white; border: none; border-radius: 30px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; transition: all var(--transition); box-shadow: 0 2px 10px rgba(245,158,11,0.3); }
+        .btn-back-to-lesson:hover { transform: scale(1.04); box-shadow: 0 4px 16px rgba(245,158,11,0.4); }
+
+        /* ملاحظة أسفل زر الانتقال */
+        .practice-note { font-size: 11px; color: var(--text-light); margin-top: 6px; background: #f0fdf4; padding: 4px 8px; border-radius: 6px; border-right: 2px solid #22C55E; text-align: right; }
+
+        /* عناصر التدريبات */
+        .quiz-item { background: #F8FAFC; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #E2E8F0; text-align: right; }
+        .quiz-item .q-title { font-weight: 700; font-size: 13px; color: var(--text-dark); margin-bottom: 3px; }
+        .quiz-item .q-text { font-size: 12px; color: #334155; line-height: 1.8; }
+        .quiz-item .options { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; justify-content: center; }
+        .quiz-item .options button { padding: 3px 14px; border: 2px solid #e2e8f0; border-radius: 8px; background: white; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 12px; font-weight: 700; transition: all var(--transition); }
+        .quiz-item .options button:hover { background: var(--primary-light); border-color: var(--primary); }
+        .quiz-item .options button.correct { background: #D1FAE5; border-color: #22C55E; color: #166534; pointer-events: none; }
+        .quiz-item .options button.wrong { background: #FEE2E2; border-color: #EF4444; color: #991B1B; pointer-events: none; }
+        .quiz-feedback { margin-top: 4px; font-weight: 700; font-size: 12px; min-height: 20px; }
+        .word-bank { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; justify-content: center; }
+        .word-bank button { padding: 3px 12px; border: 2px solid #cbd5e1; border-radius: 20px; background: white; cursor: pointer; font-family: 'Cairo', sans-serif; font-size: 12px; font-weight: 700; transition: all var(--transition); }
+        .word-bank button:hover { background: var(--primary-light); border-color: var(--primary); }
+        .word-bank button.correct { background: #D1FAE5; border-color: #22C55E; color: #166534; pointer-events: none; }
+        .word-bank button.wrong { background: #FEE2E2; border-color: #EF4444; color: #991B1B; pointer-events: none; }
+
+        /* زر رؤية الإجابة - مقفل افتراضياً */
+        .btn-show-solution { display: inline-block; margin-top: 4px; padding: 3px 12px; background: #e2e8f0; color: #94a3b8; border: 1px solid #cbd5e1; border-radius: 20px; font-family: 'Cairo', sans-serif; font-size: 11px; font-weight: 700; cursor: not-allowed; transition: all var(--transition); opacity: 0.65; pointer-events: auto; }
+        .btn-show-solution.enabled { opacity: 1; cursor: pointer; background: #E0F2FE; color: var(--primary-dark); border: 1px solid var(--primary); }
+        .btn-show-solution.enabled:hover { background: var(--primary); color: white; }
+        .solution-box { background: #F0F9FF; padding: 8px 10px; border-radius: 8px; margin-top: 4px; text-align: right; border-right: 3px solid var(--primary); display: none; font-size: 12px; color: #1e293b; line-height: 1.8; }
+        .solution-box .sol-title { font-weight: 700; color: var(--primary-dark); }
+        .solution-box .fraction .num, .solution-box .fraction .den { font-size: 13px; }
+
+        /* عدادات */
+        .section-counter { display: flex; justify-content: space-between; align-items: center; background: #f1f5f9; padding: 4px 12px; border-radius: 8px; margin-top: 6px; font-size: 12px; font-weight: 700; }
+        .section-counter .correct-count { color: #16A34A; }
+        .section-counter .wrong-count { color: #DC2626; }
+        .section-counter .btn-details { background: var(--primary); color: white; border: none; border-radius: 20px; padding: 2px 12px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 11px; cursor: pointer; transition: all var(--transition); }
+        .section-counter .btn-details:hover { transform: scale(1.05); }
+
+        /* عدادات التدريبات الختامية */
+        .final-counters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #f8fafc; padding: 8px 10px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #e2e8f0; }
+        .final-counters .counter-item { font-size: 11px; font-weight: 700; display: flex; justify-content: space-between; background: white; padding: 2px 8px; border-radius: 6px; }
+        .final-counters .counter-item .correct-count { color: #16A34A; }
+        .final-counters .counter-item .wrong-count { color: #DC2626; }
+        .final-total-counter { background: var(--primary-light); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 14px; text-align: center; margin-top: 8px; border: 2px solid var(--primary); }
+        .final-total-counter .correct-count { color: #16A34A; }
+        .final-total-counter .wrong-count { color: #DC2626; }
+
+        /* نافذة التفاصيل */
+        .details-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; padding: 20px; }
+        .details-modal.active { display: flex; }
+        .details-modal .modal-content { background: white; max-width: 400px; width: 100%; max-height: 80vh; overflow-y: auto; border-radius: 16px; padding: 20px; position: relative; direction: rtl; }
+        .details-modal .modal-close { position: sticky; top: 0; float: left; background: #fee2e2; border: none; border-radius: 50%; width: 30px; height: 30px; font-size: 18px; cursor: pointer; font-weight: 700; color: #991B1B; }
+        .details-modal .modal-title { font-weight: 700; font-size: 16px; margin-bottom: 10px; }
+        .detail-item { border-bottom: 1px solid #e2e8f0; padding: 8px 0; font-size: 13px; }
+        .detail-item .q { font-weight: 700; }
+        .detail-item .user-ans { color: var(--primary-dark); }
+        .detail-item .correct-ans { color: #16A34A; }
+        .detail-item .wrong-mark { color: #DC2626; font-weight: 700; }
+
+        /* التقرير */
+        .report-box { background: linear-gradient(135deg, #F0F9FF, #E0F2FE); padding: 16px; border-radius: 12px; border: 2px solid var(--primary); margin-top: 14px; text-align: right; }
+        .report-box .report-title { font-weight: 700; font-size: 18px; color: var(--text-dark); margin-bottom: 8px; text-align: center; }
+        .report-box .report-detail { font-size: 14px; color: #334155; line-height: 2; }
+        .report-box .report-recommend { font-weight: 700; padding: 4px 12px; border-radius: 8px; display: inline-block; margin-top: 4px; }
+        .btn-report-action { background: linear-gradient(135deg, #8B5CF6, #7C3AED); color: white; border: none; border-radius: 30px; padding: 8px 20px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: all var(--transition); margin-top: 10px; }
+        .btn-report-action:hover { transform: scale(1.04); box-shadow: 0 4px 16px rgba(139,92,246,0.4); }
+        .btn-reset { background: linear-gradient(135deg, #F59E0B, #D97706); color: white; border: none; border-radius: 30px; padding: 8px 20px; font-family: 'Cairo', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: all var(--transition); margin-top: 10px; }
+        .btn-reset:hover { transform: scale(1.04); box-shadow: 0 4px 16px rgba(245,158,11,0.4); }
+
+        @media (max-width: 480px) {
+            .tab-btn { font-size: 10px; padding: 5px 10px; }
+            .topbar .title { font-size: 15px; }
+            .content-slide .label { font-size: 17px; }
+            .content-slide .desc { font-size: 13px; }
+            .content-slide { padding: 12px 10px 10px; }
+            .tab-arrow { flex: 0 0 24px; height: 24px; font-size: 12px; }
+            .nav-buttons button { font-size: 12px; padding: 6px; }
+            .venn-container { max-width: 240px; height: 140px; }
+            .venn-container .circle { width: 90px; height: 90px; }
+            .venn-container .circle-a { left: 25px; top: 15px; }
+            .venn-container .circle-b { left: 100px; top: 15px; }
+            .venn-container .circle-b-disjoint { left: 135px; top: 15px; }
+            .venn-container .label-top-a { left: 65px; font-size: 14px; }
+            .venn-container .label-top-b { left: 140px; font-size: 14px; }
+            .venn-container .label-top-b-disjoint { left: 170px; font-size: 14px; }
+            .venn-container .label-elements { font-size: 10px; }
+            .venn-container .label-a-elements { left: 45px; }
+            .venn-container .label-b-elements { left: 145px; }
+            .venn-container .label-b-elements-disjoint { left: 175px; }
+            .final-counters { grid-template-columns: 1fr 1fr; font-size: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="phone">
+
+    <!-- ===== الشريط العلوي ===== -->
+    <div class="topbar">
+        <span class="icon-big">📊</span>
+        <div class="title-group">
+            <span class="title">قوانين الاحتمالات</span>
+            <span class="school">🏫 مدرسة ذكور رفح الإعدادية أ</span>
+        </div>
+        <span class="sub">الصف السابع</span>
+    </div>
+
+    <!-- ===== التبويبات ===== -->
+    <div class="tabs-wrapper">
+        <div class="tabs-nav">
+            <button class="tab-arrow" id="tabPrev" aria-label="السابق">‹</button>
+            <div class="tabs-scroll" id="tabsScroll">
+                <button class="tab-btn active" data-index="0"><span class="icon">🏠</span> الرئيسية</button>
+                <button class="tab-btn" data-index="1"><span class="icon">🎯</span> الأهداف</button>
+                <button class="tab-btn" data-index="2"><span class="icon">📚</span> خبرات سابقة</button>
+                <button class="tab-btn" data-index="3"><span class="icon">🧮</span> شرح الدرس</button>
+                <button class="tab-btn" data-index="4"><span class="icon">📝</span> تدريبات</button>
+                <button class="tab-btn" data-index="5"><span class="icon">🏁</span> تدريبات ختامية</button>
+                <button class="tab-btn" data-index="6"><span class="icon">📖</span> تعلمنا لليوم</button>
+                <button class="tab-btn" data-index="7"><span class="icon">🏆</span> انجازاتي</button>
+            </div>
+            <button class="tab-arrow" id="tabNext" aria-label="التالي">›</button>
+        </div>
+        <div class="dots-row" id="dotsRow">
+            <span class="active" data-index="0"></span><span data-index="1"></span><span data-index="2"></span>
+            <span data-index="3"></span><span data-index="4"></span><span data-index="5"></span>
+            <span data-index="6"></span><span data-index="7"></span>
+        </div>
+        <div class="tab-indicator">التبويب الحالي: <span id="currentTabLabel">الرئيسية</span></div>
+    </div>
+
+    <!-- ===== المحتوى ===== -->
+    <div class="content-area" id="contentArea">
+
+        <!-- ========================================================= -->
+        <!-- التبويب 0: الرئيسية (تم حذف حقول إدخال الاسم والشعبة) -->
+        <!-- ========================================================= -->
+        <div class="content-slide active" data-index="0">
+            <div class="big-icon">🏠</div>
+            <div class="label">الرئيسية</div>
+            <div class="desc">
+                <p style="margin-bottom:6px;">👋 مرحباً بك في درس <strong>قوانين الاحتمالات</strong>! 🎲</p>
+                <p style="font-size:13px; line-height:2; color:#475569;">علم الاحتمالات هو فرع من فروع الرياضيات<br />يهتم بدراسة حتمية وقوع الأحداث المختلفة.</p>
+            </div>
+            <div class="hint" style="margin-top:10px;">💡 <strong>نصيحة:</strong> اقرأ التبويبات بالترتيب، وطبّق ما تتعلمه في الأمثلة التفاعلية.</div>
+            <!-- تم حذف input-group بالكامل -->
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- التبويب 1: الأهداف -->
+        <!-- ========================================================= -->
+        <div class="content-slide" data-index="1">
+            <div class="big-icon">🎯</div>
+            <div class="label">أهداف الدرس</div>
+            <div class="desc"><p style="margin-bottom:8px; font-size:14px; color:#475569;">في نهاية هذا الدرس، ستكون قادراً على:</p></div>
+            <div class="info-box">
+                <div class="box-title">📖 المفاهيم الجديدة</div>
+                <ul>
+                    <li>✅ أن <strong>تُعرِّف</strong> مفهوم <strong>اتحاد حادثين</strong>.</li>
+                    <li>✅ أن <strong>تُعرِّف</strong> مفهوم <strong>تقاطع حادثين</strong>.</li>
+                    <li>✅ أن <strong>تُعرِّف</strong> مفهوم <strong>الأحداث المتنافية</strong>.</li>
+                </ul>
+            </div>
+            <div class="info-box gold" style="margin-top:8px;">
+                <div class="box-title">🧮 الحساب والتطبيق</div>
+                <ul>
+                    <li>✅ أن <strong>تحسب</strong> احتمال <strong>اتحاد حدثين</strong> باستخدام القانون: <br /><span style="background:#FEF3C7; padding:2px 6px; border-radius:4px; font-weight:700; font-size:12px;">ل(ح₁ ∪ ح₂) = ل(ح₁) + ل(ح₂) − ل(ح₁ ∩ ح₂)</span></li>
+                    <li>✅ أن <strong>تحسب</strong> احتمال <strong>تقاطع حدثين</strong> باستخدام القانون: <br /><span style="background:#FEF3C7; padding:2px 6px; border-radius:4px; font-weight:700; font-size:12px;">ل(ح₁ ∩ ح₂) = ل(ح₁) + ل(ح₂) − ل(ح₁ ∪ ح₂)</span></li>
+                    <li>✅ أن <strong>تحسب</strong> احتمال <strong>اتحاد حدثين متنافيين</strong> باستخدام القانون: <br /><span style="background:#FEF3C7; padding:2px 6px; border-radius:4px; font-weight:700; font-size:12px;">ل(ح₁ ∪ ح₂) = ل(ح₁) + ل(ح₂)</span></li>
+                    <li>✅ أن <strong>تطبّق</strong> قوانين الاحتمالات في حل <strong>مسائل حياتية ورياضية</strong>.</li>
+                </ul>
+            </div>
+            <div class="info-box green" style="margin-top:8px;">
+                <div class="box-title">📊 التفسير والمقارنة</div>
+                <ul>
+                    <li>✅ أن <strong>تفسّر</strong> نتائج الاحتمالات وتفهم دلالتها.</li>
+                    <li>✅ أن <strong>تقارن</strong> بين الاحتمال النظري والاحتمال التجريبي.</li>
+                </ul>
+            </div>
+            <div class="hint" style="margin-top:10px; background:#FEF2F2; border-right-color:#EF4444;">📌 <strong>تذكير:</strong> المفاهيم السابقة (التجربة العشوائية، الفضاء العيني، الحدث) تم دراستها مسبقاً، وسنركّز اليوم على الجديد.</div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- التبويب 2: خبرات سابقة (كاملة) -->
+        <!-- ========================================================= -->
+        <div class="content-slide" data-index="2">
+            <div class="big-icon">📚</div>
+            <div class="label">الخبرات السابقة</div>
+            <div class="desc"><p style="margin-bottom:8px; font-size:14px; color:#475569;">اضغط على أي جزء لمراجعته:</p></div>
+            <div class="accordion-inner">
+
+                <!-- 1. التجربة العشوائية -->
+                <div class="acc-item">
+                    <button class="acc-head" onclick="toggleAccordion(this)"><span>🎲 التجربة العشوائية</span><span class="arrow">▾</span></button>
+                    <div class="acc-body">
+                        <p><strong>المعنى:</strong> هي التجربة التي يمكن <strong>ملاحظتها</strong> و <strong>تحديد النواتج الممكنة</strong> قبل إجرائها.</p>
+                        <p><strong>مثال:</strong> رمي حجر نرد، رمي قطعة نقود، سحب كرة من كيس.</p>
+                        <div style="background:#E0F2FE; padding:4px 10px; border-radius:6px; margin-top:4px; font-size:12px;">📌 عند رمي حجر نرد، يمكننا تحديد النواتج الممكنة مسبقاً: {١، ٢، ٣، ٤، ٥، ٦}</div>
+                        <div style="margin-top:8px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ١:</div>
+                            <p style="font-size:12px; margin:4px 0;">"رمي قطعة نقود" هي تجربة عشوائية.</p>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkExperiment1(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkExperiment1(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="expFeedback1" class="quiz-feedback"></div>
+                        </div>
+                        <div style="margin-top:6px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ٢:</div>
+                            <p style="font-size:12px; margin:4px 0;">"حساب ٢ + ٢" هي تجربة عشوائية.</p>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkExperiment2(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkExperiment2(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="expFeedback2" class="quiz-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. الفضاء العيني -->
+                <div class="acc-item">
+                    <button class="acc-head" onclick="toggleAccordion(this)"><span>📋 الفضاء العيني ( Ω )</span><span class="arrow">▾</span></button>
+                    <div class="acc-body">
+                        <p><strong>المعنى:</strong> مجموعة <strong>جميع النواتج الممكنة</strong> للتجربة العشوائية.</p>
+                        <p><strong>مثال:</strong> عند رمي حجر نرد: <strong>Ω = {١، ٢، ٣، ٤، ٥، ٦}</strong></p>
+                        <div style="background:#FEF3C7; padding:4px 10px; border-radius:6px; margin-top:4px; font-size:12px;">📌 عدد عناصر الفضاء العيني = ع(Ω) = ٦</div>
+                        <div style="margin-top:8px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ١:</div>
+                            <p style="font-size:12px; margin:4px 0;">الفضاء العيني لرمي قطعة نقود هو {صورة، كتابة}.</p>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkSpace1(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkSpace1(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="spaceFeedback1" class="quiz-feedback"></div>
+                        </div>
+                        <div style="margin-top:6px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ٢:</div>
+                            <p style="font-size:12px; margin:4px 0;">الفضاء العيني لرمي حجر نرد هو {١، ٢، ٣، ٤، ٥، ٦}.</p>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkSpace2(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkSpace2(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="spaceFeedback2" class="quiz-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. الحدث -->
+                <div class="acc-item">
+                    <button class="acc-head" onclick="toggleAccordion(this)"><span>🎯 الحدث (ح)</span><span class="arrow">▾</span></button>
+                    <div class="acc-body">
+                        <p><strong>المعنى:</strong> مجموعة جزئية من الفضاء العيني (نتيجة أو أكثر).</p>
+                        <p><strong>مثال:</strong> عند رمي حجر نرد، حدث ظهور عدد زوجي: <strong>ح = {٢، ٤، ٦}</strong></p>
+                        <div style="background:#D1FAE5; padding:4px 10px; border-radius:6px; margin-top:4px; font-size:12px;">📌 عدد عناصر الحدث = ع(ح) = ٣</div>
+                        <div style="margin-top:8px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ١:</div>
+                            <p style="font-size:12px; margin:4px 0;">حدث ظهور عدد فردي عند رمي حجر نرد هو {١، ٣، ٥}.</p>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkEvent1(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkEvent1(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="eventFeedback1" class="quiz-feedback"></div>
+                        </div>
+                        <div style="margin-top:6px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ٢:</div>
+                            <p style="font-size:12px; margin:4px 0;">حدث ظهور عدد ٧ عند رمي حجر نرد هو {٧}.</p>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkEvent2(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkEvent2(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="eventFeedback2" class="quiz-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. احتمال الحدث -->
+                <div class="acc-item">
+                    <button class="acc-head" onclick="toggleAccordion(this)"><span>📐 احتمال الحدث ل(ح)</span><span class="arrow">▾</span></button>
+                    <div class="acc-body">
+                        <p><strong>القانون:</strong></p>
+                        <div style="display:flex; justify-content:center; align-items:center; gap:16px; margin:6px 0; flex-wrap:wrap;">
+                            <div style="text-align:center; background:#EDE9FE; padding:6px 16px; border-radius:8px;">
+                                <div style="font-weight:700; font-size:18px; border-bottom:2px solid #333; padding-bottom:2px;">ع(ح)</div>
+                                <div style="font-weight:700; font-size:18px; padding-top:2px;">ع(Ω)</div>
+                            </div>
+                            <span style="font-size:18px; font-weight:700;">= ل(ح)</span>
+                        </div>
+                        <p><strong>مثال:</strong> عند رمي حجر نرد، احتمال ظهور عدد زوجي:</p>
+                        <div style="display:flex; justify-content:center; align-items:center; gap:16px; margin:6px 0; flex-wrap:wrap; background:#EDE9FE; padding:6px 12px; border-radius:8px;">
+                            <span class="fraction"><span class="num">٣</span><span class="den">٦</span></span>
+                            <span style="font-size:16px; font-weight:700;">= ٠,٥</span>
+                        </div>
+                        <div style="margin-top:8px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ١:</div>
+                            <p style="font-size:12px; margin:4px 0;">إذا كان ع(ح) = ٢ و ع(Ω) = ٦، فإن:</p>
+                            <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin:4px 0;">
+                                <span class="fraction"><span class="num">٢</span><span class="den">٦</span></span>
+                                <span style="font-size:14px; font-weight:700;">= ل(ح)</span>
+                            </div>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkProb1(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkProb1(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="probFeedback1" class="quiz-feedback"></div>
+                        </div>
+                        <div style="margin-top:6px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ٢:</div>
+                            <p style="font-size:12px; margin:4px 0;">إذا كان ع(ح) = ٤ و ع(Ω) = ٨، فإن:</p>
+                            <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin:4px 0;">
+                                <span class="fraction"><span class="num">٤</span><span class="den">٨</span></span>
+                                <span style="font-size:14px; font-weight:700;">= ل(ح)</span>
+                            </div>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkProb2(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkProb2(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="probFeedback2" class="quiz-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. اتحاد المجموعات مع شكل فين -->
+                <div class="acc-item">
+                    <button class="acc-head" onclick="toggleAccordion(this)"><span>🔵 اتحاد المجموعات ( ∪ )</span><span class="arrow">▾</span></button>
+                    <div class="acc-body">
+                        <p><strong>المعنى:</strong> اتحاد مجموعتين هو مجموعة العناصر التي تنتمي إلى <strong>أو</strong> (أو كليهما).</p>
+                        <p style="font-size:12px; color:#64748B;">(يعبر عنها لفظياً بكلمة <strong>"أو"</strong>)</p>
+                        <div class="venn-box">
+                            <div class="venn-title">📍 مجموعتان متقاطعتان (يوجد عناصر مشتركة)</div>
+                            <div class="venn-container">
+                                <div class="label-top-a">أ</div>
+                                <div class="label-top-b">ب</div>
+                                <div class="circle circle-a"></div>
+                                <div class="circle circle-b"></div>
+                                <div class="label-elements label-a-elements">عناصر أ</div>
+                                <div class="label-elements label-b-elements">عناصر ب</div>
+                            </div>
+                            <div class="venn-note">📌 أ ∪ ب = جميع العناصر في الدائرتين</div>
+                        </div>
+                        <div class="venn-box">
+                            <div class="venn-title">📍 مجموعتان منفصلتان (لا توجد عناصر مشتركة)</div>
+                            <div class="venn-container">
+                                <div class="label-top-a">أ</div>
+                                <div class="label-top-b-disjoint">ب</div>
+                                <div class="circle circle-a"></div>
+                                <div class="circle circle-b-disjoint"></div>
+                                <div class="label-elements label-a-elements">عناصر أ</div>
+                                <div class="label-elements label-b-elements-disjoint">عناصر ب</div>
+                            </div>
+                            <div class="venn-note">📌 أ ∪ ب = أ + ب (لا يوجد تداخل)</div>
+                        </div>
+                        <p><strong>مثال:</strong> أ = {١، ٢، ٣} ، ب = {٣، ٤، ٥}</p>
+                        <div style="background:#E0F2FE; padding:4px 10px; border-radius:6px; margin-top:4px; font-size:12px; font-weight:700;">📌 أ ∪ ب = {١، ٢، ٣، ٤، ٥}</div>
+                        <div style="margin-top:8px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ١:</div>
+                            <p style="font-size:12px; margin:4px 0;">أ = {١، ٢} ، ب = {٢، ٣} ، أ ∪ ب = {١، ٢، ٣}</p>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkUnion1(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkUnion1(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="unionFeedback1" class="quiz-feedback"></div>
+                        </div>
+                        <div style="margin-top:6px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ٢:</div>
+                            <p style="font-size:12px; margin:4px 0;">أ = {١، ٢} ، ب = {٣، ٤} ، أ ∪ ب = {١، ٢، ٣، ٤}</p>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkUnion2(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkUnion2(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="unionFeedback2" class="quiz-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. تقاطع المجموعات مع شكل فين -->
+                <div class="acc-item">
+                    <button class="acc-head" onclick="toggleAccordion(this)"><span>🟡 تقاطع المجموعات ( ∩ )</span><span class="arrow">▾</span></button>
+                    <div class="acc-body">
+                        <p><strong>المعنى:</strong> تقاطع مجموعتين هو مجموعة العناصر <strong>المشتركة</strong> بينهما.</p>
+                        <p style="font-size:12px; color:#64748B;">(يعبر عنها لفظياً بكلمة <strong>"و"</strong>)</p>
+                        <div class="venn-box">
+                            <div class="venn-title">📍 مجموعتان متقاطعتان (يوجد عناصر مشتركة)</div>
+                            <div class="venn-container">
+                                <div class="label-top-a">أ</div>
+                                <div class="label-top-b">ب</div>
+                                <div class="circle circle-a"></div>
+                                <div class="circle circle-b"></div>
+                                <div class="label-elements label-a-elements">عناصر أ</div>
+                                <div class="label-elements label-b-elements">عناصر ب</div>
+                            </div>
+                            <div class="venn-note">📌 أ ∩ ب = المنطقة المشتركة فقط</div>
+                        </div>
+                        <div class="venn-box">
+                            <div class="venn-title">📍 مجموعتان منفصلتان (لا توجد عناصر مشتركة)</div>
+                            <div class="venn-container">
+                                <div class="label-top-a">أ</div>
+                                <div class="label-top-b-disjoint">ب</div>
+                                <div class="circle circle-a"></div>
+                                <div class="circle circle-b-disjoint"></div>
+                                <div class="label-elements label-a-elements">عناصر أ</div>
+                                <div class="label-elements label-b-elements-disjoint">عناصر ب</div>
+                            </div>
+                            <div class="venn-note">📌 أ ∩ ب = ∅ (لا يوجد تداخل)</div>
+                        </div>
+                        <p><strong>مثال:</strong> أ = {١، ٢، ٣} ، ب = {٣، ٤، ٥}</p>
+                        <div style="background:#FEF3C7; padding:4px 10px; border-radius:6px; margin-top:4px; font-size:12px; font-weight:700;">📌 أ ∩ ب = {٣}</div>
+                        <div style="margin-top:8px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ١:</div>
+                            <p style="font-size:12px; margin:4px 0;">أ = {١، ٢} ، ب = {٢، ٣} ، أ ∩ ب = {٢}</p>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkInter1(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkInter1(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="interFeedback1" class="quiz-feedback"></div>
+                        </div>
+                        <div style="margin-top:6px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ٢:</div>
+                            <p style="font-size:12px; margin:4px 0;">أ = {١، ٢} ، ب = {٣، ٤} ، أ ∩ ب = ∅</p>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkInter2(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkInter2(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="interFeedback2" class="quiz-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7. حالة خاصة -->
+                <div class="acc-item">
+                    <button class="acc-head" onclick="toggleAccordion(this)"><span>⚠️ حالة خاصة: التقاطع = ∅</span><span class="arrow">▾</span></button>
+                    <div class="acc-body">
+                        <p><strong>المعنى:</strong> عندما <strong>لا توجد</strong> أي عناصر مشتركة بين المجموعتين.</p>
+                        <div class="venn-box">
+                            <div class="venn-container">
+                                <div class="label-top-a">أ</div>
+                                <div class="label-top-b-disjoint">ب</div>
+                                <div class="circle circle-a"></div>
+                                <div class="circle circle-b-disjoint"></div>
+                                <div class="label-elements label-a-elements">عناصر أ</div>
+                                <div class="label-elements label-b-elements-disjoint">عناصر ب</div>
+                            </div>
+                            <div class="venn-note">📌 لا يوجد تداخل = أ ∩ ب = ∅</div>
+                        </div>
+                        <p><strong>مثال:</strong> أ = {١، ٢} ، ب = {٣، ٤}</p>
+                        <div style="background:#FFEBEE; padding:4px 10px; border-radius:6px; margin-top:4px; font-size:12px; font-weight:700; color:#D32F2F;">📌 أ ∩ ب = ∅ (مجموعة خالية)</div>
+                        <div style="background:#FFEBEE; padding:6px 10px; border-radius:8px; margin-top:6px; border-right:4px solid #D32F2F; font-size:12px; font-weight:700; color:#D32F2F;">⚡ هذه الحالة هي التي ستُستخدم مع <strong>الأحداث المتنافية</strong> في الدرس الجديد!</div>
+                        <div style="margin-top:8px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ١:</div>
+                            <p style="font-size:12px; margin:4px 0;">أ = {١، ٢} ، ب = {٣، ٤} ، أ ∩ ب = ∅</p>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkEmpty1(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkEmpty1(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="emptyFeedback1" class="quiz-feedback"></div>
+                        </div>
+                        <div style="margin-top:6px; padding:8px 12px; background:#F8FAFC; border-radius:10px;">
+                            <div style="font-weight:700; font-size:13px;">🧠 تدريب ٢:</div>
+                            <p style="font-size:12px; margin:4px 0;">أ = {١، ٢، ٣} ، ب = {٢، ٣، ٤} ، أ ∩ ب = ∅</p>
+                            <div style="display:flex; gap:8px; margin-top:4px;">
+                                <button onclick="checkEmpty2(this, false)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">صح</button>
+                                <button onclick="checkEmpty2(this, true)" style="padding:3px 16px; border:2px solid #e2e8f0; border-radius:8px; background:white; cursor:pointer; font-family:'Cairo',sans-serif; font-size:12px; font-weight:700;">خطأ</button>
+                            </div>
+                            <div id="emptyFeedback2" class="quiz-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="summary-box" style="margin-top:10px;">
+                <div class="sum-title">📌 خلاصة سريعة:</div>
+                <ul>
+                    <li>🎲 <strong>تجربة عشوائية</strong> ← يمكن تحديد نواتجها قبل إجرائها</li>
+                    <li>📋 <strong>الفضاء العيني (Ω)</strong> ← جميع النواتج الممكنة</li>
+                    <li>🎯 <strong>الحدث (ح)</strong> ← مجموعة جزئية من Ω</li>
+                    <li>📐 <strong>ل(ح)</strong> ← ع(ح) ÷ ع(Ω)</li>
+                    <li>🔵 <strong>الاتحاد (∪)</strong> ← عناصر "أو" (دون تكرار)</li>
+                    <li>🟡 <strong>التقاطع (∩)</strong> ← عناصر مشتركة "و"</li>
+                    <li>⚠️ <strong>التقاطع = ∅</strong> ← لا توجد عناصر مشتركة</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- التبويب 3: شرح الدرس (كامل مع التعديلات) -->
+        <!-- ========================================================= -->
+        <div class="content-slide" data-index="3">
+            <div class="big-icon">🧮</div>
+            <div class="label">شرح الدرس</div>
+            <div class="desc"><p style="margin-bottom:4px; font-size:14px; color:#475569;">في هذا التبويب سنتعلم قوانين الاحتمالات الأساسية مع أمثلة محلولة:</p></div>
+
+            <div class="accordion-inner" style="max-width:320px; margin:0 auto;">
+
+                <!-- أكورديون 1: اتحاد حدثين -->
+                <div class="acc-item" id="acc-union">
+                    <button class="acc-head" onclick="toggleAccordion(this)">
+                        <span>🔵 اتحاد حدثين ( ∪ )</span>
+                        <span class="arrow">▾</span>
+                    </button>
+                    <div class="acc-body" style="text-align:right;">
+
+                        <div style="background:#F8FAFC; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #0EA5E9;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">📌 تمهيد</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">في الدروس السابقة تعلمنا: <span style="font-weight:700;">ل(ح) = ع(ح) ÷ ع(Ω)</span></p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8; margin-top:4px;">والآن سنتعلم كيف نحسب احتمال وقوع <strong>أحد حدثين أو كليهما</strong> معاً.</p>
+                        </div>
+
+                        <div style="background:#F0F9FF; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #0EA5E9;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">🤔 ماذا نعني باتحاد حدثين؟</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">اتحاد حدثين هو مجموعة العناصر التي تنتمي إلى <strong>الحدث الأول</strong> أو <strong>الحدث الثاني</strong> أو <strong>كليهما</strong> معاً.</p>
+                            <div style="background:#E0F2FE; padding:3px 8px; border-radius:6px; margin-top:4px; text-align:center; font-weight:700; font-size:13px;">ح₁ ∪ ح₂</div>
+                            <div class="venn-box" style="margin-top:4px;">
+                                <div class="venn-container"><div class="label-top-a">ح₁</div><div class="label-top-b">ح₂</div><div class="circle circle-a"></div><div class="circle circle-b"></div><div class="label-elements label-a-elements">عناصر ح₁</div><div class="label-elements label-b-elements">عناصر ح₂</div></div>
+                                <div class="venn-note">📌 ح₁ ∪ ح₂ = كل ما في الدائرتين</div>
+                            </div>
+                        </div>
+
+                        <div style="background:#FEF3C7; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #F59E0B;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">💡 مثال</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">عند رمي حجر نرد مرة واحدة:</p>
+                            <div style="display:flex; justify-content:center; gap:8px; margin:4px 0; flex-wrap:wrap;">
+                                <div style="background:rgba(59,130,246,0.1); padding:3px 8px; border-radius:6px; border:1px solid #3b82f6; text-align:center;">
+                                    <span style="font-weight:700; font-size:12px; color:#1d4ed8;">ح₁</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٢، ٤، ٦}</span>
+                                    <div style="font-size:10px; color:#64748B;">(الأعداد الزوجية)</div>
+                                </div>
+                                <div style="background:rgba(245,158,11,0.1); padding:3px 8px; border-radius:6px; border:1px solid #b8860b; text-align:center;">
+                                    <span style="font-weight:700; font-size:12px; color:#a16207;">ح₂</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٤، ٥، ٦}</span>
+                                    <div style="font-size:10px; color:#64748B;">(الأعداد الأكبر من ٣)</div>
+                                </div>
+                            </div>
+                            <p style="font-size:12px; color:#475569; line-height:1.8; margin-top:4px;">عناصر اتحاد الحدثين:</p>
+                            <div style="background:#FEF3C7; padding:3px 8px; border-radius:6px; margin-top:2px; text-align:center; font-weight:700; font-size:13px; border:1px solid #F59E0B;">ح₁ ∪ ح₂ = {٢، ٤، ٥، ٦}</div>
+                        </div>
+
+                        <div style="background:#F0FDF4; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #22C55E;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">📊 إيجاد الاحتمال (بعدّ العناصر)</p>
+                            <ul style="list-style:none; padding:0; margin:4px 0; font-size:12px; color:#334155; line-height:2;">
+                                <li>🔹 ع(ح₁ ∪ ح₂) = ٤</li>
+                                <li>🔹 ع(Ω) = ٦</li>
+                            </ul>
+                            <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin:4px 0; background:#D1FAE5; padding:4px 10px; border-radius:8px;">
+                                <span class="fraction"><span class="num">٤</span><span class="den">٦</span></span>
+                                <span style="font-size:13px; font-weight:700;">= ل(ح₁ ∪ ح₂)</span>
+                            </div>
+                        </div>
+
+                        <div style="background:#F3E8FF; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #8B5CF6;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">🤔 فكر</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">هل يمكن إيجاد هذا الاحتمال <strong>بطريقة مباشرة</strong> دون كتابة جميع عناصر الاتحاد؟</p>
+                        </div>
+
+                        <div style="background:#FCE4EC; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #E91E63;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">🧪 لنجرب</p>
+                            <div style="display:flex; justify-content:center; align-items:center; gap:8px; margin:4px 0; flex-wrap:wrap;">
+                                <div style="text-align:center;"><div style="font-size:10px; color:#64748B;">ل(ح₁)</div><span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:13px;">٣</span><span class="den" style="font-size:13px;">٦</span></span></div>
+                                <div style="text-align:center;"><div style="font-size:10px; color:#64748B;">ل(ح₂)</div><span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:13px;">٣</span><span class="den" style="font-size:13px;">٦</span></span></div>
+                            </div>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">بجمع الاحتمالين:</p>
+                            <div style="display:flex; justify-content:center; align-items:center; gap:2px; margin:4px 0; background:#FCE4EC; padding:4px 8px; border-radius:6px; flex-wrap:wrap;">
+                                <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:13px;">٣</span><span class="den" style="font-size:13px;">٦</span></span>
+                                <span style="font-size:14px;">+</span>
+                                <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:13px;">٣</span><span class="den" style="font-size:13px;">٦</span></span>
+                                <span style="font-size:14px;">=</span>
+                                <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:13px;">٦</span><span class="den" style="font-size:13px;">٦</span></span>
+                            </div>
+                            <div style="background:#FFCDD2; padding:4px 8px; border-radius:6px; margin-top:4px; text-align:center;">
+                                <p style="font-size:12px; color:#D32F2F; font-weight:700;">⚠️ الناتج الصحيح هو <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:13px;">٤</span><span class="den" style="font-size:13px;">٦</span></span></p>
+                                <p style="font-size:12px; color:#D32F2F; font-weight:700;">❓ لماذا اختلف الناتج؟</p>
+                            </div>
+                        </div>
+
+                        <div style="background:#FFF3E0; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #FF9800;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">🔍 تأمل</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">العناصر <strong>{٤، ٦}</strong> ظهرت في <strong>كلا</strong> الحدثين.</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">لذلك تم عدهما <strong>مرتين</strong> عند الجمع.</p>
+                            <div style="background:#FFF3E0; padding:3px 8px; border-radius:6px; margin-top:4px; text-align:center; font-weight:700; font-size:13px; border:1px dashed #FF9800;">ح₁ ∩ ح₂ = {٤، ٦}</div>
+                            <div style="display:flex; justify-content:center; align-items:center; gap:6px; margin:4px 0;">
+                                <span style="font-size:12px;">احتمال التقاطع:</span>
+                                <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:13px;">٢</span><span class="den" style="font-size:13px;">٦</span></span>
+                            </div>
+                        </div>
+
+                        <div style="background:#E8F5E9; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #4CAF50;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">✅ كيف نصحح؟</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">نطرح احتمال التقاطع <strong>مرة واحدة</strong>:</p>
+                            <div style="display:flex; justify-content:center; align-items:center; gap:2px; margin:4px 0; background:#C8E6C9; padding:4px 8px; border-radius:8px; flex-wrap:wrap; font-size:13px;">
+                                <span>ل(ح₁ ∪ ح₂) =</span>
+                                <span class="fraction"><span class="num">٣</span><span class="den">٦</span></span><span>+</span>
+                                <span class="fraction"><span class="num">٣</span><span class="den">٦</span></span><span>−</span>
+                                <span class="fraction"><span class="num">٢</span><span class="den">٦</span></span><span>=</span>
+                                <span class="fraction"><span class="num">٤</span><span class="den">٦</span></span>
+                            </div>
+                            <div style="background:#A5D6A7; padding:3px 8px; border-radius:6px; margin-top:4px; text-align:center;">
+                                <p style="font-size:12px; color:#1B5E20; font-weight:700;">✅ وهو نفس الناتج السابق</p>
+                            </div>
+                        </div>
+
+                        <div style="background:linear-gradient(135deg, #1A365D, #2B6CB0); border-radius:10px; padding:10px; margin-bottom:6px; color:white; text-align:center;">
+                            <p style="font-size:13px; font-weight:700;">📐 قانون اتحاد حدثين</p>
+                            <div style="background:rgba(255,255,255,0.15); padding:4px 8px; border-radius:8px; margin-top:4px; font-size:14px; font-weight:700;">
+                                ل(ح₁ ∪ ح₂) = ل(ح₁) + ل(ح₂) − ل(ح₁ ∩ ح₂)
+                            </div>
+                        </div>
+
+                        <!-- مثال محلول 1 -->
+                        <div style="background:#F8FAFC; border-radius:10px; padding:10px 12px; border:1px solid #E2E8F0;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">📘 مثال محلول ١</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">عند رمي حجر نرد:</p>
+                            <div style="display:flex; justify-content:center; gap:8px; margin:4px 0; flex-wrap:wrap;">
+                                <div style="background:rgba(59,130,246,0.1); padding:3px 8px; border-radius:6px; border:1px solid #3b82f6;">
+                                    <span style="font-weight:700; font-size:12px; color:#1d4ed8;">ح₁</span>
+                                    <span style="font-size:12px; color:#334155;"> = {١، ٢، ٣}</span>
+                                </div>
+                                <div style="background:rgba(245,158,11,0.1); padding:3px 8px; border-radius:6px; border:1px solid #b8860b;">
+                                    <span style="font-weight:700; font-size:12px; color:#a16207;">ح₂</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٣، ٤، ٥}</span>
+                                </div>
+                            </div>
+                            <p style="font-size:12px; font-weight:700; color:#0F172A; margin-top:4px;">أوجد ل(ح₁ ∪ ح₂)</p>
+                            <div style="background:#F0F9FF; border-radius:8px; padding:6px 10px; margin-top:4px;">
+                                <p style="font-size:11px; font-weight:700; color:#0F172A;">📝 الحل:</p>
+                                <ul style="list-style:none; padding:0; margin:2px 0; font-size:11px; color:#334155; line-height:2;">
+                                    <li>❶ <strong>عناصر الاتحاد:</strong> ح₁ ∪ ح₂ = {١، ٢، ٣، ٤، ٥}</li>
+                                    <li>❷ <strong>الاحتمالات:</strong> ل(ح₁)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٣</span><span class="den" style="font-size:11px;">٦</span></span>، ل(ح₂)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٣</span><span class="den" style="font-size:11px;">٦</span></span>، ل(ح₁∩ح₂)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">١</span><span class="den" style="font-size:11px;">٦</span></span></li>
+                                    <li>❸ <strong>تطبيق القانون:</strong> ل(ح₁ ∪ ح₂) = <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٣</span><span class="den" style="font-size:11px;">٦</span></span> + <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٣</span><span class="den" style="font-size:11px;">٦</span></span> − <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">١</span><span class="den" style="font-size:11px;">٦</span></span> = <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">٦</span></span></li>
+                                </ul>
+                                <div style="display:flex; justify-content:center; align-items:center; gap:2px; margin:4px 0; background:#E0F2FE; padding:4px 8px; border-radius:8px; flex-wrap:wrap; font-size:13px;">
+                                    <span style="font-size:11px; font-weight:700;">ل(ح₁ ∪ ح₂) =</span>
+                                    <span class="fraction"><span class="num">٥</span><span class="den">٦</span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- مثال محلول 2 -->
+                        <div style="background:#F8FAFC; border-radius:10px; padding:10px 12px; margin-top:6px; border:1px solid #E2E8F0;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">📘 مثال محلول ٢</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">عند سحب بطاقة من مجموعة مرقمة من ١ إلى ١٠:</p>
+                            <div style="display:flex; justify-content:center; gap:8px; margin:4px 0; flex-wrap:wrap;">
+                                <div style="background:rgba(59,130,246,0.1); padding:3px 8px; border-radius:6px; border:1px solid #3b82f6;">
+                                    <span style="font-weight:700; font-size:12px; color:#1d4ed8;">ح₁</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٢، ٤، ٦، ٨، ١٠}</span>
+                                </div>
+                                <div style="background:rgba(245,158,11,0.1); padding:3px 8px; border-radius:6px; border:1px solid #b8860b;">
+                                    <span style="font-weight:700; font-size:12px; color:#a16207;">ح₂</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٥، ٦، ٧، ٨، ٩}</span>
+                                </div>
+                            </div>
+                            <p style="font-size:12px; font-weight:700; color:#0F172A; margin-top:4px;">أوجد ل(ح₁ ∪ ح₂)</p>
+                            <div style="background:#F0F9FF; border-radius:8px; padding:6px 10px; margin-top:4px;">
+                                <p style="font-size:11px; font-weight:700; color:#0F172A;">📝 الحل:</p>
+                                <ul style="list-style:none; padding:0; margin:2px 0; font-size:11px; color:#334155; line-height:2;">
+                                    <li>❶ <strong>عناصر الاتحاد:</strong> ح₁ ∪ ح₂ = {٢، ٤، ٥، ٦، ٧، ٨، ٩، ١٠}</li>
+                                    <li>❷ <strong>الاحتمالات:</strong> ل(ح₁)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">١٠</span></span>، ل(ح₂)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">١٠</span></span>، ل(ح₁∩ح₂)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٢</span><span class="den" style="font-size:11px;">١٠</span></span></li>
+                                    <li>❸ <strong>تطبيق القانون:</strong> ل(ح₁ ∪ ح₂) = <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">١٠</span></span> + <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">١٠</span></span> − <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٢</span><span class="den" style="font-size:11px;">١٠</span></span> = <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٨</span><span class="den" style="font-size:11px;">١٠</span></span></li>
+                                </ul>
+                                <div style="display:flex; justify-content:center; align-items:center; gap:2px; margin:4px 0; background:#E0F2FE; padding:4px 8px; border-radius:8px; flex-wrap:wrap; font-size:13px;">
+                                    <span style="font-size:11px; font-weight:700;">ل(ح₁ ∪ ح₂) =</span>
+                                    <span class="fraction"><span class="num">٨</span><span class="den">١٠</span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- زر الانتقال + الملاحظة -->
+                        <button class="btn-go-to-practice" onclick="goToPractice('union')">🏃 الانتقال إلى تدريبات منتمية على الشرح</button>
+                        <div class="practice-note">
+                            📌 ملاحظة: هذا الزر ينقلك إلى تدريبات خاصة بهذا الجزء من الشرح (اتحاد حدثين). بعد الانتهاء، ارجع لإكمال الأجزاء الأخرى (التقاطع والمتنافية).
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أكورديون 2: تقاطع حدثين -->
+                <div class="acc-item" id="acc-intersection">
+                    <button class="acc-head" onclick="toggleAccordion(this)">
+                        <span>🟡 تقاطع حدثين ( ∩ )</span>
+                        <span class="arrow">▾</span>
+                    </button>
+                    <div class="acc-body" style="text-align:right;">
+
+                        <div style="background:#F8FAFC; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #F59E0B;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">📌 تمهيد</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">بعد أن تعلمنا قانون اتحاد حدثين، يمكننا أيضاً حساب احتمال <strong>وقوع حدثين معاً</strong>.</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">وهو ما يُعرف بـ <strong>تقاطع الحدثين</strong>.</p>
+                        </div>
+
+                        <div style="background:#FEF3C7; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #F59E0B;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">🤔 ماذا نعني بتقاطع حدثين؟</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">تقاطع حدثين هو مجموعة العناصر <strong>المشتركة</strong> بين الحدثين.</p>
+                            <div style="background:#FEF3C7; padding:3px 8px; border-radius:6px; margin-top:4px; text-align:center; font-weight:700; font-size:13px;">ح₁ ∩ ح₂</div>
+                            <div class="venn-box" style="margin-top:4px;">
+                                <div class="venn-container"><div class="label-top-a">ح₁</div><div class="label-top-b">ح₂</div><div class="circle circle-a"></div><div class="circle circle-b"></div><div class="label-elements label-a-elements">عناصر ح₁</div><div class="label-elements label-b-elements">عناصر ح₂</div></div>
+                                <div class="venn-note">📌 ح₁ ∩ ح₂ = المنطقة المشتركة فقط</div>
+                            </div>
+                        </div>
+
+                        <div style="background:#F0FDF4; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #22C55E;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">💡 مثال</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">عند رمي حجر نرد مرة واحدة:</p>
+                            <div style="display:flex; justify-content:center; gap:8px; margin:4px 0; flex-wrap:wrap;">
+                                <div style="background:rgba(59,130,246,0.1); padding:3px 8px; border-radius:6px; border:1px solid #3b82f6; text-align:center;">
+                                    <span style="font-weight:700; font-size:12px; color:#1d4ed8;">ح₁</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٢، ٤، ٦}</span>
+                                    <div style="font-size:10px; color:#64748B;">(الأعداد الزوجية)</div>
+                                </div>
+                                <div style="background:rgba(245,158,11,0.1); padding:3px 8px; border-radius:6px; border:1px solid #b8860b; text-align:center;">
+                                    <span style="font-weight:700; font-size:12px; color:#a16207;">ح₂</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٤، ٥، ٦}</span>
+                                    <div style="font-size:10px; color:#64748B;">(الأعداد الأكبر من ٣)</div>
+                                </div>
+                            </div>
+                            <p style="font-size:12px; color:#475569; line-height:1.8; margin-top:4px;">العناصر المشتركة:</p>
+                            <div style="background:#D1FAE5; padding:3px 8px; border-radius:6px; margin-top:2px; text-align:center; font-weight:700; font-size:13px; border:1px solid #22C55E;">ح₁ ∩ ح₂ = {٤، ٦}</div>
+                        </div>
+
+                        <div style="background:#F0FDF4; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #22C55E;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">📊 إيجاد الاحتمال</p>
+                            <ul style="list-style:none; padding:0; margin:4px 0; font-size:12px; color:#334155; line-height:2;">
+                                <li>🔹 ع(ح₁ ∩ ح₂) = ٢</li>
+                                <li>🔹 ع(Ω) = ٦</li>
+                            </ul>
+                            <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin:4px 0; background:#D1FAE5; padding:4px 10px; border-radius:8px;">
+                                <span class="fraction"><span class="num">٢</span><span class="den">٦</span></span>
+                                <span style="font-size:13px; font-weight:700;">= ل(ح₁ ∩ ح₂)</span>
+                            </div>
+                        </div>
+
+                        <div style="background:#F3E8FF; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #8B5CF6;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">💡 استنتاج</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">بما أننا نعرف قانون الاتحاد:</p>
+                            <div style="background:#EDE9FE; padding:3px 8px; border-radius:6px; margin:4px 0; text-align:center; font-weight:700; font-size:13px;">ل(ح₁ ∪ ح₂) = ل(ح₁) + ل(ح₂) − ل(ح₁ ∩ ح₂)</div>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">يمكننا إعادة ترتيب القانون لإيجاد التقاطع:</p>
+                        </div>
+
+                        <div style="background:linear-gradient(135deg, #B8860B, #D4A017); border-radius:10px; padding:10px; margin-bottom:6px; color:white; text-align:center;">
+                            <p style="font-size:13px; font-weight:700;">📐 قانون تقاطع حدثين</p>
+                            <div style="background:rgba(255,255,255,0.15); padding:4px 8px; border-radius:8px; margin-top:4px; font-size:14px; font-weight:700;">
+                                ل(ح₁ ∩ ح₂) = ل(ح₁) + ل(ح₂) − ل(ح₁ ∪ ح₂)
+                            </div>
+                        </div>
+
+                        <!-- مثال محلول 1 -->
+                        <div style="background:#F8FAFC; border-radius:10px; padding:10px 12px; border:1px solid #E2E8F0;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">📘 مثال محلول ١</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">عند رمي حجر نرد:</p>
+                            <div style="display:flex; justify-content:center; gap:8px; margin:4px 0; flex-wrap:wrap;">
+                                <div style="background:rgba(59,130,246,0.1); padding:3px 8px; border-radius:6px; border:1px solid #3b82f6;">
+                                    <span style="font-weight:700; font-size:12px; color:#1d4ed8;">ح₁</span>
+                                    <span style="font-size:12px; color:#334155;"> = {١، ٢، ٣}</span>
+                                </div>
+                                <div style="background:rgba(245,158,11,0.1); padding:3px 8px; border-radius:6px; border:1px solid #b8860b;">
+                                    <span style="font-weight:700; font-size:12px; color:#a16207;">ح₂</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٣، ٤، ٥}</span>
+                                </div>
+                            </div>
+                            <p style="font-size:12px; font-weight:700; color:#0F172A; margin-top:4px;">أوجد ل(ح₁ ∩ ح₂)</p>
+                            <div style="background:#F0F9FF; border-radius:8px; padding:6px 10px; margin-top:4px;">
+                                <p style="font-size:11px; font-weight:700; color:#0F172A;">📝 الحل:</p>
+                                <ul style="list-style:none; padding:0; margin:2px 0; font-size:11px; color:#334155; line-height:2;">
+                                    <li>❶ <strong>عناصر التقاطع:</strong> ح₁ ∩ ح₂ = {٣}</li>
+                                    <li>❷ <strong>الاحتمالات:</strong> ل(ح₁)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٣</span><span class="den" style="font-size:11px;">٦</span></span>، ل(ح₂)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٣</span><span class="den" style="font-size:11px;">٦</span></span>، ل(ح₁∪ح₂)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">٦</span></span></li>
+                                    <li>❸ <strong>تطبيق القانون:</strong> ل(ح₁ ∩ ح₂) = <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٣</span><span class="den" style="font-size:11px;">٦</span></span> + <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٣</span><span class="den" style="font-size:11px;">٦</span></span> − <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">٦</span></span> = <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">١</span><span class="den" style="font-size:11px;">٦</span></span></li>
+                                </ul>
+                                <div style="display:flex; justify-content:center; align-items:center; gap:2px; margin:4px 0; background:#E0F2FE; padding:4px 8px; border-radius:8px; flex-wrap:wrap; font-size:13px;">
+                                    <span style="font-size:11px; font-weight:700;">ل(ح₁ ∩ ح₂) =</span>
+                                    <span class="fraction"><span class="num">١</span><span class="den">٦</span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- مثال محلول 2 -->
+                        <div style="background:#F8FAFC; border-radius:10px; padding:10px 12px; margin-top:6px; border:1px solid #E2E8F0;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">📘 مثال محلول ٢</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">عند سحب بطاقة من مجموعة مرقمة من ١ إلى ١٠:</p>
+                            <div style="display:flex; justify-content:center; gap:8px; margin:4px 0; flex-wrap:wrap;">
+                                <div style="background:rgba(59,130,246,0.1); padding:3px 8px; border-radius:6px; border:1px solid #3b82f6;">
+                                    <span style="font-weight:700; font-size:12px; color:#1d4ed8;">ح₁</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٢، ٤، ٦، ٨، ١٠}</span>
+                                </div>
+                                <div style="background:rgba(245,158,11,0.1); padding:3px 8px; border-radius:6px; border:1px solid #b8860b;">
+                                    <span style="font-weight:700; font-size:12px; color:#a16207;">ح₂</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٥، ٦، ٧، ٨، ٩}</span>
+                                </div>
+                            </div>
+                            <p style="font-size:12px; font-weight:700; color:#0F172A; margin-top:4px;">أوجد ل(ح₁ ∩ ح₂)</p>
+                            <div style="background:#F0F9FF; border-radius:8px; padding:6px 10px; margin-top:4px;">
+                                <p style="font-size:11px; font-weight:700; color:#0F172A;">📝 الحل:</p>
+                                <ul style="list-style:none; padding:0; margin:2px 0; font-size:11px; color:#334155; line-height:2;">
+                                    <li>❶ <strong>عناصر التقاطع:</strong> ح₁ ∩ ح₂ = {٦، ٨}</li>
+                                    <li>❷ <strong>الاحتمالات:</strong> ل(ح₁)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">١٠</span></span>، ل(ح₂)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">١٠</span></span>، ل(ح₁∪ح₂)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٨</span><span class="den" style="font-size:11px;">١٠</span></span></li>
+                                    <li>❸ <strong>تطبيق القانون:</strong> ل(ح₁ ∩ ح₂) = <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">١٠</span></span> + <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">١٠</span></span> − <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٨</span><span class="den" style="font-size:11px;">١٠</span></span> = <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٢</span><span class="den" style="font-size:11px;">١٠</span></span></li>
+                                </ul>
+                                <div style="display:flex; justify-content:center; align-items:center; gap:2px; margin:4px 0; background:#E0F2FE; padding:4px 8px; border-radius:8px; flex-wrap:wrap; font-size:13px;">
+                                    <span style="font-size:11px; font-weight:700;">ل(ح₁ ∩ ح₂) =</span>
+                                    <span class="fraction"><span class="num">٢</span><span class="den">١٠</span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- زر الانتقال + الملاحظة -->
+                        <button class="btn-go-to-practice" onclick="goToPractice('intersection')">🏃 الانتقال إلى تدريبات منتمية على الشرح</button>
+                        <div class="practice-note">
+                            📌 ملاحظة: هذا الزر ينقلك إلى تدريبات خاصة بهذا الجزء من الشرح (تقاطع حدثين). بعد الانتهاء، ارجع لإكمال الأجزاء الأخرى (الاتحاد والمتنافية).
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أكورديون 3: الأحداث المتنافية -->
+                <div class="acc-item" id="acc-exclusive">
+                    <button class="acc-head" onclick="toggleAccordion(this)">
+                        <span>🟢 الأحداث المتنافية</span>
+                        <span class="arrow">▾</span>
+                    </button>
+                    <div class="acc-body" style="text-align:right;">
+
+                        <div style="background:#F8FAFC; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #22C55E;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">📌 تمهيد</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">هناك حالة خاصة من اتحاد حدثين، وهي عندما <strong>لا توجد عناصر مشتركة</strong> بين الحدثين.</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">في هذه الحالة، يُسمى الحدثان <strong>متنافيين</strong>.</p>
+                        </div>
+
+                        <div style="background:#F0FDF4; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #22C55E;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">🤔 ماذا نعني بالأحداث المتنافية؟</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">حدثان <strong>متنافيان</strong> هما حدثان <strong>لا يمكن</strong> وقوعهما معاً في نفس الوقت.</p>
+                            <div style="background:#D1FAE5; padding:3px 8px; border-radius:6px; margin-top:4px; text-align:center; font-weight:700; font-size:13px;">ح₁ ∩ ح₂ = ∅</div>
+                            <div class="venn-box" style="margin-top:4px;">
+                                <div class="venn-container"><div class="label-top-a">ح₁</div><div class="label-top-b-disjoint">ح₂</div><div class="circle circle-a"></div><div class="circle circle-b-disjoint"></div><div class="label-elements label-a-elements">عناصر ح₁</div><div class="label-elements label-b-elements-disjoint">عناصر ح₂</div></div>
+                                <div class="venn-note">📌 لا يوجد تداخل بينهما</div>
+                            </div>
+                        </div>
+
+                        <div style="background:#F0FDF4; border-radius:10px; padding:10px 12px; margin-bottom:6px; border-right:4px solid #22C55E;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">💡 مثال</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">عند رمي حجر نرد مرة واحدة:</p>
+                            <div style="display:flex; justify-content:center; gap:8px; margin:4px 0; flex-wrap:wrap;">
+                                <div style="background:rgba(59,130,246,0.1); padding:3px 8px; border-radius:6px; border:1px solid #3b82f6; text-align:center;">
+                                    <span style="font-weight:700; font-size:12px; color:#1d4ed8;">ح₁</span>
+                                    <span style="font-size:12px; color:#334155;"> = {١، ٣، ٥}</span>
+                                    <div style="font-size:10px; color:#64748B;">(الأعداد الفردية)</div>
+                                </div>
+                                <div style="background:rgba(245,158,11,0.1); padding:3px 8px; border-radius:6px; border:1px solid #b8860b; text-align:center;">
+                                    <span style="font-weight:700; font-size:12px; color:#a16207;">ح₂</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٢، ٤، ٦}</span>
+                                    <div style="font-size:10px; color:#64748B;">(الأعداد الزوجية)</div>
+                                </div>
+                            </div>
+                            <p style="font-size:12px; color:#475569; line-height:1.8; margin-top:4px;">هل توجد عناصر مشتركة؟</p>
+                            <div style="background:#D1FAE5; padding:3px 8px; border-radius:6px; margin-top:2px; text-align:center; font-weight:700; font-size:13px; border:1px solid #22C55E;">ح₁ ∩ ح₂ = ∅</div>
+                            <p style="font-size:12px; color:#22C55E; font-weight:700; margin-top:4px;">✅ لا توجد عناصر مشتركة ← الحدثان متنافيان</p>
+                        </div>
+
+                        <div style="background:linear-gradient(135deg, #15803D, #22C55E); border-radius:10px; padding:10px; margin-bottom:6px; color:white; text-align:center;">
+                            <p style="font-size:13px; font-weight:700;">📐 قانون الأحداث المتنافية</p>
+                            <div style="background:rgba(255,255,255,0.15); padding:4px 8px; border-radius:8px; margin-top:4px; font-size:14px; font-weight:700;">
+                                ل(ح₁ ∪ ح₂) = ل(ح₁) + ل(ح₂)
+                            </div>
+                            <p style="font-size:10px; color:rgba(255,255,255,0.7); margin-top:2px;">(لأن ل(ح₁ ∩ ح₂) = ٠)</p>
+                        </div>
+
+                        <!-- مثال محلول 1 -->
+                        <div style="background:#F8FAFC; border-radius:10px; padding:10px 12px; border:1px solid #E2E8F0;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">📘 مثال محلول ١</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">عند رمي حجر نرد:</p>
+                            <div style="display:flex; justify-content:center; gap:8px; margin:4px 0; flex-wrap:wrap;">
+                                <div style="background:rgba(59,130,246,0.1); padding:3px 8px; border-radius:6px; border:1px solid #3b82f6;">
+                                    <span style="font-weight:700; font-size:12px; color:#1d4ed8;">ح₁</span>
+                                    <span style="font-size:12px; color:#334155;"> = {١، ٣، ٥}</span>
+                                </div>
+                                <div style="background:rgba(245,158,11,0.1); padding:3px 8px; border-radius:6px; border:1px solid #b8860b;">
+                                    <span style="font-weight:700; font-size:12px; color:#a16207;">ح₂</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٢، ٤، ٦}</span>
+                                </div>
+                            </div>
+                            <p style="font-size:12px; font-weight:700; color:#0F172A; margin-top:4px;">هل الحدثان متنافيان؟ أوجد ل(ح₁ ∪ ح₂)</p>
+                            <div style="background:#F0F9FF; border-radius:8px; padding:6px 10px; margin-top:4px;">
+                                <p style="font-size:11px; font-weight:700; color:#0F172A;">📝 الحل:</p>
+                                <ul style="list-style:none; padding:0; margin:2px 0; font-size:11px; color:#334155; line-height:2;">
+                                    <li>❶ <strong>التحقق من التنافي:</strong> ح₁ ∩ ح₂ = ∅ → متنافيان</li>
+                                    <li>❷ <strong>الاحتمالات:</strong> ل(ح₁)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٣</span><span class="den" style="font-size:11px;">٦</span></span>، ل(ح₂)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٣</span><span class="den" style="font-size:11px;">٦</span></span></li>
+                                    <li>❸ <strong>تطبيق القانون:</strong> ل(ح₁ ∪ ح₂) = <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٣</span><span class="den" style="font-size:11px;">٦</span></span> + <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٣</span><span class="den" style="font-size:11px;">٦</span></span> = <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٦</span><span class="den" style="font-size:11px;">٦</span></span> = ١</li>
+                                </ul>
+                                <div style="display:flex; justify-content:center; align-items:center; gap:2px; margin:4px 0; background:#E0F2FE; padding:4px 8px; border-radius:8px; flex-wrap:wrap; font-size:13px;">
+                                    <span style="font-size:11px; font-weight:700;">ل(ح₁ ∪ ح₂) = ١</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- مثال محلول 2 -->
+                        <div style="background:#F8FAFC; border-radius:10px; padding:10px 12px; margin-top:6px; border:1px solid #E2E8F0;">
+                            <p style="font-size:12px; font-weight:700; color:#0F172A;">📘 مثال محلول ٢</p>
+                            <p style="font-size:12px; color:#475569; line-height:1.8;">عند سحب بطاقة من مجموعة مرقمة من ١ إلى ١٠:</p>
+                            <div style="display:flex; justify-content:center; gap:8px; margin:4px 0; flex-wrap:wrap;">
+                                <div style="background:rgba(59,130,246,0.1); padding:3px 8px; border-radius:6px; border:1px solid #3b82f6;">
+                                    <span style="font-weight:700; font-size:12px; color:#1d4ed8;">ح₁</span>
+                                    <span style="font-size:12px; color:#334155;"> = {١، ٣، ٥، ٧، ٩}</span>
+                                </div>
+                                <div style="background:rgba(245,158,11,0.1); padding:3px 8px; border-radius:6px; border:1px solid #b8860b;">
+                                    <span style="font-weight:700; font-size:12px; color:#a16207;">ح₂</span>
+                                    <span style="font-size:12px; color:#334155;"> = {٢، ٤، ٦، ٨، ١٠}</span>
+                                </div>
+                            </div>
+                            <p style="font-size:12px; font-weight:700; color:#0F172A; margin-top:4px;">هل الحدثان متنافيان؟ أوجد ل(ح₁ ∪ ح₂)</p>
+                            <div style="background:#F0F9FF; border-radius:8px; padding:6px 10px; margin-top:4px;">
+                                <p style="font-size:11px; font-weight:700; color:#0F172A;">📝 الحل:</p>
+                                <ul style="list-style:none; padding:0; margin:2px 0; font-size:11px; color:#334155; line-height:2;">
+                                    <li>❶ <strong>التحقق من التنافي:</strong> ح₁ ∩ ح₂ = ∅ → متنافيان</li>
+                                    <li>❷ <strong>الاحتمالات:</strong> ل(ح₁)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">١٠</span></span>، ل(ح₂)=<span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">١٠</span></span></li>
+                                    <li>❸ <strong>تطبيق القانون:</strong> ل(ح₁ ∪ ح₂) = <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">١٠</span></span> + <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">٥</span><span class="den" style="font-size:11px;">١٠</span></span> = <span class="fraction" style="display:inline-block; vertical-align:middle;"><span class="num" style="font-size:11px;">١٠</span><span class="den" style="font-size:11px;">١٠</span></span> = ١</li>
+                                </ul>
+                                <div style="display:flex; justify-content:center; align-items:center; gap:2px; margin:4px 0; background:#E0F2FE; padding:4px 8px; border-radius:8px; flex-wrap:wrap; font-size:13px;">
+                                    <span style="font-size:11px; font-weight:700;">ل(ح₁ ∪ ح₂) = ١</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- زر الانتقال + الملاحظة -->
+                        <button class="btn-go-to-practice" onclick="goToPractice('exclusive')">🏃 الانتقال إلى تدريبات منتمية على الشرح</button>
+                        <div class="practice-note">
+                            📌 ملاحظة: هذا الزر ينقلك إلى تدريبات خاصة بهذا الجزء من الشرح (الأحداث المتنافية). بعد الانتهاء، يمكنك الانتقال للتبويبات التالية.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- التبويب 4: تدريبات (مع زر رؤية الإجابة المعدل) -->
+        <!-- ========================================================= -->
+        <div class="content-slide" data-index="4">
+            <div class="big-icon">📝</div>
+            <div class="label">تدريبات</div>
+            <div class="desc"><p style="font-size:14px; color:#475569;">أجب ثم شاهد الحل. زر "رؤية الإجابة" يُفك قفله بعد الإجابة.</p></div>
+
+            <div class="accordion-inner" style="max-width:320px; margin:0 auto;">
+
+                <!-- تدريبات اتحاد -->
+                <div class="acc-item" id="practice-union">
+                    <button class="acc-head" onclick="toggleAccordion(this)">
+                        <span>🔵 اتحاد حدثين</span>
+                        <span class="arrow">▾</span>
+                    </button>
+                    <div class="acc-body">
+                        <div class="section-counter" id="counter-union">
+                            <span>✅ <span class="correct-count" id="corr-union">0</span> | ❌ <span class="wrong-count" id="wrong-union">0</span></span>
+                            <button class="btn-details" onclick="showDetails('union')">📋 تفاصيل</button>
+                        </div>
+                        <div class="quiz-item">
+                            <div class="q-title">سؤال 1 (صح/خطأ)</div>
+                            <div class="q-text">إذا كان ح₁ = {١، ٢، ٣} و ح₂ = {٣، ٤، ٥}، فإن ل(ح₁ ∪ ح₂) = <span class="fraction"><span class="num">٥</span><span class="den">٦</span></span></div>
+                            <div class="options">
+                                <button data-correct="true" data-section="union" data-q="س1: ح₁={١،٢،٣}، ح₂={٣،٤،٥}" data-correct-ans="صح" data-solution="sol-union-1" onclick="checkQuizFinal(this, 'union')">صح</button>
+                                <button data-correct="false" data-section="union" data-q="س1: ح₁={١،٢،٣}، ح₂={٣،٤،٥}" data-correct-ans="صح" data-solution="sol-union-1" onclick="checkQuizFinal(this, 'union')">خطأ</button>
+                            </div>
+                            <div id="fb-union-1" class="quiz-feedback"></div>
+                            <button class="btn-show-solution" id="sol-btn-union-1" onclick="toggleSolution('sol-union-1', 'sol-btn-union-1')">📖 رؤية الإجابة</button>
+                            <div id="sol-union-1" class="solution-box">
+                                <div class="sol-title">✅ الحل الصحيح:</div>
+                                ح₁ ∪ ح₂ = {١، ٢، ٣، ٤، ٥} → <span class="fraction"><span class="num">٥</span><span class="den">٦</span></span>
+                            </div>
+                        </div>
+                        <div class="quiz-item">
+                            <div class="q-title">سؤال 2 (اختر)</div>
+                            <div class="q-text">إذا كان ح₁ = {٢، ٤، ٦} و ح₂ = {٤، ٥، ٦}، فإن ل(ح₁ ∪ ح₂) = ...</div>
+                            <div class="options">
+                                <button data-correct="false" data-section="union" data-q="س2: ح₁={٢،٤،٦}، ح₂={٤،٥،٦}" data-correct-ans="٤/٦" data-solution="sol-union-2" onclick="checkQuizFinal(this, 'union')"><span class="fraction"><span class="num">٣</span><span class="den">٦</span></span></button>
+                                <button data-correct="true" data-section="union" data-q="س2: ح₁={٢،٤،٦}، ح₂={٤،٥،٦}" data-correct-ans="٤/٦" data-solution="sol-union-2" onclick="checkQuizFinal(this, 'union')"><span class="fraction"><span class="num">٤</span><span class="den">٦</span></span></button>
+                                <button data-correct="false" data-section="union" data-q="س2: ح₁={٢،٤،٦}، ح₂={٤،٥،٦}" data-correct-ans="٤/٦" data-solution="sol-union-2" onclick="checkQuizFinal(this, 'union')"><span class="fraction"><span class="num">٥</span><span class="den">٦</span></span></button>
+                            </div>
+                            <div id="fb-union-2" class="quiz-feedback"></div>
+                            <button class="btn-show-solution" id="sol-btn-union-2" onclick="toggleSolution('sol-union-2', 'sol-btn-union-2')">📖 رؤية الإجابة</button>
+                            <div id="sol-union-2" class="solution-box">
+                                <div class="sol-title">✅ الحل الصحيح:</div>
+                                ح₁ ∪ ح₂ = {٢، ٤، ٥، ٦} → <span class="fraction"><span class="num">٤</span><span class="den">٦</span></span>
+                            </div>
+                        </div>
+                        <div class="quiz-item">
+                            <div class="q-title">سؤال 3 (أكمل)</div>
+                            <div class="q-text">قانون اتحاد حدثين: ل(ح₁ ∪ ح₂) = ل(ح₁) + ل(ح₂) − ل( ...... )</div>
+                            <div class="word-bank" id="bank-union">
+                                <button data-correct="true" data-section="union" data-q="س3: قانون اتحاد حدثين" data-correct-ans="ح₁ ∩ ح₂" data-solution="sol-union-3" onclick="checkFillFinal(this, 'union')">ح₁ ∩ ح₂</button>
+                                <button data-correct="false" data-section="union" data-q="س3: قانون اتحاد حدثين" data-correct-ans="ح₁ ∩ ح₂" data-solution="sol-union-3" onclick="checkFillFinal(this, 'union')">ح₁ ∪ ح₂</button>
+                                <button data-correct="false" data-section="union" data-q="س3: قانون اتحاد حدثين" data-correct-ans="ح₁ ∩ ح₂" data-solution="sol-union-3" onclick="checkFillFinal(this, 'union')">Ω</button>
+                            </div>
+                            <div id="fb-union-3" class="quiz-feedback"></div>
+                            <button class="btn-show-solution" id="sol-btn-union-3" onclick="toggleSolution('sol-union-3', 'sol-btn-union-3')">📖 رؤية الإجابة</button>
+                            <div id="sol-union-3" class="solution-box">
+                                <div class="sol-title">✅ الحل الصحيح:</div>
+                                ل(ح₁ ∪ ح₂) = ل(ح₁) + ل(ح₂) − ل(ح₁ ∩ ح₂)
+                            </div>
+                        </div>
+                        <button class="btn-back-to-lesson" onclick="backToLesson('union')">🔙 عودة للشرح</button>
+                    </div>
+                </div>
+
+                <!-- تدريبات تقاطع -->
+                <div class="acc-item" id="practice-intersection">
+                    <button class="acc-head" onclick="toggleAccordion(this)">
+                        <span>🟡 تقاطع حدثين</span>
+                        <span class="arrow">▾</span>
+                    </button>
+                    <div class="acc-body">
+                        <div class="section-counter" id="counter-intersection">
+                            <span>✅ <span class="correct-count" id="corr-intersection">0</span> | ❌ <span class="wrong-count" id="wrong-intersection">0</span></span>
+                            <button class="btn-details" onclick="showDetails('intersection')">📋 تفاصيل</button>
+                        </div>
+                        <div class="quiz-item">
+                            <div class="q-title">سؤال 1 (صح/خطأ)</div>
+                            <div class="q-text">إذا كان ح₁ = {١، ٢، ٣} و ح₂ = {٣، ٤، ٥}، فإن ل(ح₁ ∩ ح₂) = <span class="fraction"><span class="num">١</span><span class="den">٦</span></span></div>
+                            <div class="options">
+                                <button data-correct="true" data-section="intersection" data-q="س1: ح₁={١،٢،٣}، ح₂={٣،٤،٥}" data-correct-ans="صح" data-solution="sol-inter-1" onclick="checkQuizFinal(this, 'intersection')">صح</button>
+                                <button data-correct="false" data-section="intersection" data-q="س1: ح₁={١،٢،٣}، ح₂={٣،٤،٥}" data-correct-ans="صح" data-solution="sol-inter-1" onclick="checkQuizFinal(this, 'intersection')">خطأ</button>
+                            </div>
+                            <div id="fb-inter-1" class="quiz-feedback"></div>
+                            <button class="btn-show-solution" id="sol-btn-inter-1" onclick="toggleSolution('sol-inter-1', 'sol-btn-inter-1')">📖 رؤية الإجابة</button>
+                            <div id="sol-inter-1" class="solution-box">
+                                <div class="sol-title">✅ الحل الصحيح:</div>
+                                ح₁ ∩ ح₂ = {٣} → <span class="fraction"><span class="num">١</span><span class="den">٦</span></span>
+                            </div>
+                        </div>
+                        <div class="quiz-item">
+                            <div class="q-title">سؤال 2 (اختر)</div>
+                            <div class="q-text">إذا كان ح₁ = {٢، ٤، ٦} و ح₂ = {٤، ٥، ٦}، فإن ل(ح₁ ∩ ح₂) = ...</div>
+                            <div class="options">
+                                <button data-correct="false" data-section="intersection" data-q="س2: ح₁={٢،٤،٦}، ح₂={٤،٥،٦}" data-correct-ans="٢/٦" data-solution="sol-inter-2" onclick="checkQuizFinal(this, 'intersection')"><span class="fraction"><span class="num">١</span><span class="den">٦</span></span></button>
+                                <button data-correct="true" data-section="intersection" data-q="س2: ح₁={٢،٤،٦}، ح₂={٤،٥،٦}" data-correct-ans="٢/٦" data-solution="sol-inter-2" onclick="checkQuizFinal(this, 'intersection')"><span class="fraction"><span class="num">٢</span><span class="den">٦</span></span></button>
+                                <button data-correct="false" data-section="intersection" data-q="س2: ح₁={٢،٤،٦}، ح₂={٤،٥،٦}" data-correct-ans="٢/٦" data-solution="sol-inter-2" onclick="checkQuizFinal(this, 'intersection')"><span class="fraction"><span class="num">٣</span><span class="den">٦</span></span></button>
+                            </div>
+                            <div id="fb-inter-2" class="quiz-feedback"></div>
+                            <button class="btn-show-solution" id="sol-btn-inter-2" onclick="toggleSolution('sol-inter-2', 'sol-btn-inter-2')">📖 رؤية الإجابة</button>
+                            <div id="sol-inter-2" class="solution-box">
+                                <div class="sol-title">✅ الحل الصحيح:</div>
+                                ح₁ ∩ ح₂ = {٤، ٦} → <span class="fraction"><span class="num">٢</span><span class="den">٦</span></span>
+                            </div>
+                        </div>
+                        <button class="btn-back-to-lesson" onclick="backToLesson('intersection')">🔙 عودة للشرح</button>
+                    </div>
+                </div>
+
+                <!-- تدريبات متنافية -->
+                <div class="acc-item" id="practice-exclusive">
+                    <button class="acc-head" onclick="toggleAccordion(this)">
+                        <span>🟢 أحداث متنافية</span>
+                        <span class="arrow">▾</span>
+                    </button>
+                    <div class="acc-body">
+                        <div class="section-counter" id="counter-exclusive">
+                            <span>✅ <span class="correct-count" id="corr-exclusive">0</span> | ❌ <span class="wrong-count" id="wrong-exclusive">0</span></span>
+                            <button class="btn-details" onclick="showDetails('exclusive')">📋 تفاصيل</button>
+                        </div>
+                        <div class="quiz-item">
+                            <div class="q-title">سؤال 1 (صح/خطأ)</div>
+                            <div class="q-text">الحدثان ح₁ = {١، ٣، ٥} و ح₂ = {٢، ٤، ٦} عند رمي نرد هما متنافيان.</div>
+                            <div class="options">
+                                <button data-correct="true" data-section="exclusive" data-q="س1: ح₁={١،٣،٥}، ح₂={٢،٤،٦}" data-correct-ans="صح" data-solution="sol-excl-1" onclick="checkQuizFinal(this, 'exclusive')">صح</button>
+                                <button data-correct="false" data-section="exclusive" data-q="س1: ح₁={١،٣،٥}، ح₂={٢،٤،٦}" data-correct-ans="صح" data-solution="sol-excl-1" onclick="checkQuizFinal(this, 'exclusive')">خطأ</button>
+                            </div>
+                            <div id="fb-excl-1" class="quiz-feedback"></div>
+                            <button class="btn-show-solution" id="sol-btn-excl-1" onclick="toggleSolution('sol-excl-1', 'sol-btn-excl-1')">📖 رؤية الإجابة</button>
+                            <div id="sol-excl-1" class="solution-box">
+                                <div class="sol-title">✅ الحل الصحيح:</div>
+                                ح₁ ∩ ح₂ = ∅ → متنافيان.
+                            </div>
+                        </div>
+                        <div class="quiz-item">
+                            <div class="q-title">سؤال 2 (أكمل)</div>
+                            <div class="q-text">لكي يكون حدثان متنافيين، يجب أن يكون ...... = ∅</div>
+                            <div class="word-bank" id="bank-excl">
+                                <button data-correct="true" data-section="exclusive" data-q="س2: شرط التنافي" data-correct-ans="ح₁ ∩ ح₂" data-solution="sol-excl-2" onclick="checkFillFinal(this, 'exclusive')">ح₁ ∩ ح₂</button>
+                                <button data-correct="false" data-section="exclusive" data-q="س2: شرط التنافي" data-correct-ans="ح₁ ∩ ح₂" data-solution="sol-excl-2" onclick="checkFillFinal(this, 'exclusive')">ح₁ ∪ ح₂</button>
+                                <button data-correct="false" data-section="exclusive" data-q="س2: شرط التنافي" data-correct-ans="ح₁ ∩ ح₂" data-solution="sol-excl-2" onclick="checkFillFinal(this, 'exclusive')">Ω</button>
+                            </div>
+                            <div id="fb-excl-2" class="quiz-feedback"></div>
+                            <button class="btn-show-solution" id="sol-btn-excl-2" onclick="toggleSolution('sol-excl-2', 'sol-btn-excl-2')">📖 رؤية الإجابة</button>
+                            <div id="sol-excl-2" class="solution-box">
+                                <div class="sol-title">✅ الحل الصحيح:</div>
+                                ح₁ ∩ ح₂ = ∅
+                            </div>
+                        </div>
+                        <button class="btn-back-to-lesson" onclick="backToLesson('exclusive')">🔙 عودة للشرح</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- التبويب 5: تدريبات ختامية (20 سؤالاً) -->
+        <!-- ========================================================= -->
+        <div class="content-slide" data-index="5">
+            <div class="big-icon">🏁</div>
+            <div class="label">تدريبات ختامية</div>
+            <div class="desc"><p style="font-size:14px; color:#475569;">٢٠ سؤالاً متنوعاً. أجب ثم شاهد الحل.</p></div>
+
+            <!-- عدادات حسب النمط -->
+            <div class="final-counters">
+                <div class="counter-item">📌 صح/خطأ: ✅ <span class="correct-count" id="corr-final-tf">0</span> | ❌ <span class="wrong-count" id="wrong-final-tf">0</span></div>
+                <div class="counter-item">📌 اختيار: ✅ <span class="correct-count" id="corr-final-mc">0</span> | ❌ <span class="wrong-count" id="wrong-final-mc">0</span></div>
+                <div class="counter-item">📌 أكمل: ✅ <span class="correct-count" id="corr-final-fill">0</span> | ❌ <span class="wrong-count" id="wrong-final-fill">0</span></div>
+                <div class="counter-item">📌 مسائل: ✅ <span class="correct-count" id="corr-final-word">0</span> | ❌ <span class="wrong-count" id="wrong-final-word">0</span></div>
+            </div>
+
+            <div id="finalQuestions">
+                <!-- 5 صح/خطأ -->
+                <div class="quiz-item"><div class="q-title">س1 (صح/خطأ)</div><div class="q-text">ح₁={١،٢،٣}، ح₂={٣،٤،٥}، ل(ح₁∪ح₂)=<span class="fraction"><span class="num">٥</span><span class="den">٦</span></span></div><div class="options"><button data-correct="true" data-section="final-tf" data-q="س1" data-correct-ans="صح" data-solution="f-sol-tf-1" onclick="checkQuizFinal(this,'final-tf')">صح</button><button data-correct="false" data-section="final-tf" data-q="س1" data-correct-ans="صح" data-solution="f-sol-tf-1" onclick="checkQuizFinal(this,'final-tf')">خطأ</button></div><div id="fb-f-tf-1" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-tf-1" onclick="toggleSolution('f-sol-tf-1','f-btn-tf-1')">📖 رؤية الإجابة</button><div id="f-sol-tf-1" class="solution-box"><div class="sol-title">✅ الحل:</div>ح₁∪ح₂={١،٢،٣،٤،٥}←<span class="fraction"><span class="num">٥</span><span class="den">٦</span></span></div></div>
+                <div class="quiz-item"><div class="q-title">س2 (صح/خطأ)</div><div class="q-text">ح₁={١،٣،٥}، ح₂={٢،٤،٦} متنافيان</div><div class="options"><button data-correct="true" data-section="final-tf" data-q="س2" data-correct-ans="صح" data-solution="f-sol-tf-2" onclick="checkQuizFinal(this,'final-tf')">صح</button><button data-correct="false" data-section="final-tf" data-q="س2" data-correct-ans="صح" data-solution="f-sol-tf-2" onclick="checkQuizFinal(this,'final-tf')">خطأ</button></div><div id="fb-f-tf-2" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-tf-2" onclick="toggleSolution('f-sol-tf-2','f-btn-tf-2')">📖 رؤية الإجابة</button><div id="f-sol-tf-2" class="solution-box"><div class="sol-title">✅ الحل:</div>ح₁∩ح₂=∅→متنافيان</div></div>
+                <div class="quiz-item"><div class="q-title">س3 (صح/خطأ)</div><div class="q-text">ل(ح₁∪ح₂)=ل(ح₁)+ل(ح₂) دائماً</div><div class="options"><button data-correct="false" data-section="final-tf" data-q="س3" data-correct-ans="خطأ" data-solution="f-sol-tf-3" onclick="checkQuizFinal(this,'final-tf')">صح</button><button data-correct="true" data-section="final-tf" data-q="س3" data-correct-ans="خطأ" data-solution="f-sol-tf-3" onclick="checkQuizFinal(this,'final-tf')">خطأ</button></div><div id="fb-f-tf-3" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-tf-3" onclick="toggleSolution('f-sol-tf-3','f-btn-tf-3')">📖 رؤية الإجابة</button><div id="f-sol-tf-3" class="solution-box"><div class="sol-title">✅ الحل:</div>خطأ، الصحيح: ل(ح₁∪ح₂)=ل(ح₁)+ل(ح₂)−ل(ح₁∩ح₂)</div></div>
+                <div class="quiz-item"><div class="q-title">س4 (صح/خطأ)</div><div class="q-text">إذا كان ح₁∩ح₂=∅، فالحدثان متنافيان</div><div class="options"><button data-correct="true" data-section="final-tf" data-q="س4" data-correct-ans="صح" data-solution="f-sol-tf-4" onclick="checkQuizFinal(this,'final-tf')">صح</button><button data-correct="false" data-section="final-tf" data-q="س4" data-correct-ans="صح" data-solution="f-sol-tf-4" onclick="checkQuizFinal(this,'final-tf')">خطأ</button></div><div id="fb-f-tf-4" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-tf-4" onclick="toggleSolution('f-sol-tf-4','f-btn-tf-4')">📖 رؤية الإجابة</button><div id="f-sol-tf-4" class="solution-box"><div class="sol-title">✅ الحل:</div>صح، هذا تعريف الأحداث المتنافية.</div></div>
+                <div class="quiz-item"><div class="q-title">س5 (صح/خطأ)</div><div class="q-text">ل(ح₁∩ح₂)=ل(ح₁)+ل(ح₂) دائماً</div><div class="options"><button data-correct="false" data-section="final-tf" data-q="س5" data-correct-ans="خطأ" data-solution="f-sol-tf-5" onclick="checkQuizFinal(this,'final-tf')">صح</button><button data-correct="true" data-section="final-tf" data-q="س5" data-correct-ans="خطأ" data-solution="f-sol-tf-5" onclick="checkQuizFinal(this,'final-tf')">خطأ</button></div><div id="fb-f-tf-5" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-tf-5" onclick="toggleSolution('f-sol-tf-5','f-btn-tf-5')">📖 رؤية الإجابة</button><div id="f-sol-tf-5" class="solution-box"><div class="sol-title">✅ الحل:</div>خطأ، الصحيح: ل(ح₁∩ح₂)=ل(ح₁)+ل(ح₂)−ل(ح₁∪ح₂)</div></div>
+
+                <!-- 5 اختيار من متعدد -->
+                <div class="quiz-item"><div class="q-title">س6 (اختر)</div><div class="q-text">ل(ح₁)=<span class="fraction"><span class="num">١</span><span class="den">٢</span></span>، ل(ح₂)=<span class="fraction"><span class="num">١</span><span class="den">٣</span></span>، ل(ح₁∩ح₂)=<span class="fraction"><span class="num">١</span><span class="den">٦</span></span>، ل(ح₁∪ح₂)=؟</div><div class="options"><button data-correct="false" data-section="final-mc" data-q="س6" data-correct-ans="٢/٣" data-solution="f-sol-mc-1" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">١</span><span class="den">٢</span></span></button><button data-correct="true" data-section="final-mc" data-q="س6" data-correct-ans="٢/٣" data-solution="f-sol-mc-1" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">٢</span><span class="den">٣</span></span></button><button data-correct="false" data-section="final-mc" data-q="س6" data-correct-ans="٢/٣" data-solution="f-sol-mc-1" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">٣</span><span class="den">٤</span></span></button></div><div id="fb-f-mc-1" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-mc-1" onclick="toggleSolution('f-sol-mc-1','f-btn-mc-1')">📖 رؤية الإجابة</button><div id="f-sol-mc-1" class="solution-box"><div class="sol-title">✅ الحل:</div><span class="fraction"><span class="num">١</span><span class="den">٢</span></span>+<span class="fraction"><span class="num">١</span><span class="den">٣</span></span>−<span class="fraction"><span class="num">١</span><span class="den">٦</span></span>=<span class="fraction"><span class="num">٢</span><span class="den">٣</span></span></div></div>
+                <div class="quiz-item"><div class="q-title">س7 (اختر)</div><div class="q-text">رمي نرد: عدد زوجي أو أكبر من ٣ =؟</div><div class="options"><button data-correct="false" data-section="final-mc" data-q="س7" data-correct-ans="٤/٦" data-solution="f-sol-mc-2" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">٣</span><span class="den">٦</span></span></button><button data-correct="true" data-section="final-mc" data-q="س7" data-correct-ans="٤/٦" data-solution="f-sol-mc-2" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">٤</span><span class="den">٦</span></span></button><button data-correct="false" data-section="final-mc" data-q="س7" data-correct-ans="٤/٦" data-solution="f-sol-mc-2" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">٥</span><span class="den">٦</span></span></button></div><div id="fb-f-mc-2" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-mc-2" onclick="toggleSolution('f-sol-mc-2','f-btn-mc-2')">📖 رؤية الإجابة</button><div id="f-sol-mc-2" class="solution-box"><div class="sol-title">✅ الحل:</div>ح₁={٢،٤،٦}، ح₂={٤،٥،٦}←<span class="fraction"><span class="num">٤</span><span class="den">٦</span></span></div></div>
+                <div class="quiz-item"><div class="q-title">س8 (اختر)</div><div class="q-text">بطاقة ١-١٠: زوجي أو أكبر من ٦ =؟</div><div class="options"><button data-correct="false" data-section="final-mc" data-q="س8" data-correct-ans="٧/١٠" data-solution="f-sol-mc-3" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">٥</span><span class="den">١٠</span></span></button><button data-correct="true" data-section="final-mc" data-q="س8" data-correct-ans="٧/١٠" data-solution="f-sol-mc-3" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">٧</span><span class="den">١٠</span></span></button><button data-correct="false" data-section="final-mc" data-q="س8" data-correct-ans="٧/١٠" data-solution="f-sol-mc-3" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">٨</span><span class="den">١٠</span></span></button></div><div id="fb-f-mc-3" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-mc-3" onclick="toggleSolution('f-sol-mc-3','f-btn-mc-3')">📖 رؤية الإجابة</button><div id="f-sol-mc-3" class="solution-box"><div class="sol-title">✅ الحل:</div>ح₁={٢،٤،٦،٨،١٠}، ح₂={٧،٨،٩،١٠}←<span class="fraction"><span class="num">٧</span><span class="den">١٠</span></span></div></div>
+                <div class="quiz-item"><div class="q-title">س9 (اختر)</div><div class="q-text">ل(ح₁)=<span class="fraction"><span class="num">١</span><span class="den">٢</span></span>، ل(ح₂)=<span class="fraction"><span class="num">٢</span><span class="den">٥</span></span>، ل(ح₁∪ح₂)=<span class="fraction"><span class="num">٤</span><span class="den">٥</span></span>، ل(ح₁∩ح₂)=؟</div><div class="options"><button data-correct="true" data-section="final-mc" data-q="س9" data-correct-ans="١/١٠" data-solution="f-sol-mc-4" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">١</span><span class="den">١٠</span></span></button><button data-correct="false" data-section="final-mc" data-q="س9" data-correct-ans="١/١٠" data-solution="f-sol-mc-4" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">٢</span><span class="den">١٠</span></span></button><button data-correct="false" data-section="final-mc" data-q="س9" data-correct-ans="١/١٠" data-solution="f-sol-mc-4" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">٣</span><span class="den">١٠</span></span></button></div><div id="fb-f-mc-4" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-mc-4" onclick="toggleSolution('f-sol-mc-4','f-btn-mc-4')">📖 رؤية الإجابة</button><div id="f-sol-mc-4" class="solution-box"><div class="sol-title">✅ الحل:</div><span class="fraction"><span class="num">١</span><span class="den">٢</span></span>+<span class="fraction"><span class="num">٢</span><span class="den">٥</span></span>−<span class="fraction"><span class="num">٤</span><span class="den">٥</span></span>=<span class="fraction"><span class="num">١</span><span class="den">١٠</span></span></div></div>
+                <div class="quiz-item"><div class="q-title">س10 (اختر)</div><div class="q-text">متنافيان، ل(ح₁)=<span class="fraction"><span class="num">١</span><span class="den">٣</span></span>، ل(ح₂)=<span class="fraction"><span class="num">١</span><span class="den">٢</span></span>، ل(ح₁∪ح₂)=؟</div><div class="options"><button data-correct="false" data-section="final-mc" data-q="س10" data-correct-ans="٥/٦" data-solution="f-sol-mc-5" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">١</span><span class="den">٢</span></span></button><button data-correct="false" data-section="final-mc" data-q="س10" data-correct-ans="٥/٦" data-solution="f-sol-mc-5" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">٢</span><span class="den">٣</span></span></button><button data-correct="true" data-section="final-mc" data-q="س10" data-correct-ans="٥/٦" data-solution="f-sol-mc-5" onclick="checkQuizFinal(this,'final-mc')"><span class="fraction"><span class="num">٥</span><span class="den">٦</span></span></button></div><div id="fb-f-mc-5" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-mc-5" onclick="toggleSolution('f-sol-mc-5','f-btn-mc-5')">📖 رؤية الإجابة</button><div id="f-sol-mc-5" class="solution-box"><div class="sol-title">✅ الحل:</div><span class="fraction"><span class="num">١</span><span class="den">٣</span></span>+<span class="fraction"><span class="num">١</span><span class="den">٢</span></span>=<span class="fraction"><span class="num">٥</span><span class="den">٦</span></span></div></div>
+
+                <!-- 5 أكمل الفراغ -->
+                <div class="quiz-item"><div class="q-title">س11 (أكمل)</div><div class="q-text">قانون اتحاد: ل(ح₁∪ح₂)=ل(ح₁)+ل(ح₂)−ل(......)</div><div class="word-bank" id="bank-f-1"><button data-correct="true" data-section="final-fill" data-q="س11" data-correct-ans="ح₁ ∩ ح₂" data-solution="f-sol-fill-1" onclick="checkFillFinal(this,'final-fill')">ح₁ ∩ ح₂</button><button data-correct="false" data-section="final-fill" data-q="س11" data-correct-ans="ح₁ ∩ ح₂" data-solution="f-sol-fill-1" onclick="checkFillFinal(this,'final-fill')">ح₁ ∪ ح₂</button><button data-correct="false" data-section="final-fill" data-q="س11" data-correct-ans="ح₁ ∩ ح₂" data-solution="f-sol-fill-1" onclick="checkFillFinal(this,'final-fill')">Ω</button></div><div id="fb-f-fill-1" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-fill-1" onclick="toggleSolution('f-sol-fill-1','f-btn-fill-1')">📖 رؤية الإجابة</button><div id="f-sol-fill-1" class="solution-box"><div class="sol-title">✅ الحل:</div>ح₁ ∩ ح₂</div></div>
+                <div class="quiz-item"><div class="q-title">س12 (أكمل)</div><div class="q-text">لكي يكون حدثان متنافيان: ح₁∩ح₂=......</div><div class="word-bank" id="bank-f-2"><button data-correct="true" data-section="final-fill" data-q="س12" data-correct-ans="∅" data-solution="f-sol-fill-2" onclick="checkFillFinal(this,'final-fill')">∅</button><button data-correct="false" data-section="final-fill" data-q="س12" data-correct-ans="∅" data-solution="f-sol-fill-2" onclick="checkFillFinal(this,'final-fill')">Ω</button><button data-correct="false" data-section="final-fill" data-q="س12" data-correct-ans="∅" data-solution="f-sol-fill-2" onclick="checkFillFinal(this,'final-fill')">{٠}</button></div><div id="fb-f-fill-2" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-fill-2" onclick="toggleSolution('f-sol-fill-2','f-btn-fill-2')">📖 رؤية الإجابة</button><div id="f-sol-fill-2" class="solution-box"><div class="sol-title">✅ الحل:</div>∅</div></div>
+                <div class="quiz-item"><div class="q-title">س13 (أكمل)</div><div class="q-text">قانون تقاطع: ل(ح₁∩ح₂)=ل(ح₁)+ل(ح₂)−ل(......)</div><div class="word-bank" id="bank-f-3"><button data-correct="false" data-section="final-fill" data-q="س13" data-correct-ans="ح₁ ∪ ح₂" data-solution="f-sol-fill-3" onclick="checkFillFinal(this,'final-fill')">ح₁ ∩ ح₂</button><button data-correct="true" data-section="final-fill" data-q="س13" data-correct-ans="ح₁ ∪ ح₂" data-solution="f-sol-fill-3" onclick="checkFillFinal(this,'final-fill')">ح₁ ∪ ح₂</button><button data-correct="false" data-section="final-fill" data-q="س13" data-correct-ans="ح₁ ∪ ح₂" data-solution="f-sol-fill-3" onclick="checkFillFinal(this,'final-fill')">Ω</button></div><div id="fb-f-fill-3" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-fill-3" onclick="toggleSolution('f-sol-fill-3','f-btn-fill-3')">📖 رؤية الإجابة</button><div id="f-sol-fill-3" class="solution-box"><div class="sol-title">✅ الحل:</div>ح₁ ∪ ح₂</div></div>
+                <div class="quiz-item"><div class="q-title">س14 (أكمل)</div><div class="q-text">احتمال الحدث = ...... ÷ ع(Ω)</div><div class="word-bank" id="bank-f-4"><button data-correct="true" data-section="final-fill" data-q="س14" data-correct-ans="ع(ح)" data-solution="f-sol-fill-4" onclick="checkFillFinal(this,'final-fill')">ع(ح)</button><button data-correct="false" data-section="final-fill" data-q="س14" data-correct-ans="ع(ح)" data-solution="f-sol-fill-4" onclick="checkFillFinal(this,'final-fill')">ع(Ω)</button><button data-correct="false" data-section="final-fill" data-q="س14" data-correct-ans="ع(ح)" data-solution="f-sol-fill-4" onclick="checkFillFinal(this,'final-fill')">ل(ح)</button></div><div id="fb-f-fill-4" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-fill-4" onclick="toggleSolution('f-sol-fill-4','f-btn-fill-4')">📖 رؤية الإجابة</button><div id="f-sol-fill-4" class="solution-box"><div class="sol-title">✅ الحل:</div>ع(ح)</div></div>
+                <div class="quiz-item"><div class="q-title">س15 (أكمل)</div><div class="q-text">إذا كانت ح₁⊆ح₂ فإن ل(ح₁∪ح₂)=......</div><div class="word-bank" id="bank-f-5"><button data-correct="true" data-section="final-fill" data-q="س15" data-correct-ans="ل(ح₂)" data-solution="f-sol-fill-5" onclick="checkFillFinal(this,'final-fill')">ل(ح₂)</button><button data-correct="false" data-section="final-fill" data-q="س15" data-correct-ans="ل(ح₂)" data-solution="f-sol-fill-5" onclick="checkFillFinal(this,'final-fill')">ل(ح₁)</button><button data-correct="false" data-section="final-fill" data-q="س15" data-correct-ans="ل(ح₂)" data-solution="f-sol-fill-5" onclick="checkFillFinal(this,'final-fill')">١</button></div><div id="fb-f-fill-5" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-fill-5" onclick="toggleSolution('f-sol-fill-5','f-btn-fill-5')">📖 رؤية الإجابة</button><div id="f-sol-fill-5" class="solution-box"><div class="sol-title">✅ الحل:</div>ل(ح₂)</div></div>
+
+                <!-- 5 مسائل حياتية -->
+                <div class="quiz-item"><div class="q-title">س16 (مسألة)</div><div class="q-text">٥ كرات حمراء، ٣ زرقاء. سحب كرة واحدة. احتمال حمراء أو زرقاء =؟</div><div class="options"><button data-correct="true" data-section="final-word" data-q="س16" data-correct-ans="١" data-solution="f-sol-word-1" onclick="checkQuizFinal(this,'final-word')">١</button><button data-correct="false" data-section="final-word" data-q="س16" data-correct-ans="١" data-solution="f-sol-word-1" onclick="checkQuizFinal(this,'final-word')"><span class="fraction"><span class="num">٥</span><span class="den">٨</span></span></button><button data-correct="false" data-section="final-word" data-q="س16" data-correct-ans="١" data-solution="f-sol-word-1" onclick="checkQuizFinal(this,'final-word')"><span class="fraction"><span class="num">٣</span><span class="den">٨</span></span></button></div><div id="fb-f-word-1" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-word-1" onclick="toggleSolution('f-sol-word-1','f-btn-word-1')">📖 رؤية الإجابة</button><div id="f-sol-word-1" class="solution-box"><div class="sol-title">✅ الحل:</div>حمراء أو زرقاء = كل الكرات ← ١</div></div>
+                <div class="quiz-item"><div class="q-title">س17 (مسألة)</div><div class="q-text">رمي قطعة مرتين: صورة أولى أو كتابة ثانية =؟</div><div class="options"><button data-correct="false" data-section="final-word" data-q="س17" data-correct-ans="٣/٤" data-solution="f-sol-word-2" onclick="checkQuizFinal(this,'final-word')"><span class="fraction"><span class="num">١</span><span class="den">٢</span></span></button><button data-correct="true" data-section="final-word" data-q="س17" data-correct-ans="٣/٤" data-solution="f-sol-word-2" onclick="checkQuizFinal(this,'final-word')"><span class="fraction"><span class="num">٣</span><span class="den">٤</span></span></button><button data-correct="false" data-section="final-word" data-q="س17" data-correct-ans="٣/٤" data-solution="f-sol-word-2" onclick="checkQuizFinal(this,'final-word')"><span class="fraction"><span class="num">١</span><span class="den">٤</span></span></button></div><div id="fb-f-word-2" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-word-2" onclick="toggleSolution('f-sol-word-2','f-btn-word-2')">📖 رؤية الإجابة</button><div id="f-sol-word-2" class="solution-box"><div class="sol-title">✅ الحل:</div>الفضاء: {صص،صح،كص،كح}، المطلوب: {صص،صح،كح}←<span class="fraction"><span class="num">٣</span><span class="den">٤</span></span></div></div>
+                <div class="quiz-item"><div class="q-title">س18 (مسألة)</div><div class="q-text">١-١٠: أولي أو زوجي =؟</div><div class="options"><button data-correct="false" data-section="final-word" data-q="س18" data-correct-ans="٨/١٠" data-solution="f-sol-word-3" onclick="checkQuizFinal(this,'final-word')"><span class="fraction"><span class="num">٦</span><span class="den">١٠</span></span></button><button data-correct="false" data-section="final-word" data-q="س18" data-correct-ans="٨/١٠" data-solution="f-sol-word-3" onclick="checkQuizFinal(this,'final-word')"><span class="fraction"><span class="num">٧</span><span class="den">١٠</span></span></button><button data-correct="true" data-section="final-word" data-q="س18" data-correct-ans="٨/١٠" data-solution="f-sol-word-3" onclick="checkQuizFinal(this,'final-word')"><span class="fraction"><span class="num">٨</span><span class="den">١٠</span></span></button></div><div id="fb-f-word-3" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-word-3" onclick="toggleSolution('f-sol-word-3','f-btn-word-3')">📖 رؤية الإجابة</button><div id="f-sol-word-3" class="solution-box"><div class="sol-title">✅ الحل:</div>الأولية: {٢،٣،٥،٧}، الزوجية: {٢،٤،٦،٨،١٠}←<span class="fraction"><span class="num">٨</span><span class="den">١٠</span></span></div></div>
+                <div class="quiz-item"><div class="q-title">س19 (مسألة)</div><div class="q-text">متنافيان، ل(ح₁)=٠.٢، ل(ح₂)=٠.٥، ل(ح₁∪ح₂)=؟</div><div class="options"><button data-correct="false" data-section="final-word" data-q="س19" data-correct-ans="٠.٧" data-solution="f-sol-word-4" onclick="checkQuizFinal(this,'final-word')">٠.٣</button><button data-correct="true" data-section="final-word" data-q="س19" data-correct-ans="٠.٧" data-solution="f-sol-word-4" onclick="checkQuizFinal(this,'final-word')">٠.٧</button><button data-correct="false" data-section="final-word" data-q="س19" data-correct-ans="٠.٧" data-solution="f-sol-word-4" onclick="checkQuizFinal(this,'final-word')">٠.١</button></div><div id="fb-f-word-4" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-word-4" onclick="toggleSolution('f-sol-word-4','f-btn-word-4')">📖 رؤية الإجابة</button><div id="f-sol-word-4" class="solution-box"><div class="sol-title">✅ الحل:</div>٠.٢+٠.٥=٠.٧</div></div>
+                <div class="quiz-item"><div class="q-title">س20 (مسألة)</div><div class="q-text">ل(ح₁)=٠.٦، ل(ح₂)=٠.٤، ل(ح₁∩ح₂)=٠.٢، ل(ح₁∪ح₂)=؟</div><div class="options"><button data-correct="false" data-section="final-word" data-q="س20" data-correct-ans="٠.٨" data-solution="f-sol-word-5" onclick="checkQuizFinal(this,'final-word')">٠.٤</button><button data-correct="false" data-section="final-word" data-q="س20" data-correct-ans="٠.٨" data-solution="f-sol-word-5" onclick="checkQuizFinal(this,'final-word')">٠.٦</button><button data-correct="true" data-section="final-word" data-q="س20" data-correct-ans="٠.٨" data-solution="f-sol-word-5" onclick="checkQuizFinal(this,'final-word')">٠.٨</button></div><div id="fb-f-word-5" class="quiz-feedback"></div><button class="btn-show-solution" id="f-btn-word-5" onclick="toggleSolution('f-sol-word-5','f-btn-word-5')">📖 رؤية الإجابة</button><div id="f-sol-word-5" class="solution-box"><div class="sol-title">✅ الحل:</div>٠.٦+٠.٤−٠.٢=٠.٨</div></div>
+            </div>
+
+            <!-- العداد الإجمالي -->
+            <div class="final-total-counter">
+                ✅ الإجمالي: <span class="correct-count" id="corr-final-total">0</span> صحيح | ❌ <span class="wrong-count" id="wrong-final-total">0</span> خاطئ
+            </div>
+
+            <!-- أزرار التقرير وإعادة الاختبار -->
+            <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+                <button class="btn-report-action" onclick="goToReport()">📊 عرض التقرير</button>
+                <button class="btn-reset" onclick="resetAllFinal()">🔄 إعادة الاختبار</button>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- التبويب 6: تعلمنا لليوم -->
+        <!-- ========================================================= -->
+        <div class="content-slide" data-index="6">
+            <div class="big-icon">📖</div>
+            <div class="label">تعلمنا لليوم</div>
+            <div class="desc"><p style="font-size:14px; color:#475569;">ملخص شامل لكل ما تعلمناه في هذا الدرس:</p></div>
+            <div class="accordion-inner" style="max-width:320px; margin:0 auto;">
+                <div class="acc-item active">
+                    <button class="acc-head" onclick="toggleAccordion(this)"><span>📌 أهم القوانين</span><span class="arrow">▾</span></button>
+                    <div class="acc-body" style="display:block;">
+                        <ul style="list-style:none; padding:0; font-size:13px; line-height:2.5;">
+                            <li>🔹 <strong>اتحاد حدثين:</strong> ل(ح₁ ∪ ح₂) = ل(ح₁) + ل(ح₂) − ل(ح₁ ∩ ح₂)</li>
+                            <li>🔹 <strong>تقاطع حدثين:</strong> ل(ح₁ ∩ ح₂) = ل(ح₁) + ل(ح₂) − ل(ح₁ ∪ ح₂)</li>
+                            <li>🔹 <strong>أحداث متنافية:</strong> ل(ح₁ ∪ ح₂) = ل(ح₁) + ل(ح₂)  (حيث ح₁ ∩ ح₂ = ∅)</li>
+                            <li>🔹 <strong>احتمال الحدث:</strong> ل(ح) = ع(ح) ÷ ع(Ω)</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="acc-item">
+                    <button class="acc-head" onclick="toggleAccordion(this)"><span>📊 مفاهيم أساسية</span><span class="arrow">▾</span></button>
+                    <div class="acc-body">
+                        <ul style="list-style:none; padding:0; font-size:13px; line-height:2.5;">
+                            <li>🎲 <strong>تجربة عشوائية:</strong> نحدد نواتجها قبل إجرائها.</li>
+                            <li>📋 <strong>الفضاء العيني (Ω):</strong> جميع النواتج الممكنة.</li>
+                            <li>🎯 <strong>الحدث (ح):</strong> مجموعة جزئية من Ω.</li>
+                            <li>🔵 <strong>الاتحاد (∪):</strong> عناصر "أو" (دون تكرار).</li>
+                            <li>🟡 <strong>التقاطع (∩):</strong> عناصر مشتركة "و".</li>
+                            <li>⚠️ <strong>التقاطع = ∅:</strong> لا توجد عناصر مشتركة (متنافية).</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="acc-item">
+                    <button class="acc-head" onclick="toggleAccordion(this)"><span>🧮 أمثلة سريعة</span><span class="arrow">▾</span></button>
+                    <div class="acc-body">
+                        <p style="font-size:13px;"><strong>مثال اتحاد:</strong> رمي نرد، ح₁={١،٢،٣}، ح₂={٣،٤،٥} → ل(ح₁∪ح₂) = <span class="fraction"><span class="num">٥</span><span class="den">٦</span></span></p>
+                        <p style="font-size:13px;"><strong>مثال تقاطع:</strong> ح₁∩ح₂ = {٣} → ل = <span class="fraction"><span class="num">١</span><span class="den">٦</span></span></p>
+                        <p style="font-size:13px;"><strong>مثال متنافي:</strong> فردي {١،٣،٥}، زوجي {٢،٤،٦} → ل(الاتحاد) = ١</p>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top:12px;">
+                <button class="btn-report-action" onclick="goToReport()">📊 عرض التقرير النهائي</button>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- التبويب 7: انجازاتي -->
+        <!-- ========================================================= -->
+        <div class="content-slide" data-index="7">
+            <div class="big-icon">🏆</div>
+            <div class="label">انجازاتي لليوم</div>
+            <div class="desc"><p style="font-size:14px; color:#475569;">هذا تقرير أدائك في درس قوانين الاحتمالات.</p></div>
+
+            <div class="report-box" id="reportCard">
+                <div class="report-title">📊 تقرير الإنجاز</div>
+                <div class="report-detail" id="reportContent">
+                    <p><strong>👤 الاسم:</strong> <span id="rName">---</span></p>
+                    <p><strong>📚 الشعبة:</strong> <span id="rClass">---</span></p>
+                    <p><strong>✅ الإجابات الصحيحة:</strong> <span id="rCorrect">0</span></p>
+                    <p><strong>❌ الإجابات الخاطئة:</strong> <span id="rWrong">0</span></p>
+                    <p><strong>📊 النسبة المئوية:</strong> <span id="rPercent">0%</span></p>
+                    <p><strong>💡 التوصية:</strong> <span id="rRecommend" class="report-recommend" style="background:#E0F2FE; color:#0284C7;">ابدأ التدريبات</span></p>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px;">
+                    <button class="btn-report-action" onclick="saveReportAsImage()">📸 حفظ التقرير كصورة</button>
+                    <button class="btn-report-action" onclick="showAllDetails()">📊 مراجعة إجاباتي</button>
+                    <button class="btn-reset" onclick="resetAllFinal()">🔄 إعادة الاختبار</button>
+                </div>
+                <div id="saveMessage" style="margin-top:8px; font-weight:700; color:#16A34A; display:none;">✅ تم الحفظ! لا تنسَ إرسال الصورة للمعلم عبر مجموعات التواصل.</div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ===== أزرار التنقل السفلي ===== -->
+    <div class="nav-buttons">
+        <button class="prev" id="prevBtn">▶ السابق</button>
+        <button class="next" id="nextBtn">التالي ◀</button>
+    </div>
+
+    <div class="footer" style="border-top: 1px solid #f1f5f9; padding: 8px;">© 2026</div>
+</div>
+
+<!-- ===== نافذة التفاصيل ===== -->
+<div class="details-modal" id="detailsModal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeDetails()">✕</button>
+        <div class="modal-title">📋 تفاصيل الإجابات</div>
+        <div id="detailsList"></div>
+    </div>
+</div>
+
+<script>
+    // =============================================================
+    // 0. متغيرات التتبع العامة
+    // =============================================================
+    window.visitedParts = {
+        union: false,
+        intersection: false,
+        exclusive: false
+    };
+
+    // =============================================================
+    // 1. نظام التبويبات (مع منطق التنبيه عند الانتقال)
+    // =============================================================
+    (function() {
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const slides = document.querySelectorAll('.content-slide');
+        const dots = document.querySelectorAll('.dots-row span');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const currentLabel = document.getElementById('currentTabLabel');
+        const tabsScroll = document.getElementById('tabsScroll');
+        const tabPrev = document.getElementById('tabPrev');
+        const tabNext = document.getElementById('tabNext');
+
+        let currentIndex = 0;
+        const totalTabs = tabBtns.length;
+
+        function goToTab(index) {
+            if (index < 0) index = totalTabs - 1;
+            if (index >= totalTabs) index = 0;
+
+            // ** التحقق: إذا كنا في شرح الدرس (3) ونحاول الانتقال إلى تدريبات (4) **
+            if (currentIndex === 3 && index === 4) {
+                const parts = window.visitedParts || {};
+                if (!(parts.union && parts.intersection && parts.exclusive)) {
+                    const confirmMsg = '⚠️ تنبيه: أنت تنتقل إلى تبويب "تدريبات".\n\n' +
+                        'يبدو أنك لم تستكمل جميع أجزاء الشرح بعد:\n' +
+                        (parts.union ? '✅' : '❌') + ' اتحاد حدثين\n' +
+                        (parts.intersection ? '✅' : '❌') + ' تقاطع حدثين\n' +
+                        (parts.exclusive ? '✅' : '❌') + ' أحداث متنافية\n\n' +
+                        'هل تريد الانتقال مع ذلك؟ (نعم: للانتقال، إلغاء: للبقاء في الشرح)';
+                    if (!confirm(confirmMsg)) {
+                        return;
+                    }
+                }
+            }
+
+            tabBtns.forEach((btn, i) => btn.classList.toggle('active', i === index));
+            slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+            dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+            const label = tabBtns[index].textContent.trim();
+            currentLabel.textContent = label;
+            const tabEl = tabBtns[index];
+            const container = tabsScroll;
+            const scrollLeft = tabEl.offsetLeft - (container.clientWidth / 2) + (tabEl.offsetWidth / 2);
+            container.scrollTo({ left: Math.max(0, scrollLeft), behavior: 'smooth' });
+            currentIndex = index;
+            prevBtn.style.display = (index === 0) ? 'none' : 'block';
+            nextBtn.style.display = (index === totalTabs - 1) ? 'none' : 'block';
+            tabPrev.classList.toggle('disabled', index === 0);
+            tabNext.classList.toggle('disabled', index === totalTabs - 1);
+
+            if (index === 7) generateReport();
+        }
+
+        tabBtns.forEach((btn, index) => { btn.addEventListener('click', function(e) { e.stopPropagation();
+                goToTab(index); }); });
+        dots.forEach((dot, index) => { dot.addEventListener('click', function(e) { e.stopPropagation();
+                goToTab(index); }); });
+        prevBtn.addEventListener('click', function(e) { e.stopPropagation(); goToTab(currentIndex - 1); });
+        nextBtn.addEventListener('click', function(e) { e.stopPropagation(); goToTab(currentIndex + 1); });
+        tabPrev.addEventListener('click', function(e) { e.stopPropagation(); if (currentIndex > 0) goToTab(currentIndex -
+                1); });
+        tabNext.addEventListener('click', function(e) { e.stopPropagation(); if (currentIndex < totalTabs - 1) goToTab(
+                currentIndex + 1); });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowRight') { e.preventDefault(); goToTab(currentIndex + 1); }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); goToTab(currentIndex - 1); }
+        });
+
+        window.goToTab = goToTab;
+        goToTab(0);
+    })();
+
+    // =============================================================
+    // 2. الأكورديون
+    // =============================================================
+    function toggleAccordion(button) {
+        const item = button.closest('.acc-item');
+        if (!item) return;
+        const isActive = item.classList.contains('active');
+        const container = item.closest('.accordion-inner');
+        if (container) {
+            container.querySelectorAll('.acc-item').forEach(el => el.classList.remove('active'));
+        }
+        if (!isActive) {
+            item.classList.add('active');
+            setTimeout(() => {
+                const inner = item.closest('.accordion-inner');
+                if (inner) inner.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 200);
+        }
+    }
+
+    // =============================================================
+    // 3. دوال التنقل (مع تسجيل الزيارة)
+    // =============================================================
+    function goToPractice(section) {
+        if (section === 'union') window.visitedParts.union = true;
+        else if (section === 'intersection') window.visitedParts.intersection = true;
+        else if (section === 'exclusive') window.visitedParts.exclusive = true;
+
+        if (typeof window.goToTab === 'function') window.goToTab(4);
+        setTimeout(() => {
+            let targetId = '';
+            if (section === 'union') targetId = 'practice-union';
+            else if (section === 'intersection') targetId = 'practice-intersection';
+            else if (section === 'exclusive') targetId = 'practice-exclusive';
+            if (targetId) {
+                const target = document.getElementById(targetId);
+                if (target) {
+                    const container = target.closest('.accordion-inner');
+                    if (container) container.querySelectorAll('.acc-item').forEach(el => el.classList.remove('active'));
+                    target.classList.add('active');
+                    setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+                }
+            }
+        }, 400);
+    }
+
+    function backToLesson(section) {
+        if (typeof window.goToTab === 'function') window.goToTab(3);
+        setTimeout(() => {
+            let targetId = '';
+            if (section === 'union') targetId = 'acc-union';
+            else if (section === 'intersection') targetId = 'acc-intersection';
+            else if (section === 'exclusive') targetId = 'acc-exclusive';
+            if (targetId) {
+                const target = document.getElementById(targetId);
+                if (target) {
+                    const container = target.closest('.accordion-inner');
+                    if (container) container.querySelectorAll('.acc-item').forEach(el => el.classList.remove('active'));
+                    target.classList.add('active');
+                    setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+                }
+            }
+        }, 400);
+    }
+
+    // =============================================================
+    // 4. نظام تخزين الإجابات والعدادات
+    // =============================================================
+    if (!window.answers) window.answers = {};
+    if (!window.counters) window.counters = {};
+
+    // تحويل الكسور النصية (مثل ١/٢) إلى HTML عمودي في نص التغذية الراجعة
+    function fractionToHtml(str) {
+        return str.replace(/([٠-٩0-9]+)\/([٠-٩0-9]+)/g, function(_, n, d) {
+            return '<span class="fraction" style="display:inline-block;vertical-align:middle;"><span class="num" style="font-size:12px;">' + n + '</span><span class="den" style="font-size:12px;">' + d + '</span></span>';
+        });
+    }
+
+    function initSection(section) {
+        if (!window.answers[section]) window.answers[section] = [];
+        if (!window.counters[section]) window.counters[section] = { correct: 0, wrong: 0 };
+    }
+
+    function updateCounterUI(section) {
+        const c = window.counters[section];
+        if (!c) return;
+        document.querySelectorAll(`#corr-${section}, #corr-final-${section}`).forEach(el => el.textContent = c.correct);
+        document.querySelectorAll(`#wrong-${section}, #wrong-final-${section}`).forEach(el => el.textContent = c.wrong);
+        if (section.startsWith('final-')) updateFinalTotalCounters();
+    }
+
+    function updateFinalTotalCounters() {
+        const types = ['tf', 'mc', 'fill', 'word'];
+        let totalCorrect = 0,
+            totalWrong = 0;
+        types.forEach(type => {
+            const section = 'final-' + type;
+            if (window.counters[section]) {
+                totalCorrect += window.counters[section].correct || 0;
+                totalWrong += window.counters[section].wrong || 0;
+            }
+        });
+        document.getElementById('corr-final-total').textContent = totalCorrect;
+        document.getElementById('wrong-final-total').textContent = totalWrong;
+    }
+
+    // =============================================================
+    // 5. دوال التصحيح مع تفعيل زر رؤية الإجابة
+    // =============================================================
+    function checkQuizFinal(btn, section) {
+        initSection(section);
+        const parent = btn.closest('.quiz-item');
+        const allOptions = parent.querySelectorAll('.options button');
+        const fbId = parent.querySelector('.quiz-feedback').id;
+        const solutionBtnId = btn.dataset.solution ? btn.dataset.solution.replace(/^f-sol-/, 'f-btn-').replace(/^sol-/, 'sol-btn-') : null;
+
+        if (window.answers[section].some(a => a.fbId === fbId)) return;
+
+        const isCorrect = btn.dataset.correct === 'true';
+        const qText = btn.dataset.q || 'سؤال';
+        const correctAns = btn.dataset.correctAns || '---';
+        const userAns = btn.textContent.trim();
+
+        window.answers[section].push({ q: qText, userAns: userAns, correctAns: correctAns, isCorrect: isCorrect,
+            fbId: fbId });
+
+        if (isCorrect) window.counters[section].correct++;
+        else window.counters[section].wrong++;
+        updateCounterUI(section);
+
+        allOptions.forEach(b => {
+            b.style.pointerEvents = 'none';
+            if (b.dataset.correct === 'true') b.classList.add('correct');
+            else if (b === btn && !isCorrect) b.classList.add('wrong');
+        });
+        const fb = document.getElementById(fbId);
+        if (fb) {
+            fb.innerHTML = isCorrect ? '✅ صحيح! أحسنت.' : '❌ خاطئ. الجواب الصحيح: ' + fractionToHtml(correctAns);
+            fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+        }
+
+        if (solutionBtnId) {
+            const solBtn = document.getElementById(solutionBtnId);
+            if (solBtn) solBtn.classList.add('enabled');
+        }
+    }
+
+    function checkFillFinal(btn, section) {
+        initSection(section);
+        const parent = btn.closest('.quiz-item');
+        const allWords = parent.querySelectorAll('.word-bank button');
+        const fbId = parent.querySelector('.quiz-feedback').id;
+        const solutionBtnId = btn.dataset.solution ? btn.dataset.solution.replace(/^f-sol-/, 'f-btn-').replace(/^sol-/, 'sol-btn-') : null;
+
+        if (window.answers[section].some(a => a.fbId === fbId)) return;
+
+        const isCorrect = btn.dataset.correct === 'true';
+        const qText = btn.dataset.q || 'سؤال';
+        const correctAns = btn.dataset.correctAns || '---';
+        const userAns = btn.textContent.trim();
+
+        window.answers[section].push({ q: qText, userAns: userAns, correctAns: correctAns, isCorrect: isCorrect,
+            fbId: fbId });
+
+        if (isCorrect) window.counters[section].correct++;
+        else window.counters[section].wrong++;
+        updateCounterUI(section);
+
+        allWords.forEach(b => {
+            b.style.pointerEvents = 'none';
+            if (b.dataset.correct === 'true') b.classList.add('correct');
+            else if (b === btn && !isCorrect) b.classList.add('wrong');
+        });
+        const fb = document.getElementById(fbId);
+        if (fb) {
+            fb.innerHTML = isCorrect ? '✅ صحيح! أحسنت.' : '❌ خاطئ. الجواب الصحيح: ' + fractionToHtml(correctAns);
+            fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+        }
+
+        if (solutionBtnId) {
+            const solBtn = document.getElementById(solutionBtnId);
+            if (solBtn) solBtn.classList.add('enabled');
+        }
+    }
+
+    // =============================================================
+    // 6. زر "رؤية الإجابة" (مع تنبيه إذا كان مقفلاً)
+    // =============================================================
+    function toggleSolution(solutionId, btnId) {
+        const box = document.getElementById(solutionId);
+        if (!box) return;
+
+        const btn = document.getElementById(btnId);
+        if (!btn || !btn.classList.contains('enabled')) {
+            // إظهار تنبيه مضمّن أسفل الزر بدلاً من alert
+            let warningId = btnId + '-warning';
+            let existing = document.getElementById(warningId);
+            if (existing) {
+                existing.style.animation = 'none';
+                existing.offsetHeight; // force reflow
+                existing.style.animation = 'warnFade 2.5s forwards';
+                return;
+            }
+            const warn = document.createElement('div');
+            warn.id = warningId;
+            warn.style.cssText = 'margin-top:4px; padding:5px 10px; background:#FEF3C7; color:#92400E; border-radius:8px; border-right:3px solid #F59E0B; font-size:11px; font-weight:700; text-align:right; animation:warnFade 2.5s forwards;';
+            warn.innerHTML = '🔒 أجب على السؤال أولاً لتتمكن من رؤية خطوات الحل!';
+            btn.insertAdjacentElement('afterend', warn);
+            warn.addEventListener('animationend', () => warn.remove());
+            return;
+        }
+
+        box.style.display = box.style.display === 'block' ? 'none' : 'block';
+        if (box.style.display === 'block') {
+            btn.textContent = '🔽 إخفاء الحل';
+        } else {
+            btn.textContent = '📖 رؤية الإجابة';
+        }
+    }
+
+    // =============================================================
+    // 7. عرض التفاصيل
+    // =============================================================
+    function showDetails(section) {
+        const modal = document.getElementById('detailsModal');
+        const list = document.getElementById('detailsList');
+        list.innerHTML = '';
+        const data = window.answers[section] || [];
+        if (data.length === 0) {
+            list.innerHTML = '<p style="text-align:center; color:#64748B;">لا توجد إجابات مسجلة لهذا القسم بعد.</p>';
+        } else {
+            data.forEach((item, idx) => {
+                const div = document.createElement('div');
+                div.className = 'detail-item';
+                div.innerHTML = `
+                    <div class="q">سؤال ${idx+1}: ${item.q}</div>
+                    <div>✏️ إجابتك: <span class="user-ans">${item.userAns}</span></div>
+                    <div>✅ الإجابة الصحيحة: <span class="correct-ans">${item.correctAns}</span></div>
+                    <div>${item.isCorrect ? '✅ صحيح' : '<span class="wrong-mark">❌ خاطئ</span>'}</div>
+                `;
+                list.appendChild(div);
+            });
+        }
+        modal.classList.add('active');
+    }
+
+    function showAllDetails() {
+        const modal = document.getElementById('detailsModal');
+        const list = document.getElementById('detailsList');
+        list.innerHTML = '';
+        let hasData = false;
+        for (const section in window.answers) {
+            if (window.answers.hasOwnProperty(section) && window.answers[section].length > 0) {
+                hasData = true;
+                const header = document.createElement('div');
+                header.style.fontWeight = '700';
+                header.style.fontSize = '14px';
+                header.style.marginTop = '10px';
+                header.style.color = 'var(--primary-dark)';
+                header.textContent = '📌 ' + section;
+                list.appendChild(header);
+                window.answers[section].forEach((item, idx) => {
+                    const div = document.createElement('div');
+                    div.className = 'detail-item';
+                    div.innerHTML = `
+                        <div class="q">سؤال ${idx+1}: ${item.q}</div>
+                        <div>✏️ إجابتك: <span class="user-ans">${item.userAns}</span></div>
+                        <div>✅ الإجابة الصحيحة: <span class="correct-ans">${item.correctAns}</span></div>
+                        <div>${item.isCorrect ? '✅ صحيح' : '<span class="wrong-mark">❌ خاطئ</span>'}</div>
+                    `;
+                    list.appendChild(div);
+                });
+            }
+        }
+        if (!hasData) {
+            list.innerHTML = '<p style="text-align:center; color:#64748B;">لا توجد إجابات مسجلة بعد. ابدأ بحل التدريبات أولاً.</p>';
+        }
+        modal.classList.add('active');
+    }
+
+    function closeDetails() {
+        document.getElementById('detailsModal').classList.remove('active');
+    }
+    document.getElementById('detailsModal').addEventListener('click', function(e) {
+        if (e.target === this) closeDetails();
+    });
+
+    // =============================================================
+    // 8. التقرير
+    // =============================================================
+    function goToReport() {
+        if (typeof window.goToTab === 'function') window.goToTab(7);
+    }
+
+    function generateReport() {
+        // Since we removed the input fields, we set default values
+        document.getElementById('rName').textContent = 'طالب/ـة';
+        document.getElementById('rClass').textContent = 'الصف السابع';
+
+        let totalCorrect = 0,
+            totalWrong = 0;
+        for (const key in window.counters) {
+            if (window.counters.hasOwnProperty(key)) {
+                totalCorrect += window.counters[key].correct || 0;
+                totalWrong += window.counters[key].wrong || 0;
+            }
+        }
+        const total = totalCorrect + totalWrong;
+        const percent = total === 0 ? 0 : Math.round((totalCorrect / total) * 100);
+        document.getElementById('rCorrect').textContent = totalCorrect;
+        document.getElementById('rWrong').textContent = totalWrong;
+        document.getElementById('rPercent').textContent = percent + '%';
+
+        let rec = '',
+            color = '';
+        if (percent === 100) { rec = '🌟 ممتاز! أتقنت جميع القوانين.';
+            color = '#16A34A'; } else if (percent >= 80) { rec = '💪 جيد جداً! راجع القليل من التفاصيل.';
+            color = '#F59E0B'; } else if (percent >= 60) { rec = '📖 جيد. تحتاج مراجعة قوانين التقاطع والاتحاد.';
+            color = '#F97316'; } else { rec = '🔁 يحتاج إلى مراجعة شاملة للدرس. حاول مرة أخرى.';
+            color = '#DC2626'; }
+        const recEl = document.getElementById('rRecommend');
+        recEl.textContent = rec;
+        recEl.style.background = color + '22';
+        recEl.style.color = color;
+        recEl.style.border = '2px solid ' + color;
+    }
+
+    // =============================================================
+    // 9. حفظ الصورة
+    // =============================================================
+    function saveReportAsImage() {
+        const reportEl = document.getElementById('reportCard');
+        const msg = document.getElementById('saveMessage');
+        msg.style.display = 'none';
+
+        html2canvas(reportEl, {
+            scale: 2,
+            backgroundColor: '#ffffff',
+            allowTaint: false,
+            useCORS: true
+        }).then(canvas => {
+            const link = document.createElement('a');
+            link.download = 'تقرير_الاحتمالات_' + new Date().toISOString().slice(0, 10) + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            msg.style.display = 'block';
+            msg.textContent = '✅ تم حفظ التقرير! لا تنسَ إرسال الصورة للمعلم عبر مجموعات التواصل.';
+            msg.style.color = '#16A34A';
+        }).catch(err => {
+            alert('حدث خطأ أثناء حفظ الصورة. حاول استخدام لقطة الشاشة.');
+            console.error(err);
+        });
+    }
+
+    // =============================================================
+    // 10. إعادة الاختبار
+    // =============================================================
+    function resetAllFinal() {
+        if (!confirm('⚠️ هل أنت متأكد من إعادة الاختبار؟ سيتم مسح جميع الإجابات المسجلة.')) return;
+        window.answers = {};
+        window.counters = {};
+        window.visitedParts = { union: false, intersection: false, exclusive: false };
+        document.querySelectorAll('.options button, .word-bank button').forEach(b => {
+            b.classList.remove('correct', 'wrong');
+            b.style.pointerEvents = 'auto';
+        });
+        document.querySelectorAll('.quiz-feedback').forEach(el => {
+            el.innerHTML = '';
+            el.style.color = '';
+        });
+        document.querySelectorAll('.correct-count, .wrong-count').forEach(el => el.textContent = '0');
+        document.querySelectorAll('.btn-show-solution').forEach(el => el.classList.remove('enabled'));
+        document.querySelectorAll('.solution-box').forEach(el => el.style.display = 'none');
+        document.getElementById('saveMessage').style.display = 'none';
+        generateReport();
+        alert('🔄 تم إعادة ضبط الاختبار. يمكنك البدء من جديد.');
+    }
+
+    // =============================================================
+    // 11. دوال اختبارات الخبرات السابقة
+    // =============================================================
+    function checkExperiment1(btn, isCorrect) {
+        const fb = document.getElementById('expFeedback1');
+        fb.innerHTML = isCorrect ? '✅ صحيح!' : '❌ خطأ! رمي قطعة نقود هي تجربة عشوائية.';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkExperiment2(btn, isCorrect) {
+        const fb = document.getElementById('expFeedback2');
+        fb.innerHTML = isCorrect ? '✅ صحيح! حساب ٢ + ٢ ليس تجربة عشوائية.' : '❌ خطأ! حاول مرة أخرى.';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkSpace1(btn, isCorrect) {
+        const fb = document.getElementById('spaceFeedback1');
+        fb.innerHTML = isCorrect ? '✅ صحيح!' : '❌ خطأ! الفضاء العيني هو {صورة، كتابة}.';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkSpace2(btn, isCorrect) {
+        const fb = document.getElementById('spaceFeedback2');
+        fb.innerHTML = isCorrect ? '✅ صحيح!' : '❌ خطأ! حاول مرة أخرى.';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkEvent1(btn, isCorrect) {
+        const fb = document.getElementById('eventFeedback1');
+        fb.innerHTML = isCorrect ? '✅ صحيح!' : '❌ خطأ! الأعداد الفردية هي {١، ٣، ٥}.';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkEvent2(btn, isCorrect) {
+        const fb = document.getElementById('eventFeedback2');
+        fb.innerHTML = isCorrect ? '✅ صحيح! العدد ٧ ليس من نواتج حجر النرد.' : '❌ خطأ! حاول مرة أخرى.';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkProb1(btn, isCorrect) {
+        const fb = document.getElementById('probFeedback1');
+        fb.innerHTML = isCorrect ? '✅ صحيح!' : '❌ خطأ! ل(ح) = ع(ح) ÷ ع(Ω) = ٢ ÷ ٦';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkProb2(btn, isCorrect) {
+        const fb = document.getElementById('probFeedback2');
+        fb.innerHTML = isCorrect ? '✅ صحيح!' : '❌ خطأ! ل(ح) = ع(ح) ÷ ع(Ω) = ٤ ÷ ٨';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkUnion1(btn, isCorrect) {
+        const fb = document.getElementById('unionFeedback1');
+        fb.innerHTML = isCorrect ? '✅ صحيح! أ ∪ ب = {١، ٢، ٣}' : '❌ خطأ! الاتحاد يعني جميع العناصر دون تكرار.';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkUnion2(btn, isCorrect) {
+        const fb = document.getElementById('unionFeedback2');
+        fb.innerHTML = isCorrect ? '✅ صحيح! أ ∪ ب = {١، ٢، ٣، ٤}' : '❌ خطأ! الاتحاد يعني جميع العناصر دون تكرار.';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkInter1(btn, isCorrect) {
+        const fb = document.getElementById('interFeedback1');
+        fb.innerHTML = isCorrect ? '✅ صحيح! أ ∩ ب = {٢}' : '❌ خطأ! التقاطع يعني العناصر المشتركة فقط.';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkInter2(btn, isCorrect) {
+        const fb = document.getElementById('interFeedback2');
+        fb.innerHTML = isCorrect ? '✅ صحيح! أ ∩ ب = ∅' : '❌ خطأ! التقاطع يعني العناصر المشتركة فقط.';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkEmpty1(btn, isCorrect) {
+        const fb = document.getElementById('emptyFeedback1');
+        fb.innerHTML = isCorrect ? '✅ صحيح! أ ∩ ب = ∅' : '❌ خطأ! عندما لا توجد عناصر مشتركة، الناتج = ∅';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+    function checkEmpty2(btn, isCorrect) {
+        const fb = document.getElementById('emptyFeedback2');
+        fb.innerHTML = isCorrect ? '✅ صحيح! يوجد عناصر مشتركة {٢، ٣}' : '❌ خطأ! أ ∩ ب = {٢، ٣} وليس ∅';
+        fb.style.color = isCorrect ? '#16A34A' : '#DC2626';
+    }
+
+    console.log('✅ تم تحميل النسخة الكاملة مع حذف حقول إدخال الاسم والشعبة من التبويب الرئيسية.');
+</script>
+</body>
+</html>

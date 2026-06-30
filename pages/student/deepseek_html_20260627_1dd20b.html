@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MathPlus | المراجعة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}body{font-family:'Cairo',sans-serif;background:linear-gradient(165deg,#EAF3FF 0%,#D6E6FB 55%,#C7DBF6 100%);min-height:100vh;padding:20px;direction:rtl;display:flex;justify-content:center;align-items:flex-start}.container{max-width:700px;width:100%;background:rgba(255,255,255,0.94);backdrop-filter:blur(20px);border-radius:24px;padding:30px 28px;box-shadow:0 18px 44px rgba(20,50,130,0.14);border:1px solid rgba(255,255,255,0.5);margin-top:10px}.number-grid-bg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:0;pointer-events:none;opacity:.04;display:grid;grid-template-columns:repeat(3,80px);grid-template-rows:repeat(4,80px);gap:20px;justify-content:center;align-content:center;font-size:44px;font-weight:700;color:#2F5FE0;font-family:'Space Grotesk','Cairo',sans-serif}.number-grid-bg .num{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.2);border-radius:16px;border:1px solid rgba(47,95,224,0.06);animation:floatGrid 6s ease-in-out infinite}.number-grid-bg .num:nth-child(odd){animation-delay:1s}@keyframes floatGrid{0%,100%{transform:translateY(0px) scale(1)}50%{transform:translateY(-8px) scale(1.02)}}.logo{text-align:center;margin-bottom:16px}.logo .mark{width:48px;height:48px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:linear-gradient(135deg,#2F5FE0,#4A7DF0,#6FB1E8);box-shadow:0 10px 24px rgba(47,95,224,0.32)}.logo .mark svg{width:26px;height:26px;display:block}.logo h1{font-family:'Space Grotesk','Cairo',sans-serif;font-size:24px;font-weight:700;color:#1E3A66}.logo h1 .highlight{background:linear-gradient(135deg,#2F5FE0,#4A7DF0,#6FB1E8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.logo .subtitle{color:#5D7796;font-size:12px;margin-top:2px;font-weight:600}.question-card{background:rgba(255,255,255,0.9);border-radius:13px;padding:16px;margin-bottom:12px;border:1px solid rgba(26,115,232,0.06);box-shadow:0 4px 16px rgba(0,0,0,0.04)}.question-card .q-title{font-weight:700;font-size:14px;color:#0B1C3D;margin-bottom:8px}.question-card .options{display:flex;flex-direction:column;gap:6px}.question-card .options label{display:flex;align-items:center;gap:8px;font-size:13px;color:#0F1B2E;cursor:pointer;padding:6px 10px;border-radius:8px;transition:.25s}.question-card .options label:hover{background:rgba(47,95,224,0.05)}.question-card .options input[type="radio"]{width:16px;height:16px;accent-color:#2F5FE0}.question-card .options label.correct{background:rgba(39,174,96,0.1);color:#27ae60}.question-card .options label.wrong{background:rgba(231,76,60,0.1);color:#e74c3c}.question-card .feedback{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:700;display:none}.question-card .feedback.show{display:block}.question-card .feedback.correct{background:rgba(39,174,96,0.08);color:#27ae60}.question-card .feedback.wrong{background:rgba(231,76,60,0.08);color:#e74c3c}.review-result{text-align:center;padding:16px;background:rgba(255,255,255,0.9);border-radius:13px;border:1px solid rgba(26,115,232,0.06);margin-top:12px}.review-result .score{font-size:24px;font-weight:800;color:#2F5FE0}.review-result .pass{color:#27ae60}.review-result .fail{color:#e74c3c}.btn-primary{width:100%;padding:12px;background:linear-gradient(135deg,#2F5FE0,#4A7DF0);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;transition:.25s;margin-top:4px}.btn-primary:hover{opacity:.9;transform:translateY(-1px)}.btn-secondary{width:100%;padding:10px;background:transparent;color:#5D7796;border:2px solid rgba(15,50,130,0.08);border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;transition:.25s;margin-top:6px}.btn-secondary:hover{background:rgba(47,95,224,0.05);border-color:rgba(47,95,224,0.18);color:#2F5FE0}.btn-share{width:100%;padding:10px;background:rgba(37,211,102,0.08);color:#25D366;border:2px solid rgba(37,211,102,0.15);border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;transition:.25s;margin-top:6px}.btn-share:hover{background:rgba(37,211,102,0.15)}.flex{display:flex}.gap-8{gap:8px}.mt-8{margin-top:8px}.mt-12{margin-top:12px}.hidden{display:none !important}@media(max-width:600px){.container{padding:16px 12px}}
+    </style>
+</head>
+<body>
+
+    <div class="number-grid-bg">
+        <span class="num">٧</span><span class="num">٨</span><span class="num">٩</span>
+        <span class="num">٤</span><span class="num">٥</span><span class="num">٦</span>
+        <span class="num">١</span><span class="num">٢</span><span class="num">٣</span>
+        <span class="num">٠</span>
+    </div>
+
+    <div class="container">
+
+        <div class="logo">
+            <div class="mark">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 23C9 23 9 9 13 9C17 9 17 23 21 23C24 23 24.5 17 27 17" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="9" r="1.6" fill="white"/>
+                    <circle cx="21" cy="23" r="1.6" fill="white"/>
+                </svg>
+            </div>
+            <h1>Math<span class="highlight">Plus</span></h1>
+            <p class="subtitle">مراجعة تفاعلية</p>
+        </div>
+
+        <div id="reviewHeader">
+            <h2 class="page-title" id="reviewTitle">📝 مراجعة الأعداد الصحيحة</h2>
+            <p class="page-subtitle" id="reviewDesc">أسئلة تفاعلية على الأعداد الصحيحة والعمليات عليها</p>
+            <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+                <span id="questionCount" style="font-size:12px; color:#5D7796;">❓ 5 أسئلة</span>
+                <span id="unitTag" style="font-size:12px; color:#2F5FE0; background:rgba(47,95,224,0.08); padding:2px 10px; border-radius:30px;">📚 الأعداد الصحيحة</span>
+            </div>
+        </div>
+
+        <div id="questionsContainer">
+            <!-- سيتم إضافة الأسئلة بواسطة JavaScript -->
+        </div>
+
+        <button class="btn-primary" id="submitBtn" onclick="submitAnswers()">✅ تأكيد الإجابات</button>
+        <button class="btn-secondary" onclick="resetReview()">🔄 إعادة المحاولة</button>
+        <button class="btn-share" onclick="shareReview()">📤 مشاركة المراجعة عبر واتساب</button>
+
+        <div id="resultContainer" class="review-result" style="display:none;">
+            <div class="score" id="scoreDisplay">٠ / ٠</div>
+            <p id="resultMessage" style="color:#5D7796; font-size:14px;"></p>
+        </div>
+
+    </div>
+
+    <script>
+        // ================================================================
+        // بيانات تجريبية للمراجعة
+        // ================================================================
+
+        var reviewData = {
+            title: '📝 مراجعة الأعداد الصحيحة',
+            description: 'أسئلة تفاعلية على الأعداد الصحيحة والعمليات عليها',
+            unit: 'الأعداد الصحيحة',
+            questions: [
+                {
+                    id: 1,
+                    text: 'ما هي الأعداد الصحيحة؟',
+                    type: 'choice',
+                    options: ['الأعداد الطبيعية فقط', 'الأعداد السالبة فقط', 'الأعداد الطبيعية والأعداد السالبة والصفر', 'الأعداد الكسرية'],
+                    correct: 2
+                },
+                {
+                    id: 2,
+                    text: 'ما هو ناتج جمع (-5) + (+3)؟',
+                    type: 'choice',
+                    options: ['8', '-8', '2', '-2'],
+                    correct: 3
+                },
+                {
+                    id: 3,
+                    text: 'القيمة المطلقة للعدد -7 هي 7',
+                    type: 'truefalse',
+                    options: ['صح', 'خطأ'],
+                    correct: 0
+                },
+                {
+                    id: 4,
+                    text: 'ما هو ناتج ضرب (-4) × (-6)؟',
+                    type: 'choice',
+                    options: ['-24', '24', '-10', '10'],
+                    correct: 1
+                },
+                {
+                    id: 5,
+                    text: 'الأعداد الصحيحة تشمل الأعداد الطبيعية فقط',
+                    type: 'truefalse',
+                    options: ['صح', 'خطأ'],
+                    correct: 1
+                }
+            ]
+        };
+
+        var userAnswers = {};
+        var submitted = false;
+
+        // ================================================================
+        // عرض الأسئلة
+        // ================================================================
+
+        function renderQuestions() {
+            var container = document.getElementById('questionsContainer');
+            container.innerHTML = '';
+
+            document.getElementById('reviewTitle').textContent = reviewData.title;
+            document.getElementById('reviewDesc').textContent = reviewData.description;
+            document.getElementById('questionCount').textContent = '❓ ' + reviewData.questions.length + ' أسئلة';
+            document.getElementById('unitTag').textContent = '📚 ' + reviewData.unit;
+
+            for (var i = 0; i < reviewData.questions.length; i++) {
+                var q = reviewData.questions[i];
+                var div = document.createElement('div');
+                div.className = 'question-card';
+                div.id = 'q' + q.id;
+
+                var optionsHtml = '';
+                for (var o = 0; o < q.options.length; o++) {
+                    optionsHtml += `
+                        <label onclick="selectOption(${q.id}, ${o})">
+                            <input type="radio" name="q${q.id}" value="${o}" />
+                            ${q.options[o]}
+                        </label>
+                    `;
+                }
+
+                div.innerHTML = `
+                    <div class="q-title">سؤال ${i + 1}: ${q.text}</div>
+                    <div class="options">${optionsHtml}</div>
+                    <div class="feedback" id="feedback${q.id}"></div>
+                `;
+
+                container.appendChild(div);
+            }
+        }
+
+        // ================================================================
+        // اختيار إجابة
+        // ================================================================
+
+        function selectOption(questionId, optionIndex) {
+            if (submitted) return;
+            userAnswers[questionId] = optionIndex;
+        }
+
+        // ================================================================
+        // تأكيد الإجابات
+        // ================================================================
+
+        function submitAnswers() {
+            if (submitted) return;
+
+            var correctCount = 0;
+            var totalQuestions = reviewData.questions.length;
+
+            for (var i = 0; i < reviewData.questions.length; i++) {
+                var q = reviewData.questions[i];
+                var userAnswer = userAnswers[q.id];
+                var feedback = document.getElementById('feedback' + q.id);
+                var labels = document.querySelectorAll('#q' + q.id + ' .options label');
+
+                // إظهار الإجابات
+                labels.forEach(function(label, index) {
+                    label.classList.remove('correct', 'wrong');
+                    if (index === q.correct) {
+                        label.classList.add('correct');
+                    } else if (index === userAnswer && userAnswer !== q.correct) {
+                        label.classList.add('wrong');
+                    }
+                });
+
+                // التغذية الراجعة
+                if (userAnswer === q.correct) {
+                    correctCount++;
+                    feedback.className = 'feedback show correct';
+                    feedback.textContent = '✅ إجابة صحيحة! أحسنت!';
+                } else {
+                    feedback.className = 'feedback show wrong';
+                    feedback.textContent = userAnswer !== undefined ?
+                        '❌ إجابة خاطئة. الإجابة الصحيحة هي: ' + q.options[q.correct] :
+                        '⚠️ لم تختر إجابة لهذا السؤال.';
+                }
+            }
+
+            submitted = true;
+            document.getElementById('submitBtn').disabled = true;
+
+            var resultContainer = document.getElementById('resultContainer');
+            resultContainer.style.display = 'block';
+
+            var percentage = Math.round((correctCount / totalQuestions) * 100);
+            document.getElementById('scoreDisplay').textContent = correctCount + ' / ' + totalQuestions;
+
+            var message = '';
+            if (percentage === 100) message = '🌟 ممتاز! إتقان كامل!';
+            else if (percentage >= 80) message = '👏 جيد جداً! واصل التميز!';
+            else if (percentage >= 60) message = '📖 جيد، حاول مراجعة الدرس مرة أخرى.';
+            else message = '📚 تحتاج إلى مراجعة الدروس جيداً، حاول مرة أخرى.';
+
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        // ================================================================
+        // إعادة المحاولة
+        // ================================================================
+
+        function resetReview() {
+            submitted = false;
+            userAnswers = {};
+
+            document.getElementById('submitBtn').disabled = false;
+            document.getElementById('resultContainer').style.display = 'none';
+
+            reviewData.questions.forEach(function(q) {
+                var labels = document.querySelectorAll('#q' + q.id + ' .options label');
+                labels.forEach(function(label) {
+                    label.classList.remove('correct', 'wrong');
+                    var radio = label.querySelector('input');
+                    radio.checked = false;
+                });
+
+                var feedback = document.getElementById('feedback' + q.id);
+                feedback.className = 'feedback';
+                feedback.textContent = '';
+            });
+        }
+
+        // ================================================================
+        // مشاركة عبر واتساب
+        // ================================================================
+
+        function shareReview() {
+            var url = window.location.href;
+            var text = '📝 ' + reviewData.title + '\n' +
+                reviewData.description + '\n' +
+                'انضم إلينا لحل المراجعة: ' + url;
+
+            var whatsappUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(text);
+            window.open(whatsappUrl, '_blank');
+        }
+
+        // ================================================================
+        // 🚀 تشغيل الصفحة
+        // ================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 MathPlus - صفحة المراجعة');
+            renderQuestions();
+            console.log('✅ جاهز!');
+        });
+    </script>
+
+</body>
+</html>

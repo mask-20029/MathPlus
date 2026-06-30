@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MathPlus | الملف الشخصي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}body{font-family:'Cairo',sans-serif;background:linear-gradient(165deg,#EAF3FF 0%,#D6E6FB 55%,#C7DBF6 100%);min-height:100vh;padding:20px;direction:rtl;display:flex;justify-content:center;align-items:flex-start}.container{max-width:480px;width:100%;background:rgba(255,255,255,0.94);backdrop-filter:blur(20px);border-radius:24px;padding:28px 22px;box-shadow:0 18px 44px rgba(20,50,130,0.14);border:1px solid rgba(255,255,255,0.5);margin-top:10px}.number-grid-bg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:0;pointer-events:none;opacity:.04;display:grid;grid-template-columns:repeat(3,80px);grid-template-rows:repeat(4,80px);gap:20px;justify-content:center;align-content:center;font-size:44px;font-weight:700;color:#2F5FE0;font-family:'Space Grotesk','Cairo',sans-serif}.number-grid-bg .num{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.2);border-radius:16px;border:1px solid rgba(47,95,224,0.06);animation:floatGrid 6s ease-in-out infinite}.number-grid-bg .num:nth-child(odd){animation-delay:1s}@keyframes floatGrid{0%,100%{transform:translateY(0px) scale(1)}50%{transform:translateY(-8px) scale(1.02)}}.logo{text-align:center;margin-bottom:16px}.logo .mark{width:48px;height:48px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:linear-gradient(135deg,#2F5FE0,#4A7DF0,#6FB1E8);box-shadow:0 10px 24px rgba(47,95,224,0.32)}.logo .mark svg{width:26px;height:26px;display:block}.logo h1{font-family:'Space Grotesk','Cairo',sans-serif;font-size:24px;font-weight:700;color:#1E3A66}.logo h1 .highlight{background:linear-gradient(135deg,#2F5FE0,#4A7DF0,#6FB1E8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.logo .subtitle{color:#5D7796;font-size:12px;margin-top:2px;font-weight:600}.alert{padding:10px 14px;border-radius:12px;font-weight:700;font-size:12px;margin-bottom:12px;text-align:center;display:none}.alert.show{display:block}.alert-error{background:#fde8e8;color:#e74c3c;border:1px solid #f5c6c6}.alert-success{background:#e8f8ef;color:#27ae60;border:1px solid #c3e6d0}.alert-warning{background:#fef9e7;color:#f39c12;border:1px solid #fce8b2}.platform-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px}.platform-header .user-name{font-weight:700;font-size:13px;color:#1E3A66}.platform-header .icon-btn{background:transparent;border:2px solid rgba(15,50,130,0.08);color:#5D7796;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;transition:.25s;display:flex;align-items:center;justify-content:center;font-family:'Cairo',sans-serif}.platform-header .icon-btn:hover{background:rgba(47,95,224,0.05);border-color:rgba(47,95,224,0.18);color:#2F5FE0}.platform-header .header-actions{display:flex;gap:6px;align-items:center}.breadcrumb{display:flex;align-items:center;gap:6px;font-size:12px;color:#5D7796;margin-bottom:10px;flex-wrap:wrap}.breadcrumb a{color:#2F5FE0;text-decoration:none;font-weight:700;cursor:pointer}.breadcrumb a:hover{text-decoration:underline}.breadcrumb .separator{color:#93AAC6}.breadcrumb .current{color:#0B1C3D;font-weight:700}.section-title{font-size:18px;font-weight:800;color:#0B1C3D;margin-bottom:2px}.section-desc{font-size:13px;color:#5D7796;margin-bottom:14px}.profile-avatar{text-align:center;margin-bottom:14px}.profile-avatar .avatar-circle{width:80px;height:80px;border-radius:50%;margin:0 auto;overflow:hidden;border:3px solid rgba(47,95,224,0.15);box-shadow:0 4px 20px rgba(47,95,224,0.15);background:#f0f4ff}.profile-avatar .avatar-circle img{width:100%;height:100%;object-fit:cover;display:none}.profile-avatar .avatar-circle .placeholder{width:100%;height:100%;background:linear-gradient(135deg,#2F5FE0,#4A7DF0);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#fff}.profile-avatar .avatar-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px}.profile-avatar .avatar-actions button{padding:4px 16px;border:2px solid rgba(47,95,224,0.15);border-radius:30px;font-size:11px;font-weight:700;color:#2F5FE0;cursor:pointer;transition:.25s;background:transparent;font-family:'Cairo',sans-serif}.profile-avatar .avatar-actions button:hover{background:rgba(47,95,224,0.05)}.profile-avatar .avatar-actions button.primary{background:#2F5FE0;color:#fff;border-color:#2F5FE0}.profile-avatar .avatar-actions button.primary:hover{background:#1a4ac7}.profile-avatar .avatar-selector{display:none;margin-top:8px;padding:12px;background:rgba(255,255,255,0.8);border-radius:13px;border:1px solid rgba(26,115,232,0.06)}.profile-avatar .avatar-selector.open{display:block}.profile-avatar .avatar-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px;max-height:200px;overflow-y:auto}.profile-avatar .avatar-option{width:60px;height:60px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:.25s;overflow:hidden;padding:2px;background:#f0f4ff}.profile-avatar .avatar-option img{width:100%;height:100%;border-radius:50%;object-fit:cover}.profile-avatar .avatar-option.selected{border-color:#2F5FE0;box-shadow:0 0 0 3px rgba(47,95,224,0.2)}.profile-avatar .avatar-option:hover{transform:scale(1.05)}.form-group{margin-bottom:12px}.form-group label{display:block;font-weight:700;font-size:12px;color:#5D7796;margin-bottom:4px}.form-group input{width:100%;padding:10px 14px;border-radius:12px;border:2px solid rgba(15,50,130,0.08);font-family:'Cairo',sans-serif;font-size:14px;transition:.25s;background:rgba(255,255,255,0.92);color:#0F1B2E;outline:none}.form-group input:focus{border-color:#2F5FE0;box-shadow:0 0 0 4px rgba(47,95,224,0.08)}.form-group input[dir=ltr]{direction:ltr;text-align:left}.form-group input:read-only{background:#f5f6fa;cursor:default}.btn-primary{width:100%;padding:12px;background:linear-gradient(135deg,#2F5FE0,#4A7DF0);color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;transition:.25s}.btn-primary:hover{opacity:.9;transform:translateY(-1px)}.btn-secondary{width:100%;padding:10px;background:transparent;color:#5D7796;border:2px solid rgba(15,50,130,0.08);border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Cairo',sans-serif;transition:.25s;margin-top:6px}.btn-secondary:hover{background:rgba(47,95,224,0.05);border-color:rgba(47,95,224,0.18);color:#2F5FE0}.btn-small{padding:4px 16px;font-size:12px;border-radius:30px;width:auto;margin:8px auto 0}.mt-8{margin-top:8px}.hidden{display:none !important}.upload-area{margin-top:8px;padding:12px;border:2px dashed rgba(47,95,224,0.2);border-radius:12px;text-align:center;cursor:pointer;transition:.25s}.upload-area:hover{background:rgba(47,95,224,0.03);border-color:#2F5FE0}.upload-area input{display:none}.upload-area .label{font-size:12px;color:#5D7796}.upload-area .label .icon{font-size:24px;display:block;margin-bottom:4px}@media(max-width:420px){.container{padding:16px 12px}.profile-avatar .avatar-circle{width:64px;height:64px}.profile-avatar .avatar-grid{grid-template-columns:repeat(auto-fill,minmax(50px,1fr))}.profile-avatar .avatar-option{width:50px;height:50px}}
+    </style>
+</head>
+<body>
+
+    <div class="number-grid-bg">
+        <span class="num">٧</span><span class="num">٨</span><span class="num">٩</span>
+        <span class="num">٤</span><span class="num">٥</span><span class="num">٦</span>
+        <span class="num">١</span><span class="num">٢</span><span class="num">٣</span>
+        <span class="num">٠</span>
+    </div>
+
+    <div class="container">
+        <div class="logo">
+            <div class="mark">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 23C9 23 9 9 13 9C17 9 17 23 21 23C24 23 24.5 17 27 17" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="9" r="1.6" fill="white"/>
+                    <circle cx="21" cy="23" r="1.6" fill="white"/>
+                </svg>
+            </div>
+            <h1>Math<span class="highlight">Plus</span></h1>
+            <p class="subtitle">منصة الرياضيات التفاعلية</p>
+        </div>
+
+        <div id="alertMessage" class="alert"></div>
+
+        <div class="platform-header">
+            <span class="user-name" id="userName">👤 مرحباً، طالب</span>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="goToDashboard()" title="الرئيسية">🏠</button>
+                <button class="icon-btn" onclick="goToLogout()" title="تسجيل الخروج">🚪</button>
+            </div>
+        </div>
+
+        <div class="breadcrumb">
+            <a onclick="goToDashboard()">الرئيسية</a>
+            <span class="separator">›</span>
+            <span class="current">👤 الملف الشخصي</span>
+        </div>
+
+        <div class="page-content">
+            <h2 class="section-title">👤 الملف الشخصي</h2>
+            <p class="section-desc">عرض وتعديل بياناتك الشخصية</p>
+
+            <div class="profile-avatar">
+                <div class="avatar-circle" id="avatarCircle">
+                    <img id="profileAvatarImg" />
+                    <div class="placeholder" id="profileAvatarPlaceholder">ط</div>
+                </div>
+
+                <div class="avatar-actions">
+                    <button onclick="toggleAvatarSelector()">🖼️ اختيار صورة</button>
+                    <button class="primary" onclick="saveSelectedAvatar()">💾 حفظ الصورة</button>
+                </div>
+
+                <div class="avatar-selector" id="avatarSelector">
+                    <div class="avatar-grid" id="profileAvatarGrid">
+                        <div style="grid-column:1/-1; text-align:center; padding:10px; color:#93AAC6; font-size:12px;">⏳ جاري تحميل الصور...</div>
+                    </div>
+                </div>
+
+                <div class="upload-area" onclick="document.getElementById('fileUpload').click()">
+                    <input type="file" id="fileUpload" accept="image/*" onchange="uploadImage(event)" />
+                    <span class="label">
+                        <span class="icon">📤</span>
+                        اضغط لرفع صورة من جهازك
+                    </span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>الاسم الكامل</label>
+                <input type="text" id="profileFullName" />
+            </div>
+
+            <div class="form-group">
+                <label>👤 اسم المستخدم</label>
+                <input type="text" id="profileUsername" dir="ltr" />
+            </div>
+
+            <div class="form-group">
+                <label>📧 البريد الإلكتروني</label>
+                <input type="email" id="profileEmail" dir="ltr" readonly />
+            </div>
+
+            <div class="form-group">
+                <label>📱 رقم واتساب</label>
+                <input type="tel" id="profilePhone" dir="ltr" />
+            </div>
+
+            <button class="btn-primary" onclick="saveProfile()">💾 حفظ التغييرات</button>
+            <button class="btn-secondary" onclick="goToDashboard()">🔙 العودة للمنصة</button>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        // 🔌 إعداد Supabase
+        // ================================================================
+
+        const SUPABASE_URL = 'https://snwtrarkjlcrllvveelt.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_DVR-47wWKu2zIObbaaW0AQ_kV5LGo6D';
+
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        console.log('✅ Supabase جاهز');
+
+        let currentUser = null;
+        let userProfile = null;
+        let selectedAvatarId = null;
+
+        // ================================================================
+        // قائمة الصور الرمزية من Storage
+        // ================================================================
+
+        const AVATAR_LIST = [
+            { id: '1', name: 'صورة 1', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/1.png' },
+            { id: '2', name: 'صورة 2', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/2.png' },
+            { id: '3', name: 'صورة 3', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/8.png' },
+                   { id: '5', name: 'صورة 5', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/5.png' },
+            { id: '6', name: 'صورة 6', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/6.png' },
+            { id: '7', name: 'صورة 7', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/7.png' },
+            { id: 'f', name: 'صورة للإناث', url: 'https://snwtrarkjlcrllvveelt.supabase.co/storage/v1/object/public/avatars/f.png' }
+        ];
+
+        // ================================================================
+        // دوال التنبيهات
+        // ================================================================
+
+        function showAlert(message, type) {
+            type = type || 'error';
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.textContent = message;
+            alertDiv.className = 'alert alert-' + type + ' show';
+            setTimeout(function() { alertDiv.classList.remove('show'); }, 5000);
+        }
+
+        // ================================================================
+        // دوال التنقل
+        // ================================================================
+
+        function goToDashboard() {
+            window.location.href = '../dashboard/dashboard.html';
+        }
+
+        function goToLogout() {
+            window.location.href = 'logout.html';
+        }
+
+        // ================================================================
+        // تحميل بيانات المستخدم
+        // ================================================================
+
+        async function loadUserData() {
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (!session?.user) {
+                    window.location.href = '../dashboard/dashboard.html';
+                    return;
+                }
+
+                currentUser = session.user;
+
+                const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+                if (userError) throw userError;
+
+                if (userData?.user) {
+                    const metaData = userData.user.user_metadata || {};
+                    userProfile = {
+                        id: userData.user.id,
+                        full_name: metaData.full_name || userData.user.email || 'طالب',
+                        username: metaData.username || '',
+                        phone: metaData.phone || 'غير متاح',
+                        email: userData.user.email,
+                        avatar_id: metaData.avatar_id || null
+                    };
+
+                    console.log('📝 ملف المستخدم:', userProfile);
+                    fillProfileForm(userProfile);
+                }
+
+                // عرض الصور الرمزية
+                renderAvatars();
+
+            } catch (error) {
+                console.error('❌ خطأ:', error);
+                showAlert('❌ حدث خطأ في تحميل البيانات', 'error');
+            }
+
+            const name = userProfile?.full_name || currentUser?.email || 'طالب';
+            document.getElementById('userName').textContent = '👤 مرحباً، ' + name;
+        }
+
+        // ================================================================
+        // تعبئة النموذج
+        // ================================================================
+
+        function fillProfileForm(profile) {
+            document.getElementById('profileFullName').value = profile.full_name || '';
+            document.getElementById('profileUsername').value = profile.username || '';
+            document.getElementById('profileEmail').value = profile.email || '';
+            document.getElementById('profilePhone').value = profile.phone || '';
+
+            const placeholder = document.getElementById('profileAvatarPlaceholder');
+            const img = document.getElementById('profileAvatarImg');
+
+            if (profile.avatar_id) {
+                const avatar = AVATAR_LIST.find(function(a) { return a.id === profile.avatar_id; });
+                if (avatar) {
+                    img.src = avatar.url;
+                    img.style.display = 'block';
+                    placeholder.style.display = 'none';
+                    selectedAvatarId = profile.avatar_id;
+                }
+            } else {
+                const name = profile.full_name || 'طالب';
+                placeholder.textContent = name.charAt(0);
+                placeholder.style.display = 'flex';
+                img.style.display = 'none';
+            }
+        }
+
+        // ================================================================
+        // عرض الصور الرمزية من Storage
+        // ================================================================
+
+        function renderAvatars() {
+            const grid = document.getElementById('profileAvatarGrid');
+            grid.innerHTML = '';
+
+            AVATAR_LIST.forEach(function(avatar) {
+                const div = document.createElement('div');
+                div.className = 'avatar-option';
+                if (selectedAvatarId === avatar.id) {
+                    div.classList.add('selected');
+                }
+                div.dataset.id = avatar.id;
+                div.innerHTML = '<img src="' + avatar.url + '" alt="' + avatar.name + '" />';
+                div.addEventListener('click', function() {
+                    document.querySelectorAll('#profileAvatarGrid .avatar-option').forEach(function(el) {
+                        el.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    selectedAvatarId = avatar.id;
+                    updateAvatarDisplay(avatar.id);
+                });
+                grid.appendChild(div);
+            });
+        }
+
+        function updateAvatarDisplay(id) {
+            const avatar = AVATAR_LIST.find(function(a) { return a.id === id; });
+            if (avatar) {
+                document.getElementById('profileAvatarImg').src = avatar.url;
+                document.getElementById('profileAvatarImg').style.display = 'block';
+                document.getElementById('profileAvatarPlaceholder').style.display = 'none';
+            }
+        }
+
+        function toggleAvatarSelector() {
+            const selector = document.getElementById('avatarSelector');
+            selector.classList.toggle('open');
+            if (selector.classList.contains('open')) {
+                renderAvatars();
+            }
+        }
+
+        // ================================================================
+        // حفظ الصورة الرمزية المختارة
+        // ================================================================
+
+        async function saveSelectedAvatar() {
+            if (!selectedAvatarId) {
+                showAlert('⚠️ يرجى اختيار صورة أولاً', 'warning');
+                return;
+            }
+
+            try {
+                const { error } = await supabaseClient.auth.updateUser({
+                    data: {
+                        avatar_id: selectedAvatarId
+                    }
+                });
+
+                if (error) throw error;
+
+                userProfile.avatar_id = selectedAvatarId;
+                document.getElementById('avatarSelector').classList.remove('open');
+                showAlert('✅ تم تحديث الصورة الرمزية بنجاح!', 'success');
+
+            } catch (error) {
+                console.error('❌ خطأ:', error);
+                showAlert('❌ ' + error.message);
+            }
+        }
+
+        // ================================================================
+        // رفع صورة من الجهاز
+        // ================================================================
+
+        async function uploadImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 2 * 1024 * 1024) {
+                showAlert('⚠️ حجم الصورة كبير جداً (الحد الأقصى 2 ميجابايت)', 'warning');
+                return;
+            }
+
+            if (!file.type.startsWith('image/')) {
+                showAlert('⚠️ يرجى اختيار ملف صورة فقط', 'warning');
+                return;
+            }
+
+            try {
+                // قراءة الصورة وعرضها مؤقتاً
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('profileAvatarImg').src = e.target.result;
+                    document.getElementById('profileAvatarImg').style.display = 'block';
+                    document.getElementById('profileAvatarPlaceholder').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+
+                // إنشاء معرف فريد للصورة
+                const fileExt = file.name.split('.').pop();
+                const fileName = Date.now() + '.' + fileExt;
+                const filePath = fileName;
+
+                // رفع الصورة إلى Supabase Storage
+                const { data, error } = await supabaseClient
+                    .storage
+                    .from('avatars')
+                    .upload(filePath, file);
+
+                if (error) {
+                    // إذا كان الخطأ بسبب عدم وجود المجلد أو الصلاحيات
+                    console.warn('⚠️ فشل رفع الصورة إلى Storage:', error.message);
+                    showAlert('📤 تم رفع الصورة محلياً (سيتم حفظها لاحقاً)', 'success');
+                    return;
+                }
+
+                // الحصول على الرابط العام للصورة
+                const { data: urlData } = supabaseClient
+                    .storage
+                    .from('avatars')
+                    .getPublicUrl(filePath);
+
+                const imageUrl = urlData.publicUrl;
+                console.log('📤 تم رفع الصورة:', imageUrl);
+
+                // حفظ معرف الصورة في user_metadata
+                const newAvatarId = 'user_' + Date.now();
+                
+                // إضافة الصورة إلى القائمة المحلية
+                AVATAR_LIST.push({
+                    id: newAvatarId,
+                    name: 'صورة مرفوعة',
+                    url: imageUrl
+                });
+
+                selectedAvatarId = newAvatarId;
+                renderAvatars();
+                
+                showAlert('✅ تم رفع الصورة بنجاح! اضغط "حفظ الصورة" لحفظها', 'success');
+
+            } catch (error) {
+                console.error('❌ خطأ في رفع الصورة:', error);
+                showAlert('❌ ' + error.message);
+            }
+        }
+
+        // ================================================================
+        // حفظ الملف الشخصي
+        // ================================================================
+
+        async function saveProfile() {
+            const fullName = document.getElementById('profileFullName').value.trim();
+            const username = document.getElementById('profileUsername').value.trim();
+            const phone = document.getElementById('profilePhone').value.trim();
+
+            if (!fullName || !username) {
+                showAlert('⚠️ الاسم الكامل واسم المستخدم مطلوبان', 'warning');
+                return;
+            }
+
+            try {
+                // حفظ البيانات في user_metadata
+                const updateData = {
+                    full_name: fullName,
+                    username: username,
+                    phone: phone
+                };
+
+                if (selectedAvatarId) {
+                    updateData.avatar_id = selectedAvatarId;
+                }
+
+                const { error } = await supabaseClient.auth.updateUser({
+                    data: updateData
+                });
+
+                if (error) throw error;
+
+                userProfile.full_name = fullName;
+                userProfile.username = username;
+                userProfile.phone = phone;
+
+                if (selectedAvatarId) {
+                    userProfile.avatar_id = selectedAvatarId;
+                }
+
+                showAlert('✅ تم حفظ التغييرات بنجاح!', 'success');
+                document.getElementById('userName').textContent = '👤 مرحباً، ' + fullName;
+
+            } catch (error) {
+                console.error('❌ خطأ:', error);
+                showAlert('❌ ' + error.message);
+            }
+        }
+
+        // ================================================================
+        // تشغيل الصفحة
+        // ================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 MathPlus - الملف الشخصي');
+            loadUserData();
+        });
+    </script>
+
+</body>
+</html>

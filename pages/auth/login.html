@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MathPlus | تسجيل الدخول</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        /* ================================================================
+        جميع التنسيقات
+        ================================================================ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(165deg, #EAF3FF 0%, #D6E6FB 55%, #C7DBF6 100%);
+            min-height: 100vh;
+            padding: 20px;
+            direction: rtl;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            max-width: 400px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px 28px;
+            box-shadow: 0 18px 44px rgba(20, 50, 130, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            margin-top: 10px;
+        }
+
+        /* ===== خلفية الأرقام ===== */
+        .number-grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.04;
+            display: grid;
+            grid-template-columns: repeat(3, 80px);
+            grid-template-rows: repeat(4, 80px);
+            gap: 20px;
+            justify-content: center;
+            align-content: center;
+            font-size: 44px;
+            font-weight: 700;
+            color: #2F5FE0;
+            font-family: 'Space Grotesk', 'Cairo', sans-serif;
+        }
+        .number-grid-bg .num {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 16px;
+            border: 1px solid rgba(47, 95, 224, 0.06);
+            animation: floatGrid 6s ease-in-out infinite;
+        }
+        .number-grid-bg .num:nth-child(odd) {
+            animation-delay: 1s;
+        }
+        @keyframes floatGrid {
+            0%,
+            100% {
+                transform: translateY(0px) scale(1);
+            }
+            50% {
+                transform: translateY(-8px) scale(1.02);
+            }
+        }
+
+        /* ===== الشعار ===== */
+        .logo {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+        .logo .mark {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0, #6FB1E8);
+            box-shadow: 0 10px 24px rgba(47, 95, 224, 0.32);
+        }
+        .logo .mark svg {
+            width: 26px;
+            height: 26px;
+            display: block;
+        }
+        .logo h1 {
+            font-family: 'Space Grotesk', 'Cairo', sans-serif;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1E3A66;
+        }
+        .logo h1 .highlight {
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0, #6FB1E8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .logo .subtitle {
+            color: #5D7796;
+            font-size: 12px;
+            margin-top: 2px;
+            font-weight: 600;
+        }
+
+        /* ===== التنبيهات ===== */
+        .alert {
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+            display: none;
+        }
+        .alert.show {
+            display: block;
+        }
+        .alert-error {
+            background: #fde8e8;
+            color: #e74c3c;
+            border: 1px solid #f5c6c6;
+        }
+        .alert-success {
+            background: #e8f8ef;
+            color: #27ae60;
+            border: 1px solid #c3e6d0;
+        }
+
+        /* ===== العناوين ===== */
+        .page-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #0B1C3D;
+            text-align: center;
+            margin-bottom: 4px;
+        }
+        .page-subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: #5D7796;
+            margin-bottom: 16px;
+        }
+
+        /* ===== الحقول ===== */
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            font-size: 12px;
+            color: #5D7796;
+            margin-bottom: 4px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 2px solid rgba(15, 50, 130, 0.08);
+            font-family: 'Cairo', sans-serif;
+            font-size: 14px;
+            transition: 0.25s;
+            background: rgba(255, 255, 255, 0.92);
+            color: #0F1B2E;
+            outline: none;
+        }
+        .form-group input:focus {
+            border-color: #2F5FE0;
+            box-shadow: 0 0 0 4px rgba(47, 95, 224, 0.08);
+        }
+        .form-group input[dir="ltr"] {
+            direction: ltr;
+            text-align: left;
+        }
+
+        /* ===== الأزرار ===== */
+        .btn-primary {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #2F5FE0, #4A7DF0);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.25s;
+            margin-top: 4px;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 10px;
+            background: transparent;
+            color: #5D7796;
+            border: 2px solid rgba(15, 50, 130, 0.08);
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.25s;
+            margin-top: 6px;
+        }
+        .btn-secondary:hover {
+            background: rgba(47, 95, 224, 0.05);
+            border-color: rgba(47, 95, 224, 0.18);
+            color: #2F5FE0;
+        }
+
+        /* ===== روابط ===== */
+        .switch-link {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #5D7796;
+        }
+        .switch-link a {
+            color: #2F5FE0;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .forgot-password {
+            text-align: left;
+            margin-top: 4px;
+            font-size: 12px;
+        }
+        .forgot-password a {
+            color: #5D7796;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* ===== طرق الدخول ===== */
+        .login-mode-btns {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+        .login-mode-btn {
+            padding: 7px 16px;
+            border: 2px solid rgba(15, 50, 130, 0.08);
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.7);
+            color: #5D7796;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.25s;
+        }
+        .login-mode-btn.active {
+            border-color: #2F5FE0;
+            background: rgba(47, 95, 224, 0.1);
+            color: #2F5FE0;
+            box-shadow: 0 2px 12px rgba(47, 95, 224, 0.12);
+        }
+
+        @media (max-width: 420px) {
+            .container {
+                padding: 16px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== خلفية شبكة الأرقام ===== -->
+    <div class="number-grid-bg">
+        <span class="num">٧</span><span class="num">٨</span><span class="num">٩</span>
+        <span class="num">٤</span><span class="num">٥</span><span class="num">٦</span>
+        <span class="num">١</span><span class="num">٢</span><span class="num">٣</span>
+        <span class="num">٠</span>
+    </div>
+
+    <!-- ================================================================
+    الحاوية الرئيسية
+    ================================================================ -->
+    <div class="container">
+
+        <!-- ===== الشعار ===== -->
+        <div class="logo">
+            <div class="mark">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 23C9 23 9 9 13 9C17 9 17 23 21 23C24 23 24.5 17 27 17" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="9" r="1.6" fill="white"/>
+                    <circle cx="21" cy="23" r="1.6" fill="white"/>
+                </svg>
+            </div>
+            <h1>Math<span class="highlight">Plus</span></h1>
+            <p class="subtitle">منصة الرياضيات التفاعلية</p>
+        </div>
+
+        <!-- ===== منطقة التنبيهات ===== -->
+        <div id="alertMessage" class="alert"></div>
+
+        <!-- ===== عنوان الصفحة ===== -->
+        <h2 class="page-title">🔐 تسجيل دخول</h2>
+        <p class="page-subtitle">أهلاً بك مجدداً!</p>
+
+        <!-- ===== طرق الدخول ===== -->
+        <div class="login-mode-btns">
+            <button class="login-mode-btn active" data-mode="username" onclick="switchLoginMode('username')">👤 اسم المستخدم</button>
+            <button class="login-mode-btn" data-mode="email" onclick="switchLoginMode('email')">📧 البريد الإلكتروني</button>
+            <button class="login-mode-btn" data-mode="phone" onclick="switchLoginMode('phone')">📱 رقم واتساب</button>
+        </div>
+
+        <!-- ===== نموذج تسجيل الدخول ===== -->
+        <form id="loginForm" onsubmit="return false;">
+
+            <div class="form-group">
+                <label id="loginFieldLabel">👤 اسم المستخدم</label>
+                <input type="text" id="loginInput" placeholder="ahmed_123" dir="ltr" />
+            </div>
+
+            <div class="form-group">
+                <label>🔐 كلمة المرور</label>
+                <input type="password" id="loginPassword" placeholder="••••••" />
+            </div>
+
+            <button type="button" class="btn-primary" onclick="handleLogin()">🚀 تسجيل الدخول</button>
+
+            <div class="forgot-password">
+                <a onclick="showForgotPassword()">🔑 نسيت كلمة المرور؟</a>
+            </div>
+
+            <div class="switch-link">
+                ليس لديك حساب؟ <a onclick="goToSignup()">📝 إنشاء حساب جديد</a>
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- ================================================================
+    جافا سكريبت
+    ================================================================ -->
+    <script>
+        // ================================================================
+        // 🔌 إعداد Supabase
+        // ================================================================
+
+        const SUPABASE_URL = 'https://snwtrarkjlcrllvveelt.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_DVR-47wWKu2zIObbaaW0AQ_kV5LGo6D';
+
+        let supabaseClient = null;
+        let currentLoginMode = 'username';
+
+        try {
+            supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            console.log('✅ تم الاتصال بـ Supabase');
+        } catch (e) {
+            console.warn('⚠️ فشل الاتصال بـ Supabase:', e.message);
+            document.getElementById('alertMessage').textContent = '⚠️ فشل الاتصال بقاعدة البيانات';
+            document.getElementById('alertMessage').className = 'alert alert-error show';
+        }
+
+        // ================================================================
+        // دوال التنقل
+        // ================================================================
+
+        function goToSignup() {
+            window.location.href = 'signup.html';
+        }
+
+        function showForgotPassword() {
+            alert('🔑 سيتم إضافة صفحة استعادة كلمة المرور قريباً');
+        }
+
+        function switchLoginMode(mode) {
+            currentLoginMode = mode;
+
+            document.querySelectorAll('.login-mode-btn').forEach(function(btn) {
+                btn.classList.toggle('active', btn.dataset.mode === mode);
+            });
+
+            var input = document.getElementById('loginInput');
+            var label = document.getElementById('loginFieldLabel');
+
+            if (mode === 'username') {
+                label.textContent = '👤 اسم المستخدم';
+                input.placeholder = 'ahmed_123';
+                input.type = 'text';
+            } else if (mode === 'email') {
+                label.textContent = '📧 البريد الإلكتروني';
+                input.placeholder = 'example@email.com';
+                input.type = 'email';
+            } else if (mode === 'phone') {
+                label.textContent = '📱 رقم واتساب';
+                input.placeholder = '+966512345678';
+                input.type = 'tel';
+            }
+
+            // إخفاء أي رسالة خطأ سابقة
+            document.getElementById('alertMessage').classList.remove('show');
+        }
+
+        // ================================================================
+        // دوال التنبيهات
+        // ================================================================
+
+        function showAlert(message, type) {
+            type = type || 'error';
+            var alertDiv = document.getElementById('alertMessage');
+            if (!alertDiv) return;
+            alertDiv.textContent = message;
+            alertDiv.className = 'alert alert-' + type + ' show';
+            setTimeout(function() {
+                alertDiv.classList.remove('show');
+            }, 5000);
+        }
+
+        // ================================================================
+        // 🔐 تسجيل الدخول
+        // ================================================================
+
+        function handleLogin() {
+            console.log('🔄 محاولة تسجيل الدخول...');
+
+            var identifier = document.getElementById('loginInput').value.trim();
+            var password = document.getElementById('loginPassword').value;
+
+            if (!identifier || !password) {
+                showAlert('⚠️ يرجى إدخال البيانات المطلوبة', 'error');
+                return;
+            }
+
+            if (!supabaseClient) {
+                showAlert('⚠️ قاعدة البيانات غير متصلة', 'error');
+                return;
+            }
+
+            var email = identifier;
+
+            // إذا كان وضع "اسم المستخدم"
+            if (currentLoginMode === 'username') {
+                supabaseClient
+                    .from('profiles')
+                    .select('email')
+                    .eq('username', identifier)
+                    .maybeSingle()
+                    .then(function(result) {
+                        if (result.error) {
+                            console.error('خطأ في جلب اسم المستخدم:', result.error);
+                            showAlert('❌ حدث خطأ في البحث عن اسم المستخدم', 'error');
+                            return;
+                        }
+                        if (!result.data) {
+                            showAlert('❌ اسم المستخدم غير موجود', 'error');
+                            return;
+                        }
+                        email = result.data.email;
+                        loginWithEmail(email, password);
+                    })
+                    .catch(function(err) {
+                        showAlert('❌ ' + err.message, 'error');
+                    });
+                return;
+            }
+
+            // إذا كان وضع "رقم واتساب"
+            if (currentLoginMode === 'phone') {
+                supabaseClient
+                    .from('profiles')
+                    .select('email')
+                    .eq('phone', identifier)
+                    .maybeSingle()
+                    .then(function(result) {
+                        if (result.error) {
+                            console.error('خطأ في جلب رقم واتساب:', result.error);
+                            showAlert('❌ حدث خطأ في البحث عن رقم واتساب', 'error');
+                            return;
+                        }
+                        if (!result.data) {
+                            showAlert('❌ رقم واتساب غير مسجل', 'error');
+                            return;
+                        }
+                        email = result.data.email;
+                        loginWithEmail(email, password);
+                    })
+                    .catch(function(err) {
+                        showAlert('❌ ' + err.message, 'error');
+                    });
+                return;
+            }
+
+            // تسجيل الدخول بالبريد الإلكتروني مباشرة
+            loginWithEmail(identifier, password);
+        }
+
+        function loginWithEmail(email, password) {
+            console.log('📧 محاولة تسجيل الدخول بـ:', email);
+
+            supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: password
+            }).then(async function(result) {
+                if (result.error) {
+                    var errorMessage = result.error.message;
+
+                    // ترجمة رسائل الخطأ
+                    if (errorMessage.includes('Invalid login credentials')) {
+                        errorMessage = '❌ البريد الإلكتروني أو كلمة المرور غير صحيحة';
+                    } else if (errorMessage.includes('Email not confirmed')) {
+                        errorMessage = '❌ البريد الإلكتروني غير مفعل. يرجى تفعيل حسابك من خلال الرابط المرسل إلى بريدك';
+                    } else if (errorMessage.includes('User not found')) {
+                        errorMessage = '❌ هذا البريد الإلكتروني غير مسجل في النظام';
+                    } else if (errorMessage.includes('Too many requests')) {
+                        errorMessage = '⚠️ لقد تجاوزت عدد المحاولات المسموحة. يرجى المحاولة لاحقاً';
+                    } else if (errorMessage.includes('Network request failed')) {
+                        errorMessage = '⚠️ فشل الاتصال بالخادم. يرجى التحقق من اتصالك بالإنترنت';
+                    } else {
+                        errorMessage = '❌ ' + errorMessage;
+                    }
+
+                    showAlert(errorMessage, 'error');
+                    return;
+                }
+
+                var user = result.data.user;
+                console.log('✅ تم تسجيل الدخول بنجاح:', user.email);
+
+                // 🔥 جلب الدور من user_metadata
+                var metaData = user.user_metadata || {};
+                var role = metaData.role || 'student';
+                console.log('👤 دور المستخدم:', role);
+
+                // حفظ في localStorage للاستخدام في الصفحات الأخرى
+                localStorage.setItem('userRole', role);
+                localStorage.setItem('userEmail', user.email);
+
+                // إظهار رسالة ترحيب حسب الدور
+                if (role === 'teacher') {
+                    showAlert('👨‍🏫 مرحباً معلم! جاري توجيهك إلى لوحة التحكم...', 'success');
+                    setTimeout(function() {
+                        window.location.href = '../teacher/dashboard.html';
+                    }, 1500);
+                } else {
+                    showAlert('👨‍🎓 مرحباً طالب! جاري توجيهك إلى المنصة...', 'success');
+                    setTimeout(function() {
+                        window.location.href = '../dashboard/dashboard.html';
+                    }, 1500);
+                }
+
+            }).catch(function(err) {
+                console.error('❌ خطأ غير متوقع:', err);
+                showAlert('❌ حدث خطأ غير متوقع: ' + err.message, 'error');
+            });
+        }
+
+        // ================================================================
+        // 🚀 تشغيل الصفحة
+        // ================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 MathPlus - صفحة تسجيل الدخول');
+
+            // التحقق من وجود مستخدم مسجل حالياً (جلسة نشطة)
+            if (supabaseClient) {
+                supabaseClient.auth.getSession().then(function(result) {
+                    var session = result.data.session;
+                    if (session?.user) {
+                        var metaData = session.user.user_metadata || {};
+                        var role = metaData.role || 'student';
+
+                        console.log('👤 مستخدم نشط:', session.user.email);
+                        console.log('👤 دوره:', role);
+
+                        // توجيه المستخدم حسب دوره
+                        if (role === 'teacher') {
+                            window.location.href = '../teacher/dashboard.html';
+                        } else {
+                            window.location.href = '../dashboard/dashboard.html';
+                        }
+                    }
+                }).catch(function() {
+                    console.log('⚠️ لا يوجد جلسة نشطة');
+                });
+            }
+
+            console.log('✅ صفحة تسجيل الدخول جاهزة!');
+        });
+    </script>
+
+</body>
+</html>

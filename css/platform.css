@@ -1,0 +1,430 @@
+/* ================================================================
+   تنسيقات المنصة التعليمية - MathPlus
+   ================================================================ */
+
+/* ----- رأس المنصة ----- */
+.platform-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.platform-header .user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.platform-header .user-name {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.platform-header .user-progress {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--primary);
+    background: rgba(47, 95, 224, 0.08);
+    padding: 2px 12px;
+    border-radius: 30px;
+}
+
+.platform-header .header-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.platform-header .icon-btn {
+    background: transparent;
+    border: 2px solid rgba(15, 50, 130, 0.08);
+    color: var(--text-muted);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font);
+}
+.platform-header .icon-btn:hover {
+    background: rgba(47, 95, 224, 0.05);
+    border-color: rgba(47, 95, 224, 0.18);
+    color: var(--primary);
+}
+.platform-header .icon-btn.danger:hover {
+    background: rgba(231, 76, 60, 0.08);
+    border-color: var(--danger);
+    color: var(--danger);
+}
+
+/* ----- شريط التقدم ----- */
+.progress-container {
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 30px;
+    padding: 8px 14px;
+    margin-bottom: 16px;
+    border: 1px solid rgba(26, 115, 232, 0.06);
+    box-shadow: var(--card-shadow);
+}
+
+.progress-container .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.progress-container .progress-track {
+    width: 100%;
+    height: 6px;
+    background: rgba(26, 115, 232, 0.08);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-container .progress-fill {
+    height: 100%;
+    background: var(--primary-gradient);
+    border-radius: 10px;
+    transition: width 0.6s ease;
+}
+
+/* ----- عنوان القسم ----- */
+.section-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+}
+
+.section-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+}
+
+/* ----- شبكة الفصول / الوحدات ----- */
+.items-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+/* ----- بطاقة العنصر (فصل / وحدة) ----- */
+.item-card {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: var(--radius);
+    padding: 18px 14px 14px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid rgba(26, 115, 232, 0.06);
+    transition: var(--transition);
+    cursor: pointer;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.item-card:active { transform: scale(0.97); }
+.item-card:hover {
+    border-color: rgba(26, 115, 232, 0.15);
+    box-shadow: 0 8px 28px rgba(47, 95, 224, 0.08);
+}
+
+.item-card .icon {
+    font-size: 36px;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.item-card .title {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+.item-card .desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    line-height: 1.4;
+}
+
+.item-card .badge {
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 30px;
+    font-size: 10px;
+    font-weight: 700;
+    margin-top: 6px;
+}
+
+.item-card .badge.primary {
+    background: rgba(47, 95, 224, 0.1);
+    color: var(--primary);
+}
+.item-card .badge.success {
+    background: rgba(39, 174, 96, 0.1);
+    color: var(--success);
+}
+.item-card .badge.warning {
+    background: rgba(243, 156, 18, 0.1);
+    color: var(--warning);
+}
+
+.item-card .count {
+    font-size: 10px;
+    color: var(--text-light);
+    margin-top: 4px;
+}
+
+/* ----- شريط التنقل (Breadcrumb) ----- */
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.breadcrumb a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 700;
+    cursor: pointer;
+}
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb .separator { color: var(--text-light); }
+.breadcrumb .current { color: var(--text-secondary); font-weight: 700; }
+
+/* ----- زر العودة ----- */
+.back-btn {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(26, 115, 232, 0.06);
+    color: var(--text-secondary);
+    padding: 6px 14px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font);
+    box-shadow: var(--card-shadow);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+.back-btn:hover {
+    background: rgba(47, 95, 224, 0.05);
+    border-color: rgba(47, 95, 224, 0.15);
+}
+
+/* ----- قائمة الدروس ----- */
+.lessons-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.lesson-card {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    border: 1px solid rgba(26, 115, 232, 0.06);
+    transition: var(--transition);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: var(--card-shadow);
+}
+
+.lesson-card:active { transform: scale(0.98); }
+.lesson-card:hover {
+    border-color: rgba(26, 115, 232, 0.15);
+    box-shadow: 0 4px 16px rgba(47, 95, 224, 0.06);
+}
+
+.lesson-card .info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.lesson-card .num {
+    font-weight: 900;
+    font-size: 12px;
+    color: var(--text-light);
+    min-width: 28px;
+}
+
+.lesson-card .title {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.lesson-card .status {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 12px;
+    border-radius: 30px;
+}
+.lesson-card .status.available {
+    background: rgba(39, 174, 96, 0.1);
+    color: var(--success);
+}
+.lesson-card .status.pending {
+    background: rgba(0, 0, 0, 0.04);
+    color: var(--text-light);
+}
+.lesson-card .status.interactive {
+    background: rgba(47, 95, 224, 0.1);
+    color: var(--primary);
+}
+
+.lesson-card .arrow {
+    font-size: 16px;
+    color: var(--text-light);
+}
+.lesson-card .arrow.active { color: var(--primary); }
+
+/* ----- صفحة الدرس ----- */
+.lesson-content {
+    margin-top: 12px;
+}
+
+.lesson-content .desc {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 12px;
+    border-right: 3px solid var(--primary);
+    box-shadow: var(--card-shadow);
+}
+
+.lesson-content .desc .hl {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.iframe-container {
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: var(--radius);
+    padding: 10px 6px;
+    border: 1px solid rgba(26, 115, 232, 0.06);
+    min-height: 250px;
+    box-shadow: var(--card-shadow);
+}
+
+.iframe-container .phone-frame {
+    width: 100%;
+    max-width: 375px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border-radius: 24px;
+    padding: 4px 3px;
+    box-shadow: 0 12px 40px rgba(26, 115, 232, 0.10);
+    border: 1px solid rgba(26, 115, 232, 0.06);
+}
+
+.iframe-container .phone-frame iframe {
+    width: 100%;
+    height: 500px;
+    border: none;
+    border-radius: 16px;
+    background: #f5f9ff;
+    display: block;
+}
+
+.lesson-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.lesson-footer .progress-text {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+.lesson-footer .progress-text .hl {
+    color: var(--primary);
+}
+
+.lesson-footer .nav-btns {
+    display: flex;
+    gap: 5px;
+}
+.lesson-footer .nav-btns button {
+    padding: 5px 14px;
+    border: none;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 11px;
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: var(--font);
+}
+.lesson-footer .nav-btns button:active { transform: scale(0.94); }
+.lesson-footer .nav-btns .prev {
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--text-muted);
+    border: 1px solid rgba(26, 115, 232, 0.06);
+}
+.lesson-footer .nav-btns .next {
+    background: var(--primary-gradient);
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(26, 115, 232, 0.20);
+}
+.lesson-footer .nav-btns .next:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* ===== استجابة ===== */
+@media (max-width: 420px) {
+    .items-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .item-card { padding: 14px 10px; }
+    .item-card .icon { font-size: 28px; }
+    .item-card .title { font-size: 12px; }
+    .platform-header .user-name { font-size: 12px; }
+    .platform-header .icon-btn {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 350px) {
+    .items-grid { grid-template-columns: 1fr; }
+}
+
+@media (min-width: 600px) {
+    .items-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}

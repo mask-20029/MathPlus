@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MathPlus | الفصل الأول</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../../../css/style.css" />
+    <link rel="stylesheet" href="../../../css/platform.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+    </script>
+    <style>
+        .review-card {
+            border: 2px solid #FF8A65 !important;
+            background: rgba(255, 138, 101, 0.05) !important;
+        }
+        .review-card .badge.warning {
+            background: rgba(255, 138, 101, 0.15);
+            color: #FF6E40;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="number-grid-bg">
+        <span class="num">٧</span><span class="num">٨</span><span class="num">٩</span>
+        <span class="num">٤</span><span class="num">٥</span><span class="num">٦</span>
+        <span class="num">١</span><span class="num">٢</span><span class="num">٣</span>
+        <span class="num">٠</span>
+    </div>
+
+    <div class="container">
+
+        <div class="logo">
+            <div class="mark">
+                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 23C9 23 9 9 13 9C17 9 17 23 21 23C24 23 24.5 17 27 17" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="13" cy="9" r="1.6" fill="white"/>
+                    <circle cx="21" cy="23" r="1.6" fill="white"/>
+                </svg>
+            </div>
+            <h1>Math<span class="highlight">Plus</span></h1>
+            <p class="subtitle">منصة الرياضيات التفاعلية</p>
+        </div>
+
+        <div id="alertMessage" class="alert"></div>
+
+        <div class="platform-header">
+            <div class="user-info">
+                <span class="user-name" id="userName">👤 مرحباً، طالب</span>
+                <span class="user-progress" id="userProgress">📊 0%</span>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" onclick="goToDashboard()" title="الرئيسية">🏠</button>
+                <button class="icon-btn" onclick="goToProfile()" title="الملف الشخصي">👤</button>
+                <button class="icon-btn danger" onclick="goToLogout()" title="تسجيل الخروج">🚪</button>
+            </div>
+        </div>
+
+        <div class="breadcrumb">
+            <a onclick="goToDashboard()">الرئيسية</a>
+            <span class="separator">›</span>
+            <span class="current">📘 الفصل الأول</span>
+        </div>
+
+        <div class="page-content">
+
+            <h2 class="section-title">📘 الفصل الأول</h2>
+            <p class="section-desc">الأعداد الصحيحة والهندسة والقياس والتناسب والإحصاء</p>
+
+            <div class="items-grid" id="unitsGrid">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <span>جاري تحميل الوحدات...</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="platform-footer" style="text-align:center; margin-top:16px; color:var(--text-light); font-size:11px; font-weight:600;">
+            📚 اختر الوحدة المناسبة لبدء التعلم
+        </div>
+
+    </div>
+
+    <script src="../../../js/config/supabase.js"></script>
+    <script src="../../../js/utils/helpers.js"></script>
+    <script src="../../../js/utils/notifications.js"></script>
+    
+    <script>
+        // ================================================================
+        // بيانات وحدات الفصل الأول (5 وحدات)
+        // ================================================================
+
+        var unitsData = [
+            { 
+                id: 1, 
+                title: 'الأعداد الصحيحة', 
+                desc: 'تمثيل الأعداد الصحيحة، مقارنتها، القيمة المطلقة، والعمليات عليها.', 
+                emoji: '🔢', 
+                lessons: 7,
+                isReview: false
+            },
+            { 
+                id: 2, 
+                title: 'الهندسة والقياس', 
+                desc: 'المستوى الديكارتي، الانعكاس والانسحاب، حجم متوازي المستطيلات والمكعب، والهرم الرباعي.', 
+                emoji: '📐', 
+                lessons: 6,
+                isReview: false
+            },
+            { 
+                id: 3, 
+                title: 'التناسب', 
+                desc: 'التناسب، التناسب الطردي والعكسي، ومقياس الرسم.', 
+                emoji: '⚖️', 
+                lessons: 4,
+                isReview: false
+            },
+            { 
+                id: 4, 
+                title: 'الإحصاء', 
+                desc: 'الوسط الحسابي، الوسيط، والمنوال.', 
+                emoji: '📊', 
+                lessons: 3,
+                isReview: false
+            },
+            { 
+                id: 5, 
+                title: '🔄 المراجعات التفاعلية', 
+                desc: 'نماذج تفاعلية لمراجعة الدروس السابقة.', 
+                emoji: '📝', 
+                lessons: 5,
+                isReview: true
+            }
+        ];
+
+        // ================================================================
+        // دوال التنقل
+        // ================================================================
+
+        function goToDashboard() {
+            window.location.href = '../dashboard.html';
+        }
+
+        function goToProfile() {
+            window.location.href = '../../user/profile.html';
+        }
+
+        function goToLogout() {
+            window.location.href = '../../user/logout.html';
+        }
+
+        function goToUnit(unitId) {
+            window.location.href = 'unit' + unitId + '/unit.html';
+        }
+
+        // ================================================================
+        // عرض الوحدات
+        // ================================================================
+
+        function renderUnits() {
+            var grid = document.getElementById('unitsGrid');
+            
+            var html = '';
+            for (var i = 0; i < unitsData.length; i++) {
+                var unit = unitsData[i];
+                var reviewClass = unit.isReview ? 'review-card' : '';
+                var badgeClass = unit.isReview ? 'warning' : 'primary';
+                var label = unit.isReview ? 'نموذج' : 'دروس';
+                
+                html += `
+                    <div class="item-card ${reviewClass}" onclick="goToUnit(${unit.id})">
+                        <span class="icon">${unit.emoji}</span>
+                        <div class="title">${unit.title}</div>
+                        <div class="desc">${unit.desc}</div>
+                        <span class="badge ${badgeClass}">📖 ${unit.lessons} ${label}</span>
+                        <div class="count">👆 اضغط للفتح</div>
+                    </div>
+                `;
+            }
+            
+            grid.innerHTML = html;
+        }
+
+        // ================================================================
+        // تشغيل الصفحة
+        // ================================================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 MathPlus - الفصل الأول');
+            
+            var name = getUserDisplayName();
+            document.getElementById('userName').textContent = '👤 مرحباً، ' + name;
+            
+            renderUnits();
+        });
+    </script>
+
+</body>
+</html>
